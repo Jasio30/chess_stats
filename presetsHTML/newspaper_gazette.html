@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Chess Gazette Broadsheet</title>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .gazette {
+      font-family: 'Libre Baskerville', Georgia, serif;
+      background: #f4eedc;
+      color: #1f1b16;
+      border: 2px solid #2b261f;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      padding: 14px 18px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 9px;
+      min-width: 390px;
+    }
+    .masthead {
+      text-align: center;
+      border-top: 2px solid #1f1b16;
+      border-bottom: 3px double #1f1b16;
+      padding: 4px 0;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+    }
+    .edition-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-style: italic;
+      border-bottom: 1px solid #8a7f6d;
+      padding-bottom: 4px;
+    }
+    .cols {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 2px solid #1f1b16;
+      padding-bottom: 8px;
+    }
+    .col {
+      text-align: center;
+      border-right: 1px solid #b5ab98;
+      padding: 2px 8px;
+    }
+    .col:last-child { border-right: none; }
+    .k { font-size: 9px; text-transform: uppercase; letter-spacing: 0.8px; color: #5c5346; display: block; }
+    .v { font-size: 23px; font-weight: 700; }
+    .chg { font-size: 11px; font-weight: 700; margin-left: 3px; }
+    .chg-pos { color: #166534; }
+    .chg-neg { color: #991b1b; }
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      gap: 10px;
+    }
+    .cs-goal-track { background: #d6ceb9; height: 5px; }
+    .cs-goal-fill { background: #2b261f; }
+    .gazette { --cs-win: #166534; --cs-loss: #991b1b; }
+    .cs-tc-pill, .cs-acc-pill { background: #ebe3cd; border-color: #8a7f6d; color: #1f1b16; border-radius: 3px; }
+    .cs-tc-pill.is-active { background: #dfd4b6; border-color: #1f1b16; }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="gazette" data-cs-root>
+      <div class="masthead">THE CHESS GAZETTE — LIVE BOX</div>
+      <div class="edition-row" data-cs-section="header">
+        <span>Player: <strong class="cs-hidden" data-cs="account-title" style="margin-right:3px;"></strong><strong data-cs="account-name">Grandmaster</strong></span>
+        <span>Section: <strong data-cs="active-tc">BLITZ</strong></span>
+      </div>
+      <div class="cols">
+        <div class="col"><span class="k">Wins</span><span id="wins" data-cs="wins" class="v cs-num">0</span></div>
+        <div class="col"><span class="k">Draws</span><span id="draws" data-cs="draws" class="v cs-num">0</span></div>
+        <div class="col"><span class="k">Losses</span><span id="losses" data-cs="losses" class="v cs-num">0</span></div>
+        <div class="col">
+          <span class="k">Rating</span>
+          <span id="rating" data-cs="rating" class="v cs-num">----</span><span id="rating-change" data-cs="rating-change" class="chg cs-num"></span>
+        </div>
+      </div>
+      <div class="foot" data-cs-group>
+        <span data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+        <span data-cs-section="accuracy">ACC <span class="cs-num" data-cs="accuracy">--</span></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+      <div data-cs-section="goal" style="display:flex;flex-direction:column;gap:3px;font-size:10px;">
+        <div style="display:flex;justify-content:space-between;"><span data-cs="goal-title">Target</span><span class="cs-num" data-cs="goal-numbers"></span></div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+      <div data-cs-section="updated" style="font-size:9px;font-style:italic;text-align:right;color:#5c5346;">Press Dispatch <span id="updated" data-cs="updated">--:--</span></div>
+    </div>
+  </div>
+</body>
+</html>

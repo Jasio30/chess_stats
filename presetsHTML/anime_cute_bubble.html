@@ -1,74 +1,161 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Anime Cute</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;700&display=swap');
-        body { background: transparent; padding: 20px; font-family: 'Fredoka', sans-serif; }
-        .bubble { background: #fffafa; border: 4px solid #ffc0cb; border-radius: 30px; padding: 20px; display: inline-block; box-shadow: 0 10px 0 #ffc0cb; position: relative; }
-        .header { color: #ff69b4; font-size: 14px; font-weight: bold; text-align: center; margin-bottom: 10px; }
-        .stats-row { display: flex; gap: 15px; }
-        .item { background: #fff; border-radius: 15px; padding: 10px 15px; text-align: center; border: 2px solid #ffebf0; }
-        .val { font-size: 24px; font-weight: 700; color: #ff69b4; }
-        .lbl { font-size: 10px; color: #ffb6c1; text-transform: uppercase; display: block; }
-        .val-rating { color: #4da6ff; }
-        .chg-val { font-size: 12px; margin-left: 2px; }
-        .chg-pos { color: #00fa9a; }
-        .chg-neg { color: #ff4d4d; }
-    </style>
-
-    <style>
-        /* Automatically scale up the entire overlay for higher native resolution in OBS */
-        body {
-            zoom: 2.5; 
-            transform-origin: top left;
-        }
-    </style>
-
-    <script>
-        let currentPresetVersion = null;
-        setInterval(async () => {
-            try {
-                let res = await fetch("/version.json?_=" + new Date().getTime());
-                let data = await res.json();
-                if (currentPresetVersion === null) {
-                    currentPresetVersion = data.version;
-                } else if (currentPresetVersion !== data.version) {
-                    location.reload();
-                }
-            } catch(e) {}
-        }, 2000);
-    </script>
+  <meta charset="UTF-8" />
+  <title>Anime Cute Bubble</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .bubble {
+      font-family: 'Fredoka', sans-serif;
+      background: #fff9fb;
+      border: 4px solid #ffb3c6;
+      border-radius: 28px;
+      padding: 16px 20px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 9px 0 #ff9ebb, 0 14px 28px rgba(255, 130, 170, 0.25);
+      min-width: 350px;
+      color: #6b3b52;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .title {
+      color: #ff4d8d;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tc-pill {
+      background: #ffe3ee;
+      color: #ff4d8d;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .streak-pill {
+      background: #e6f7ff;
+      color: #2680c2;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .item {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 9px 11px;
+      text-align: center;
+      border: 2px solid #ffe4ec;
+    }
+    .lbl { font-size: 10px; color: #f48fb1; text-transform: uppercase; font-weight: 700; display: block; }
+    .val { font-size: 24px; font-weight: 700; color: #ff5c93; }
+    .val-draw { color: #9e8fb2; }
+    .val-loss { color: #ff6b6b; }
+    .val-win { color: #2ec492; }
+    .val-rating { color: #3b9eff; }
+    .chg-val { font-size: 11px; font-weight: 700; display: block; margin-top: 1px; }
+    .chg-pos { color: #2ec492; }
+    .chg-neg { color: #ff5277; }
+    .bottom-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .cs-tc-pill {
+      background: #ffffff;
+      border-color: #ffd6e4;
+      color: #7c4d63;
+    }
+    .cs-tc-pill.is-active {
+      background: #ffe8f0;
+      border-color: #ff7aa8;
+    }
+    .cs-acc-pill {
+      background: #ffffff;
+      border-color: #ffd6e4;
+      color: #7c4d63;
+    }
+    .goal-wrap {
+      background: #fff0f5;
+      border: 2px solid #ffd6e4;
+      border-radius: 12px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #a64d79;
+    }
+    .goal-head { display: flex; justify-content: space-between; }
+    .cs-goal-track { background: #ffd9e6; height: 8px; }
+    .cs-goal-fill { background: linear-gradient(90deg, #ff7eb3, #70d6ff); }
+    .foot-note { font-size: 10px; color: #b06b89; font-weight: 600; display: flex; justify-content: space-between; gap: 10px; }
+  </style>
 </head>
 <body>
-    <div class="bubble">
-        <div class="header">Game Results ✨</div>
-        <div class="stats-row">
-            <div class="item"><span class="lbl">Wins</span><span id="wins" class="val">0</span></div>
-            <div class="item"><span class="lbl">Draws</span><span id="draws" class="val">0</span></div>
-            <div class="item"><span class="lbl">Losses</span><span id="losses" class="val">0</span></div>
-            <div class="item"><span class="lbl">Rating</span><span id="rating" class="val val-rating">----</span><span id="rating-change" class="chg-val"></span></div>
+  <div class="cs-stage">
+    <div class="bubble" data-cs-root>
+      <div class="header" data-cs-group>
+        <div class="title" data-cs-section="header">
+          <span class="cs-hidden" data-cs="account-title" style="background:#ff4d8d;color:#fff;font-size:9px;padding:1px 5px;border-radius:999px;"></span>
+          <span>✨ <span data-cs="account-name">Session</span></span>
+          <span class="tc-pill" data-cs="active-tc">BLITZ</span>
         </div>
+        <span class="streak-pill" data-cs-section="streak" data-cs="streak">No Streak</span>
+      </div>
+
+      <div class="stats-row">
+        <div class="item"><span class="lbl">Wins</span><span id="wins" data-cs="wins" class="val val-win cs-num">0</span></div>
+        <div class="item"><span class="lbl">Draws</span><span id="draws" data-cs="draws" class="val val-draw cs-num">0</span></div>
+        <div class="item"><span class="lbl">Losses</span><span id="losses" data-cs="losses" class="val val-loss cs-num">0</span></div>
+        <div class="item">
+          <span class="lbl">Rating</span>
+          <span id="rating" data-cs="rating" class="val val-rating cs-num">----</span>
+          <span id="rating-change" data-cs="rating-change" class="chg-val cs-num"></span>
+        </div>
+      </div>
+
+      <div class="bottom-row" data-cs-group>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+        <div style="display:flex;gap:8px;font-size:11px;font-weight:700;color:#b06b89;">
+          <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+          <span data-cs-section="accuracy">ACC <span class="cs-num" data-cs="accuracy">--</span></span>
+        </div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="goal-wrap" data-cs-section="goal">
+        <div class="goal-head">
+          <span data-cs="goal-title">Goal</span>
+          <span class="cs-num" data-cs="goal-numbers">---- / 2000</span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="foot-note" data-cs-section="updated">
+        <span>LIVE SYNC</span>
+        <span id="updated" data-cs="updated">--:--</span>
+      </div>
     </div>
-    <script>
-        async function updateStats() {
-            try {
-                const res = await fetch("/summary_stats.json?_=" + new Date().getTime());
-                const data = await res.json();
-                document.getElementById("wins").textContent = data[0];
-                document.getElementById("draws").textContent = data[1];
-                document.getElementById("losses").textContent = data[2];
-                if(data.length > 3 && data[3] > 0) {
-                    document.getElementById("rating").textContent = data[3];
-                    let chg = data[4] || 0;
-                    let el = document.getElementById("rating-change");
-                    el.textContent = chg > 0 ? "+" + chg : (chg < 0 ? chg : "");
-                    el.className = "chg-val " + (chg > 0 ? "chg-pos" : "chg-neg");
-                }
-            } catch (e) { }
-        }
-        updateStats(); setInterval(updateStats, 5000);
-    </script>
+  </div>
 </body>
 </html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ultra Minimal Plain Text</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .ultra {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #ffffff;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92), 0 0 2px rgba(0, 0, 0, 0.95);
+      display: inline-flex;
+      flex-direction: column;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .hdr-line {
+      font-size: 12px;
+      font-weight: 700;
+      color: #e2e8f0;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .title-tag { font-weight: 800; color: #fde047; }
+    .tc-tag { opacity: 0.78; font-size: 11px; letter-spacing: 0.8px; text-transform: uppercase; }
+    .core-line {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.1;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .w { color: #5ef2a8; }
+    .d { color: #f1f5f9; }
+    .l { color: #ff6b81; }
+    .sep { opacity: 0.4; font-weight: 500; }
+    .r { color: #ffffff; }
+    .chg { font-size: 17px; font-weight: 700; margin-left: 3px; }
+    .meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #dbe4f0;
+    }
+    .cs-tc-row, .cs-acc-row { gap: 10px; }
+    .cs-tc-pill, .cs-acc-pill {
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-size: 11.5px;
+      color: #e2e8f0;
+    }
+    .cs-tc-pill.is-active { background: transparent; border: none; color: #ffffff; }
+    .goal-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+    .cs-goal-track {
+      height: 5px;
+      width: 110px;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+    }
+    .foot-line { font-size: 10.5px; opacity: 0.78; }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="ultra" data-cs-root>
+      <div class="hdr-line" data-cs-section="header">
+        <span class="title-tag cs-hidden" data-cs="account-title"></span>
+        <span data-cs="account-name">Session</span>
+        <span class="tc-tag" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="core-line cs-num">
+        <span><span class="w"><span id="wins" data-cs="wins">0</span>W</span> <span class="d"><span id="draws" data-cs="draws">0</span>D</span> <span class="l"><span id="losses" data-cs="losses">0</span>L</span></span>
+        <span class="sep">·</span>
+        <span><span id="rating" data-cs="rating" class="r">----</span><span id="rating-change" data-cs="rating-change" class="chg"></span></span>
+      </div>
+
+      <div class="meta-line" data-cs-group>
+        <span data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+        <span data-cs-section="accuracy">ACC <span class="cs-num" data-cs="accuracy">--</span></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="goal-line" data-cs-section="goal">
+        <span data-cs="goal-title">Goal</span>
+        <span class="cs-num" data-cs="goal-numbers">---- / 2000</span>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+        <span class="cs-num" data-cs="goal-remaining"></span>
+      </div>
+
+      <div class="foot-line" data-cs-section="updated">
+        Updated <span id="updated" data-cs="updated">--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

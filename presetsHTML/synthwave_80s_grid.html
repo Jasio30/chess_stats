@@ -1,73 +1,78 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Synthwave 80s Grid</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Varela+Round&display=swap');
-        body { background: transparent; padding: 20px; font-family: 'Varela Round', sans-serif; text-transform: uppercase; color: #ff00ff; text-shadow: 0 0 10px #ff00ff; }
-        .synth-box { border: 2px solid #00ffff; box-shadow: 0 0 15px #00ffff, inset 0 0 15px #00ffff; background: linear-gradient(180deg, rgba(30,0,50,0.8) 0%, rgba(10,0,20,0.8) 100%); border-radius: 10px; padding: 20px; display: inline-block; position: relative; overflow: hidden; }
-        .synth-box::before { content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 50%; background: repeating-linear-gradient(0deg, transparent, transparent 4px, rgba(0, 255, 255, 0.2) 4px, rgba(0, 255, 255, 0.2) 5px); pointer-events: none; }
-        .stats-grid { display: flex; gap: 30px; position: relative; z-index: 1; }
-        .stat { text-align: center; }
-        .lbl { font-size: 10px; letter-spacing: 3px; color: #00ffff; text-shadow: 0 0 5px #00ffff; display: block; margin-bottom: 5px; }
-        .val { font-size: 36px; }
-        .val-w { color: #00ffaa; text-shadow: 0 0 15px #00ffaa; }
-        .val-l { color: #ff0055; text-shadow: 0 0 15px #ff0055; }
-        .chg-pos { color: #00ffaa; font-size: 16px;}
-        .chg-neg { color: #ff0055; font-size: 16px;}
-    </style>
-
-    <style>
-        /* Automatically scale up the entire overlay for higher native resolution in OBS */
-        body {
-            zoom: 2.5; 
-            transform-origin: top left;
-        }
-    </style>
-
-    <script>
-        let currentPresetVersion = null;
-        setInterval(async () => {
-            try {
-                let res = await fetch("/version.json?_=" + new Date().getTime());
-                let data = await res.json();
-                if (currentPresetVersion === null) {
-                    currentPresetVersion = data.version;
-                } else if (currentPresetVersion !== data.version) {
-                    location.reload();
-                }
-            } catch(e) {}
-        }, 2000);
-    </script>
+  <meta charset="UTF-8" />
+  <title>Synthwave 80s Grid</title>
+  <link href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .synth-box {
+      font-family: 'Varela Round', sans-serif;
+      text-transform: uppercase;
+      color: #ff66ff;
+      border: 2px solid #00ffff;
+      box-shadow: 0 0 18px rgba(0, 255, 255, 0.45), inset 0 0 16px rgba(255, 0, 255, 0.25);
+      background: linear-gradient(180deg, rgba(32, 6, 56, 0.9) 0%, rgba(12, 2, 26, 0.92) 100%);
+      border-radius: 12px;
+      padding: 16px 22px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+      min-width: 380px;
+    }
+    .synth-box::before {
+      content: "";
+      position: absolute;
+      bottom: 0; left: 0; right: 0; height: 48%;
+      background: repeating-linear-gradient(0deg, transparent, transparent 5px, rgba(0, 255, 255, 0.14) 5px, rgba(0, 255, 255, 0.14) 6px);
+      pointer-events: none;
+    }
+    .hdr { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #00ffff; letter-spacing: 2px; position: relative; z-index: 1; }
+    .stats-grid { display: flex; gap: 26px; justify-content: space-between; position: relative; z-index: 1; }
+    .stat { text-align: center; }
+    .lbl { font-size: 10px; letter-spacing: 2.5px; color: #00ffff; text-shadow: 0 0 6px #00ffff; display: block; margin-bottom: 4px; }
+    .val { font-size: 32px; font-weight: bold; }
+    .val-w { color: #00ffaa; text-shadow: 0 0 14px #00ffaa; }
+    .val-l { color: #ff2e88; text-shadow: 0 0 14px #ff2e88; }
+    .chg-pos { color: #00ffaa; font-size: 14px; margin-left: 4px; }
+    .chg-neg { color: #ff2e88; font-size: 14px; margin-left: 4px; }
+    .sub-row { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #ffd1ff; }
+    .cs-goal-fill { background: linear-gradient(90deg, #ff0099, #ffcc00, #00ffff); }
+  </style>
 </head>
 <body>
-    <div class="synth-box">
-        <div class="stats-grid">
-            <div class="stat"><span class="lbl">WINS</span><span id="wins" class="val val-w">0</span></div>
-            <div class="stat"><span class="lbl">DRAWS</span><span id="draws" class="val">0</span></div>
-            <div class="stat"><span class="lbl">LOSSES</span><span id="losses" class="val val-l">0</span></div>
-            <div class="stat"><span class="lbl">RATING</span><span id="rating" class="val">----</span><span id="rating-change"></span></div>
+  <div class="cs-stage">
+    <div class="synth-box" data-cs-root>
+      <div class="hdr" data-cs-section="header">
+        <span><span class="cs-hidden" data-cs="account-title" style="background:#ff00ff;color:#111;padding:1px 5px;border-radius:3px;margin-right:5px;"></span><span data-cs="account-name">SYNTH CHESS</span></span>
+        <span data-cs="active-tc">BLITZ</span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat"><span class="lbl">WINS</span><span id="wins" data-cs="wins" class="val val-w cs-num">0</span></div>
+        <div class="stat"><span class="lbl">DRAWS</span><span id="draws" data-cs="draws" class="val cs-num">0</span></div>
+        <div class="stat"><span class="lbl">LOSSES</span><span id="losses" data-cs="losses" class="val val-l cs-num">0</span></div>
+        <div class="stat">
+          <span class="lbl">RATING</span>
+          <span class="val"><span id="rating" data-cs="rating" class="cs-num">----</span><span id="rating-change" data-cs="rating-change" class="cs-num"></span></span>
         </div>
+      </div>
+      <div class="sub-row" data-cs-group>
+        <span data-cs-section="streak" data-cs="streak">NO STREAK</span>
+        <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+        <span data-cs-section="accuracy">ACC <span class="cs-num" data-cs="accuracy">--</span></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown" style="position:relative;z-index:1;"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown" style="position:relative;z-index:1;"></div>
+      <div data-cs-section="goal" style="position:relative;z-index:1;display:flex;flex-direction:column;gap:4px;font-size:10px;color:#00ffff;">
+        <div style="display:flex;justify-content:space-between;"><span data-cs="goal-title">GOAL</span><span class="cs-num" data-cs="goal-numbers"></span></div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+      <div data-cs-section="updated" style="position:relative;z-index:1;font-size:9px;color:#00ffff;opacity:0.7;text-align:right;">SYNC <span id="updated" data-cs="updated">--:--</span></div>
     </div>
-    <script>
-        async function updateStats() {
-            try {
-                const res = await fetch("/summary_stats.json?_=" + new Date().getTime());
-                const data = await res.json();
-                document.getElementById("wins").textContent = data[0];
-                document.getElementById("draws").textContent = data[1];
-                document.getElementById("losses").textContent = data[2];
-                if(data.length > 3 && data[3] > 0) {
-                    document.getElementById("rating").textContent = data[3];
-                    let chg = data[4] || 0;
-                    let el = document.getElementById("rating-change");
-                    el.textContent = chg > 0 ? "+" + chg : (chg < 0 ? chg : "");
-                    el.className = chg > 0 ? "chg-pos" : "chg-neg";
-                }
-            } catch (e) { }
-        }
-        updateStats(); setInterval(updateStats, 5000);
-    </script>
+  </div>
 </body>
 </html>

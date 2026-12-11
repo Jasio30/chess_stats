@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Pixel Arcade 8-Bit</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .arcade {
+      font-family: 'Press Start 2P', monospace;
+      background: #141028;
+      color: #ffffff;
+      border: 4px solid #ffd43b;
+      box-shadow: 0 0 0 4px #141028, 6px 6px 0 #ff4d6d;
+      padding: 14px 16px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 390px;
+      image-rendering: pixelated;
+    }
+    .hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9px;
+      color: #ffd43b;
+      border-bottom: 2px dashed rgba(255, 212, 59, 0.45);
+      padding-bottom: 7px;
+      gap: 10px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, auto);
+      gap: 16px;
+      align-items: center;
+    }
+    .lbl { font-size: 8px; color: #94a3b8; display: block; margin-bottom: 5px; }
+    .val { font-size: 18px; }
+    .w { color: #38e54d; }
+    .d { color: #e2e8f0; }
+    .l { color: #ff4d6d; }
+    .r { color: #4cc9f0; }
+    .chg { font-size: 10px; margin-left: 5px; }
+    .sub {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 8px;
+      color: #ffd43b;
+      gap: 10px;
+    }
+    .cs-dot { border-radius: 0; width: 11px; height: 11px; font-size: 7px; }
+    .cs-tc-pill, .cs-acc-pill { border-radius: 0; border: 2px solid #4cc9f0; background: #090614; font-size: 8px; }
+    .cs-goal-track { border-radius: 0; border: 2px solid #fff; height: 10px; background: #090614; }
+    .cs-goal-fill { border-radius: 0; background: repeating-linear-gradient(90deg, #38e54d, #38e54d 8px, #21a633 8px, #21a633 10px); }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="arcade" data-cs-root>
+      <div class="hdr" data-cs-section="header">
+        <span>1P: <span class="cs-hidden" data-cs="account-title" style="color:#4cc9f0;margin-right:4px;"></span><span data-cs="account-name">PLAYER</span></span>
+        <span data-cs="active-tc">BLITZ</span>
+      </div>
+      <div class="grid">
+        <div><span class="lbl">WIN</span><span id="wins" data-cs="wins" class="val w cs-num">0</span></div>
+        <div><span class="lbl">DRW</span><span id="draws" data-cs="draws" class="val d cs-num">0</span></div>
+        <div><span class="lbl">LSS</span><span id="losses" data-cs="losses" class="val l cs-num">0</span></div>
+        <div>
+          <span class="lbl">ELO</span>
+          <span class="val r"><span id="rating" data-cs="rating" class="cs-num">----</span><span id="rating-change" data-cs="rating-change" class="chg cs-num"></span></span>
+        </div>
+      </div>
+      <div class="sub" data-cs-group>
+        <span data-cs-section="streak" data-cs="streak">NO STREAK</span>
+        <span data-cs-section="winrate">WR:<span class="cs-num" data-cs="winrate">0%</span></span>
+        <span data-cs-section="accuracy">AC:<span class="cs-num" data-cs="accuracy">--</span></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+      <div data-cs-section="goal" style="display:flex;flex-direction:column;gap:5px;font-size:8px;">
+        <div style="display:flex;justify-content:space-between;"><span data-cs="goal-title">QUEST</span><span class="cs-num" data-cs="goal-numbers"></span></div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+      <div data-cs-section="updated" style="font-size:7px;color:#94a3b8;text-align:right;">SYNC <span id="updated" data-cs="updated">--:--</span></div>
+    </div>
+  </div>
+</body>
+</html>

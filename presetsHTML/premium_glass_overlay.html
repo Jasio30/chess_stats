@@ -1,75 +1,99 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Premium Glass</title>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700&display=swap" rel="stylesheet">
-    <style>
-        body { background: transparent; margin: 0; padding: 20px; font-family: 'Outfit', sans-serif; color: white; }
-        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 24px; padding: 30px; display: inline-grid; grid-template-columns: repeat(4, 1fr); gap: 30px; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37); }
-        .item { text-align: center; }
-        .count { font-size: 48px; font-weight: 700; display: block; margin-bottom: 5px; }
-        .label { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.6; }
-        .w { color: #00ffaa; text-shadow: 0 0 20px rgba(0, 255, 170, 0.4); }
-        .d { color: #ffdd44; text-shadow: 0 0 20px rgba(255, 221, 68, 0.4); }
-        .l { color: #ff4466; text-shadow: 0 0 20px rgba(255, 68, 102, 0.4); }
-        .r { color: #4da6ff; text-shadow: 0 0 20px rgba(77, 166, 255, 0.4); }
-        .footer { grid-column: span 4; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 15px; font-size: 10px; opacity: 0.5; text-align: right; }
-        .chg-val { font-size: 16px; margin-left: 5px; vertical-align: top;}
-        .chg-pos { color: #00ffaa; text-shadow: none;}
-        .chg-neg { color: #ff4466; text-shadow: none;}
-    </style>
-
-    <style>
-        /* Automatically scale up the entire overlay for higher native resolution in OBS */
-        body {
-            zoom: 2.5; 
-            transform-origin: top left;
-        }
-    </style>
-
-    <script>
-        let currentPresetVersion = null;
-        setInterval(async () => {
-            try {
-                let res = await fetch("/version.json?_=" + new Date().getTime());
-                let data = await res.json();
-                if (currentPresetVersion === null) {
-                    currentPresetVersion = data.version;
-                } else if (currentPresetVersion !== data.version) {
-                    location.reload();
-                }
-            } catch(e) {}
-        }, 2000);
-    </script>
+  <meta charset="UTF-8" />
+  <title>Premium Glass Overlay</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .glass {
+      font-family: 'Outfit', sans-serif;
+      color: #ffffff;
+      background: rgba(15, 20, 32, 0.56);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 24px;
+      padding: 20px 26px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 410px;
+      box-shadow: 0 10px 36px rgba(0, 0, 0, 0.42);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 22px;
+      align-items: center;
+    }
+    .item { text-align: center; }
+    .count { font-size: 40px; font-weight: 800; display: block; line-height: 1.05; }
+    .label { font-size: 11px; letter-spacing: 1.8px; text-transform: uppercase; opacity: 0.65; }
+    .w { color: #00ffaa; text-shadow: 0 0 18px rgba(0, 255, 170, 0.4); }
+    .d { color: #ffdd44; text-shadow: 0 0 18px rgba(255, 221, 68, 0.4); }
+    .l { color: #ff4466; text-shadow: 0 0 18px rgba(255, 68, 102, 0.4); }
+    .r { color: #4da6ff; text-shadow: 0 0 18px rgba(77, 166, 255, 0.4); }
+    .chg-val { font-size: 14px; margin-left: 5px; vertical-align: super; text-shadow: none; font-weight: 700; }
+    .chg-pos { color: #00ffaa; }
+    .chg-neg { color: #ff4466; }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.85);
+    }
+    .footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding-top: 10px;
+      font-size: 10px;
+      opacity: 0.65;
+      display: flex;
+      justify-content: space-between;
+      letter-spacing: 0.8px;
+    }
+  </style>
 </head>
 <body>
-    <div class="glass">
-        <div class="item"><span id="wins" class="count w">0</span><span class="label">Wins</span></div>
-        <div class="item"><span id="draws" class="count d">0</span><span class="label">Draws</span></div>
-        <div class="item"><span id="losses" class="count l">0</span><span class="label">Losses</span></div>
-        <div class="item"><span class="count r"><span id="rating">----</span><span id="rating-change" class="chg-val"></span></span><span class="label">Live Rating</span></div>
-        <div class="footer">LIVE SERVER SYNC ACTIVE // <span id="updated">--:--:--</span></div>
+  <div class="cs-stage">
+    <div class="glass" data-cs-root>
+      <div data-cs-section="header" style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:8px;">
+        <span><span class="cs-hidden" data-cs="account-title" style="background:#f59e0b;color:#111;font-size:10px;padding:1px 6px;border-radius:4px;margin-right:6px;"></span><span data-cs="account-name">LIVE SESSION</span></span>
+        <span data-cs="active-tc" style="font-size:11px;color:#4da6ff;letter-spacing:1px;">BLITZ</span>
+      </div>
+      <div class="grid">
+        <div class="item"><span id="wins" data-cs="wins" class="count w cs-num">0</span><span class="label">Wins</span></div>
+        <div class="item"><span id="draws" data-cs="draws" class="count d cs-num">0</span><span class="label">Draws</span></div>
+        <div class="item"><span id="losses" data-cs="losses" class="count l cs-num">0</span><span class="label">Losses</span></div>
+        <div class="item">
+          <span class="count r"><span id="rating" data-cs="rating" class="cs-num">----</span><span id="rating-change" data-cs="rating-change" class="chg-val cs-num"></span></span>
+          <span class="label" data-cs="active-tc">Live Rating</span>
+        </div>
+      </div>
+
+      <div class="meta-row" data-cs-group>
+        <span data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+        <span data-cs-section="accuracy">ACC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div data-cs-section="goal" style="display:flex;flex-direction:column;gap:5px;font-size:11px;">
+        <div style="display:flex;justify-content:space-between;"><span data-cs="goal-title">Goal</span><span class="cs-num" data-cs="goal-numbers"></span></div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="footer" data-cs-section="updated">
+        <span>LIVE SERVER SYNC ACTIVE</span>
+        <span id="updated" data-cs="updated">--:--:--</span>
+      </div>
     </div>
-    <script>
-        async function updateStats() {
-            try {
-                const res = await fetch("/summary_stats.json?_=" + new Date().getTime());
-                const data = await res.json();
-                document.getElementById("wins").textContent = data[0];
-                document.getElementById("draws").textContent = data[1];
-                document.getElementById("losses").textContent = data[2];
-                document.getElementById("updated").textContent = new Date().toLocaleTimeString();
-                if(data.length > 3 && data[3] > 0) {
-                    document.getElementById("rating").textContent = data[3];
-                    let chg = data[4] || 0;
-                    let el = document.getElementById("rating-change");
-                    el.textContent = chg > 0 ? "+" + chg : (chg < 0 ? chg : "");
-                    el.className = "chg-val " + (chg > 0 ? "chg-pos" : "chg-neg");
-                }
-            } catch (e) { }
-        }
-        updateStats(); setInterval(updateStats, 5000);
-    </script>
+  </div>
 </body>
 </html>

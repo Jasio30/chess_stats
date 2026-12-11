@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cozy Cafe Chalkboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .wood-border {
+      background: linear-gradient(135deg, #6f4e37, #4a3222);
+      padding: 8px;
+      border-radius: 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+      display: inline-block;
+    }
+    .slate {
+      font-family: 'Nunito', sans-serif;
+      background: radial-gradient(circle at 30% 20%, #2f3b35, #1f2823);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      border-radius: 6px;
+      padding: 14px 20px;
+      color: #f4f1ea;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 360px;
+    }
+    .chalk-title {
+      font-family: 'Caveat', cursive;
+      font-size: 24px;
+      color: #fde68a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px dashed rgba(244, 241, 234, 0.3);
+      padding-bottom: 5px;
+    }
+    .tc-chalk { font-family: 'Nunito', sans-serif; font-size: 11px; border: 1px dashed rgba(253, 230, 138, 0.6); padding: 2px 8px; border-radius: 999px; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 18px; }
+    .cell { text-align: center; }
+    .k { font-family: 'Caveat', cursive; font-size: 16px; color: #d6d3cb; display: block; }
+    .v { font-size: 26px; font-weight: 800; }
+    .w { color: #86efac; }
+    .d { color: #e5e7eb; }
+    .l { color: #fca5a5; }
+    .r { color: #93c5fd; }
+    .chg { font-size: 12px; margin-left: 4px; }
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: #e2dfd7;
+      border-top: 1px dashed rgba(244, 241, 234, 0.22);
+      padding-top: 7px;
+    }
+    .cs-goal-track { background: rgba(255, 255, 255, 0.14); height: 6px; }
+    .cs-goal-fill { background: linear-gradient(90deg, #fde68a, #86efac); }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="wood-border" data-cs-root>
+      <div class="slate">
+        <div class="chalk-title" data-cs-section="header">
+          <span>☕ <span class="cs-hidden" data-cs="account-title" style="font-family:Nunito,sans-serif;font-size:10px;background:#fde68a;color:#1f2823;padding:1px 5px;border-radius:4px;margin-right:4px;"></span><span data-cs="account-name">Cafe Chess</span></span>
+          <span class="tc-chalk" data-cs="active-tc">BLITZ</span>
+        </div>
+        <div class="row">
+          <div class="cell"><span class="k">Wins</span><span id="wins" data-cs="wins" class="v w cs-num">0</span></div>
+          <div class="cell"><span class="k">Draws</span><span id="draws" data-cs="draws" class="v d cs-num">0</span></div>
+          <div class="cell"><span class="k">Losses</span><span id="losses" data-cs="losses" class="v l cs-num">0</span></div>
+          <div class="cell">
+            <span class="k">Rating</span>
+            <span class="v r"><span id="rating" data-cs="rating" class="cs-num">----</span><span id="rating-change" data-cs="rating-change" class="chg cs-num"></span></span>
+          </div>
+        </div>
+        <div class="foot" data-cs-group>
+          <span data-cs-section="streak" data-cs="streak">No Streak</span>
+          <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+          <span data-cs-section="accuracy">ACC <span class="cs-num" data-cs="accuracy">--</span></span>
+          <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+        </div>
+        <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+        <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+        <div data-cs-section="goal" style="display:flex;flex-direction:column;gap:4px;font-size:11px;">
+          <div style="display:flex;justify-content:space-between;"><span data-cs="goal-title">Goal</span><span class="cs-num" data-cs="goal-numbers"></span></div>
+          <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+        </div>
+        <div data-cs-section="updated" style="font-size:10px;opacity:0.75;text-align:right;">Updated <span id="updated" data-cs="updated">--:--</span></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

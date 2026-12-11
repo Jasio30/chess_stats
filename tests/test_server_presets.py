@@ -1,0 +1,157 @@
+"""Integration tests for OverlayServer routes and all 28 overlay HTML presets."""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import tempfile
+import unittest
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+
+from chess_stats_app.config import AccountConfig, AppConfig
+from chess_stats_app.paths import get_presets_dir
+from chess_stats_app.presets import PresetRegistry
+from chess_stats_app.server import OverlayServer
+from chess_stats_app.tracker import TrackerService
+
+OPAQUE_BODY_BG_RE = re.compile(
+    r"body\s*\{[^}]*background(?:-color)?\s*:\s*(?:#|rgb|white|black)",
+    re.IGNORECASE | re.DOTALL,
+)
+
+
+class TestServerAndPresets(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.old_env = os.environ.get("CHESS_STATS_DIR")
+        os.environ["CHESS_STATS_DIR"] = self.tmp.name
+
+        self.cfg = AppConfig(accounts=[AccountConfig("hikaru_fan", "Main")])
+        self.tracker = TrackerService(self.cfg)
+        self.registry = PresetRegistry()
+        self.server = OverlayServer(self.tracker, registry=self.registry, port=0)
+        self.server.start()
+
+    def tearDown(self) -> None:
+        self.server.stop()
+        self.tracker.stop()
+        if self.old_env is None:
+            os.environ.pop("CHESS_STATS_DIR", None)
+        else:
+            os.environ["CHESS_STATS_DIR"] = self.old_env
+        self.tmp.cleanup()
+
+    def _get(self, path: str) -> tuple[int, str, dict[str, str]]:
+        url = self.server.base_url() + path
+        with urlopen(url, timeout=5) as resp:
+            return resp.status, resp.read().decode("utf-8"), dict(resp.headers)
+
+    def test_all_29_presets_exist_transparent_widget_parity_and_serve_200(self) -> None:
+        presets = self.registry.list_presets()
+        self.assertGreaterEqual(len(presets), 29)
+        self.assertIn("ultra_minimal_text", [p.slug for p in presets])
+
+        preset_files = [f for f in os.listdir(get_presets_dir()) if f.endswith(".html")]
+        self.assertGreaterEqual(len(preset_files), 29)
+
+        required_sections = (
+            "header",
+            "streak",
+            "form",
+            "tc",
+            "winrate",
+            "accuracy",
+            "goal",
+            "updated",
+            "accounts",
+        )
+
+        for p in presets:
+            with open(p.path, "r", encoding="utf-8") as handle:
+                html = handle.read()
+            self.assertIn("/static/overlay_base.css", html, p.slug)
+            self.assertIn("/static/overlay_core.js", html, p.slug)
+            self.assertIn("cs-goal-track", html, f"{p.slug} missing cs-goal-track")
+            self.assertIn("cs-goal-fill", html, f"{p.slug} missing cs-goal-fill")
+            self.assertIn('data-cs="goal-fill"', html, f"{p.slug} missing data-cs=goal-fill")
+            self.assertNotRegex(html, OPAQUE_BODY_BG_RE, f"{p.slug} has opaque body background")
+
+            found_sections = set(re.findall(r'data-cs-section="([^"]+)"', html))
+            for sec in required_sections:
+                self.assertIn(sec, found_sections, f"{p.slug} missing section {sec}")
+
+            status, body, _ = self._get(f"/overlay?style={p.slug}")
+            self.assertEqual(status, 200)
+            self.assertIn("data-cs-root", body, p.slug)
+
+    def test_server_endpoints_and_preset_hot_swap(self) -> None:
+        for path in ("/overlay", "/stats.html", "/gallery", "/static/overlay_base.css", "/static/overlay_core.js"):
+            st, _, _ = self._get(path)
+            self.assertEqual(st, 200, path)
+
+        st, mock_raw, _ = self._get("/api/stats?mock=1&tc=blitz")
+        self.assertEqual(st, 200)
+        mock_data = json.loads(mock_raw)
+        self.assertTrue(mock_data["mock"])
+        self.assertEqual(mock_data["primary"]["active_tc"], "blitz")
+
+        _, summary_raw, _ = self._get("/summary_stats.json")
+        summary = json.loads(summary_raw)
+        self.assertIsInstance(summary, list)
+        self.assertEqual(len(summary), 5)
+
+        _, ver1_raw, _ = self._get("/api/version")
+        ver1 = json.loads(ver1_raw)["version"]
+
+        # Hot swap via POST /api/preset
+        req = Request(
+            self.server.base_url() + "/api/preset",
+            data=json.dumps({"preset": "grandmaster_broadcast"}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(req, timeout=5) as resp:
+            self.assertEqual(resp.status, 200)
+            post_res = json.loads(resp.read().decode("utf-8"))
+        self.assertTrue(post_res["ok"])
+        self.assertEqual(post_res["preset"], "grandmaster_broadcast")
+        self.assertGreater(post_res["version"], ver1)
+
+        _, presets_raw, _ = self._get("/api/presets")
+        presets_json = json.loads(presets_raw)
+        self.assertEqual(presets_json["active_preset"], "grandmaster_broadcast")
+
+    def test_directory_traversal_rejected(self) -> None:
+        for bad_path in ("/static/../../README.md", "/../../chess_stats.pyw", "/user_prefs.json"):
+            with self.assertRaises(HTTPError) as ctx:
+                self._get(bad_path)
+            self.assertEqual(ctx.exception.code, 404)
+
+    def test_overlay_anti_clipping_assets(self) -> None:
+        st_css, css_text, _ = self._get("/static/overlay_base.css")
+        self.assertEqual(st_css, 200)
+        self.assertRegex(
+            css_text,
+            r"body\s*\{[^}]*overflow:\s*visible\s*!important",
+        )
+        self.assertIn(".cs-mode-separate .cs-tc-pill", css_text)
+        padding_match = re.search(r"\.cs-stage\s*\{[^}]*padding:\s*(\d+)px", css_text)
+        self.assertIsNotNone(padding_match)
+        self.assertGreaterEqual(int(padding_match.group(1)), 20)
+
+        st_js, js_text, _ = self._get("/static/overlay_core.js")
+        self.assertEqual(st_js, 200)
+        self.assertIn("syncStageBounds", js_text)
+        self.assertIn("isFitMode", js_text)
+        self.assertIn("[data-cs-group]", js_text)
+        self.assertIn("cs-mode-separate", js_text)
+
+        st_gal, gal_text, _ = self._get("/gallery")
+        self.assertEqual(st_gal, 200)
+        self.assertIn('params.set("fit", "1")', gal_text)
+
+
+if __name__ == "__main__":
+    unittest.main()

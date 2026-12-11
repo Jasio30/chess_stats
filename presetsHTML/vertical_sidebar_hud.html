@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Vertical Sidebar HUD</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .sidebar {
+      font-family: 'Inter', sans-serif;
+      background: rgba(13, 17, 25, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 15px 16px;
+      width: 245px;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+    }
+    .hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 8px;
+    }
+    .acc { font-size: 14px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tc-pill {
+      background: rgba(77, 166, 255, 0.18);
+      color: #60a5fa;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .hero-rating {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .elo { font-size: 28px; font-weight: 800; color: #60a5fa; line-height: 1; }
+    .chg { font-size: 13px; font-weight: 800; }
+    .wdl-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .wdl-card {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 10px;
+      padding: 7px 4px;
+      text-align: center;
+    }
+    .k { font-size: 9px; color: #94a3b8; text-transform: uppercase; font-weight: 700; display: block; }
+    .v { font-size: 20px; font-weight: 800; }
+    .w { color: #34d399; }
+    .d { color: #cbd5e1; }
+    .l { color: #fb7185; }
+    .mini-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+    .cs-tc-row { flex-direction: column; align-items: stretch; }
+    .cs-tc-pill { justify-content: space-between; width: 100%; }
+    .goal-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10px;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="sidebar" data-cs-root>
+      <div class="hdr" data-cs-section="header">
+        <span class="acc"><span class="cs-hidden" data-cs="account-title" style="background:#f59e0b;color:#111;font-size:9px;padding:1px 4px;border-radius:3px;margin-right:4px;"></span><span data-cs="account-name">Session</span></span>
+        <span class="tc-pill" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="hero-rating">
+        <div>
+          <div class="k">LIVE RATING</div>
+          <div id="rating" data-cs="rating" class="elo cs-num">----</div>
+        </div>
+        <span id="rating-change" data-cs="rating-change" class="chg cs-num"></span>
+      </div>
+
+      <div class="wdl-grid">
+        <div class="wdl-card"><span class="k">Win</span><span id="wins" data-cs="wins" class="v w cs-num">0</span></div>
+        <div class="wdl-card"><span class="k">Draw</span><span id="draws" data-cs="draws" class="v d cs-num">0</span></div>
+        <div class="wdl-card"><span class="k">Loss</span><span id="losses" data-cs="losses" class="v l cs-num">0</span></div>
+      </div>
+
+      <div class="mini-stats" data-cs-group>
+        <span data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+        <span data-cs-section="accuracy">ACC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+      </div>
+
+      <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="goal-box" data-cs-section="goal">
+        <div style="display:flex;justify-content:space-between;"><span data-cs="goal-title">Goal</span><span class="cs-num" data-cs="goal-numbers"></span></div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+      <div data-cs-section="updated" style="font-size:9.5px;color:#94a3b8;text-align:right;">Synced <span id="updated" data-cs="updated">--:--</span></div>
+    </div>
+  </div>
+</body>
+</html>

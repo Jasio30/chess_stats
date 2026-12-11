@@ -1,70 +1,67 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Minimalist Dark OBS</title>
-    <style>
-        body { background: transparent; padding: 20px; font-family: sans-serif; color: #ffffff; text-shadow: 1px 1px 3px rgba(0,0,0,0.8); }
-        .grid { display: inline-grid; grid-template-columns: auto auto; column-gap: 20px; row-gap: 10px; }
-        .lbl { font-size: 16px; font-weight: bold; opacity: 0.9; }
-        .val { font-size: 18px; font-weight: bold; }
-        .w { color: #4caf50; }
-        .d { color: #ffeb3b; }
-        .l { color: #f44336; }
-        .r { color: #2196f3; }
-        .chg-val { font-size: 14px; margin-left: 5px; }
-        .chg-pos { color: #4caf50; }
-        .chg-neg { color: #f44336; }
-    </style>
-
-    <style>
-        /* Automatically scale up the entire overlay for higher native resolution in OBS */
-        body {
-            zoom: 2.5; 
-            transform-origin: top left;
-        }
-    </style>
-
-    <script>
-        let currentPresetVersion = null;
-        setInterval(async () => {
-            try {
-                let res = await fetch("/version.json?_=" + new Date().getTime());
-                let data = await res.json();
-                if (currentPresetVersion === null) {
-                    currentPresetVersion = data.version;
-                } else if (currentPresetVersion !== data.version) {
-                    location.reload();
-                }
-            } catch(e) {}
-        }, 2000);
-    </script>
+  <meta charset="UTF-8" />
+  <title>Minimalist Dark OBS</title>
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .wrap {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.92), 0 0 2px rgba(0, 0, 0, 0.95);
+      padding: 8px 12px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .grid {
+      display: inline-grid;
+      grid-template-columns: auto auto;
+      column-gap: 22px;
+      row-gap: 6px;
+      align-items: center;
+    }
+    .lbl { font-size: 14px; font-weight: 700; opacity: 0.92; letter-spacing: 0.5px; }
+    .val { font-size: 19px; font-weight: 800; }
+    .w { color: #52e88a; }
+    .d { color: #facc15; }
+    .l { color: #ff5c6c; }
+    .r { color: #60a5fa; }
+    .chg-val { font-size: 14px; margin-left: 6px; }
+    .meta { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; }
+    .tc-lbl { opacity: 0.8; font-size: 11px; letter-spacing: 1px; }
+    .cs-goal-track { background: rgba(255, 255, 255, 0.22); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); }
+  </style>
 </head>
 <body>
-    <div class="grid">
-        <span class="lbl">Wins</span><span id="wins" class="val w">0</span>
-        <span class="lbl">Draws</span><span id="draws" class="val d">0</span>
-        <span class="lbl">Losses</span><span id="losses" class="val l">0</span>
-        <span class="lbl">Rating</span><span class="val r"><span id="rating">----</span> <span id="rating-change" class="chg-val"></span></span>
+  <div class="cs-stage">
+    <div class="wrap" data-cs-root>
+      <div class="meta" data-cs-section="header">
+        <span class="cs-hidden" data-cs="account-title" style="background:#f59e0b;color:#111;font-size:9px;padding:1px 4px;border-radius:3px;"></span>
+        <span data-cs="account-name">Session</span>
+        <span class="tc-lbl" data-cs="active-tc">BLITZ</span>
+      </div>
+      <div class="grid">
+        <span class="lbl">Wins</span><span id="wins" data-cs="wins" class="val w cs-num">0</span>
+        <span class="lbl">Draws</span><span id="draws" data-cs="draws" class="val d cs-num">0</span>
+        <span class="lbl">Losses</span><span id="losses" data-cs="losses" class="val l cs-num">0</span>
+        <span class="lbl">Rating</span><span class="val r"><span id="rating" data-cs="rating" class="cs-num">----</span><span id="rating-change" data-cs="rating-change" class="chg-val cs-num"></span></span>
+      </div>
+      <div class="meta" data-cs-group>
+        <span data-cs-section="streak" data-cs="streak"></span>
+        <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+        <span data-cs-section="accuracy">ACC <span class="cs-num" data-cs="accuracy">--</span></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+      <div data-cs-section="goal" style="display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;max-width:240px;">
+        <div style="display:flex;justify-content:space-between;"><span data-cs="goal-title">Goal</span><span class="cs-num" data-cs="goal-numbers"></span></div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+      <div data-cs-section="updated" style="font-size:10px;opacity:0.75;">Updated <span id="updated" data-cs="updated">--:--</span></div>
     </div>
-    <script>
-        async function updateStats() {
-            try {
-                const res = await fetch("/summary_stats.json?_=" + new Date().getTime());
-                const data = await res.json();
-                document.getElementById("wins").textContent = data[0];
-                document.getElementById("draws").textContent = data[1];
-                document.getElementById("losses").textContent = data[2];
-                if(data.length > 3 && data[3] > 0) {
-                    document.getElementById("rating").textContent = data[3];
-                    let chg = data[4] || 0;
-                    let el = document.getElementById("rating-change");
-                    el.textContent = chg > 0 ? "+" + chg : (chg < 0 ? chg : "");
-                    el.className = "chg-val " + (chg > 0 ? "chg-pos" : "chg-neg");
-                }
-            } catch (e) { }
-        }
-        updateStats(); setInterval(updateStats, 5000);
-    </script>
+  </div>
 </body>
 </html>

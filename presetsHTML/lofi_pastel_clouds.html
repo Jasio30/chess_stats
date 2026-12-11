@@ -1,79 +1,89 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Lofi Pastel Clouds</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&display=swap');
-        body { background: transparent; padding: 20px; font-family: 'Nunito', sans-serif; }
-        .cloud { background: #fdfaf6; border-radius: 50px; padding: 15px 30px; display: inline-flex; gap: 20px; box-shadow: 0 8px 25px rgba(255, 182, 193, 0.4); border: 2px solid #fdeef4; align-items: center; }
-        .stat { text-align: center; }
-        .lbl { font-size: 12px; color: #a9a9a9; display: block; font-weight: 700; text-transform: lowercase; }
-        .val { font-size: 28px; font-weight: 700; color: #ffb6c1; }
-        .val-w { color: #b0e0e6; }
-        .val-l { color: #dda0dd; }
-        .divider { width: 2px; height: 35px; background: #f0e6ea; border-radius: 2px; }
-        .chg-val { font-size: 14px; font-weight: 700; padding: 2px 6px; border-radius: 12px; }
-        .chg-pos { background: #e0ffff; color: #008b8b; }
-        .chg-neg { background: #ffe4e1; color: #c71585; }
-    </style>
-
-    <style>
-        /* Automatically scale up the entire overlay for higher native resolution in OBS */
-        body {
-            zoom: 2.5; 
-            transform-origin: top left;
-        }
-    </style>
-
-    <script>
-        let currentPresetVersion = null;
-        setInterval(async () => {
-            try {
-                let res = await fetch("/version.json?_=" + new Date().getTime());
-                let data = await res.json();
-                if (currentPresetVersion === null) {
-                    currentPresetVersion = data.version;
-                } else if (currentPresetVersion !== data.version) {
-                    location.reload();
-                }
-            } catch(e) {}
-        }, 2000);
-    </script>
+  <meta charset="UTF-8" />
+  <title>Lofi Pastel Clouds</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .cloud {
+      font-family: 'Nunito', sans-serif;
+      background: rgba(253, 250, 246, 0.96);
+      border-radius: 36px;
+      padding: 14px 24px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 10px 26px rgba(255, 182, 193, 0.38);
+      border: 2px solid #f7dce6;
+      color: #6f5f68;
+    }
+    .row {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+    }
+    .stat { text-align: center; }
+    .lbl { font-size: 10px; color: #9c8f96; display: block; font-weight: 800; text-transform: lowercase; }
+    .val { font-size: 25px; font-weight: 800; color: #d883a0; }
+    .val-w { color: #54a8a5; }
+    .val-l { color: #b77db8; }
+    .val-r { color: #6794dc; }
+    .divider { width: 2px; height: 32px; background: #f0e4e8; border-radius: 2px; }
+    .chg-val { font-size: 12px; font-weight: 800; padding: 2px 6px; border-radius: 999px; margin-left: 4px; }
+    .chg-pos { background: #dcf7f3; color: #167a73; }
+    .chg-neg { background: #ffe4ec; color: #b92b5d; }
+    .sub {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #8c7b84;
+    }
+    .tc-tag { background: #f2e8f5; color: #8c63a1; padding: 2px 8px; border-radius: 999px; font-size: 10px; }
+    .cloud { --cs-win: #167a73; --cs-loss: #b92b5d; }
+    .cs-tc-pill, .cs-acc-pill { background: #fff; border-color: #f0dce5; color: #6f5f68; }
+    .cs-tc-pill.is-active { background: #fdf0f5; border-color: #e89bb8; }
+    .cs-goal-track { background: #f0e4e8; height: 6px; }
+    .cs-goal-fill { background: linear-gradient(90deg, #a6d8d4, #f4a4c0); }
+  </style>
 </head>
 <body>
-    <div class="cloud">
-        <div class="stat"><span class="lbl">wins</span><span id="wins" class="val val-w">0</span></div>
+  <div class="cs-stage">
+    <div class="cloud" data-cs-root>
+      <div class="sub" data-cs-section="header" style="border-bottom:1px solid #f0e4e8;padding-bottom:4px;">
+        <span><span class="cs-hidden" data-cs="account-title" style="background:#f2e8f5;color:#8c63a1;padding:1px 5px;border-radius:999px;font-size:9px;margin-right:4px;"></span><span data-cs="account-name">lofi session</span></span>
+        <span class="tc-tag" data-cs="active-tc">BLITZ</span>
+      </div>
+      <div class="row">
+        <div class="stat"><span class="lbl">wins</span><span id="wins" data-cs="wins" class="val val-w cs-num">0</span></div>
         <div class="divider"></div>
-        <div class="stat"><span class="lbl">draws</span><span id="draws" class="val">0</span></div>
+        <div class="stat"><span class="lbl">draws</span><span id="draws" data-cs="draws" class="val cs-num">0</span></div>
         <div class="divider"></div>
-        <div class="stat"><span class="lbl">losses</span><span id="losses" class="val val-l">0</span></div>
+        <div class="stat"><span class="lbl">losses</span><span id="losses" data-cs="losses" class="val val-l cs-num">0</span></div>
         <div class="divider"></div>
-        <div class="stat"><span class="lbl">rating</span><span id="rating" class="val">----</span><span id="rating-change" class="chg-val" style="display:none;"></span></div>
+        <div class="stat">
+          <span class="lbl">rating</span>
+          <span id="rating" data-cs="rating" class="val val-r cs-num">----</span><span id="rating-change" data-cs="rating-change" data-cs-hide-zero="1" class="chg-val cs-num"></span>
+        </div>
+      </div>
+      <div class="sub" data-cs-group>
+        <span data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">wr <span class="cs-num" data-cs="winrate">0%</span></span>
+        <span data-cs-section="accuracy">acc <span class="cs-num" data-cs="accuracy">--</span></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+      <div data-cs-section="goal" style="display:flex;flex-direction:column;gap:3px;font-size:10px;font-weight:700;">
+        <div style="display:flex;justify-content:space-between;"><span data-cs="goal-title">goal</span><span class="cs-num" data-cs="goal-numbers"></span></div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+      <div data-cs-section="updated" style="font-size:9.5px;color:#9c8f96;text-align:center;">synced <span id="updated" data-cs="updated">--:--</span></div>
     </div>
-    <script>
-        async function updateStats() {
-            try {
-                const res = await fetch("/summary_stats.json?_=" + new Date().getTime());
-                const data = await res.json();
-                document.getElementById("wins").textContent = data[0];
-                document.getElementById("draws").textContent = data[1];
-                document.getElementById("losses").textContent = data[2];
-                if(data.length > 3 && data[3] > 0) {
-                    document.getElementById("rating").textContent = data[3];
-                    let chg = data[4] || 0;
-                    let el = document.getElementById("rating-change");
-                    if (chg !== 0) {
-                        el.style.display = "inline";
-                        el.textContent = chg > 0 ? "+" + chg : chg;
-                        el.className = "chg-val " + (chg > 0 ? "chg-pos" : "chg-neg");
-                    } else {
-                        el.style.display = "none";
-                    }
-                }
-            } catch (e) { }
-        }
-        updateStats(); setInterval(updateStats, 5000);
-    </script>
+  </div>
 </body>
 </html>

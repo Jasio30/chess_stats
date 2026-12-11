@@ -1,76 +1,113 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Fantasy RPG Scroll</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Cinzel:ital,wght@0,700;1,400&display=swap');
-        body { background: transparent; padding: 20px; font-family: 'Cinzel', serif; }
-        .scroll { background: #fdf5e6; border: 4px solid #8b4513; border-radius: 10px; padding: 25px 40px; box-shadow: 0 10px 30px rgba(0,0,0,0.8), inset 0 0 50px rgba(139,69,19,0.2); display: inline-block; position: relative; }
-        .title { text-align: center; color: #8b0000; font-size: 24px; font-weight: bold; border-bottom: 2px solid #cd853f; padding-bottom: 10px; margin-bottom: 20px; text-shadow: 1px 1px 2px rgba(0,0,0,0.2); }
-        .grid { display: flex; gap: 40px; justify-content: center; }
-        .stat { text-align: center; }
-        .lbl { font-size: 14px; color: #5c4033; display: block; font-weight: bold; margin-bottom: 5px; }
-        .val { font-size: 32px; color: #000; text-shadow: 1px 1px 0 #daa520; }
-        .val-w { color: #006400; }
-        .val-l { color: #8b0000; }
-        .val-r { color: #483d8b; }
-        .chg-val { font-size: 14px; margin-left: 5px; }
-        .chg-pos { color: #006400; }
-        .chg-neg { color: #8b0000; }
-    </style>
-
-    <style>
-        /* Automatically scale up the entire overlay for higher native resolution in OBS */
-        body {
-            zoom: 2.5; 
-            transform-origin: top left;
-        }
-    </style>
-
-    <script>
-        let currentPresetVersion = null;
-        setInterval(async () => {
-            try {
-                let res = await fetch("/version.json?_=" + new Date().getTime());
-                let data = await res.json();
-                if (currentPresetVersion === null) {
-                    currentPresetVersion = data.version;
-                } else if (currentPresetVersion !== data.version) {
-                    location.reload();
-                }
-            } catch(e) {}
-        }, 2000);
-    </script>
+  <meta charset="UTF-8" />
+  <title>Fantasy RPG Scroll</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .scroll {
+      font-family: 'Cinzel', serif;
+      background: linear-gradient(180deg, #fcf4e1 0%, #f3e2c3 100%);
+      border: 4px solid #7c3f14;
+      border-radius: 10px;
+      padding: 18px 26px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7), inset 0 0 38px rgba(139, 69, 19, 0.24);
+      display: inline-flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 390px;
+      color: #3d2719;
+    }
+    .title {
+      text-align: center;
+      color: #7a0000;
+      font-size: 18px;
+      font-weight: 900;
+      border-bottom: 2px solid #c59b5f;
+      padding-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .quest-badge {
+      font-size: 10px;
+      background: #7c3f14;
+      color: #fdf5e6;
+      padding: 2px 8px;
+      border-radius: 4px;
+      letter-spacing: 1px;
+    }
+    .grid {
+      display: flex;
+      gap: 26px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat { text-align: center; }
+    .lbl { font-size: 11px; color: #6a4c3b; display: block; font-weight: 700; margin-bottom: 3px; }
+    .val { font-size: 28px; font-weight: 900; color: #2b1d14; text-shadow: 1px 1px 0 #e6c56e; }
+    .val-w { color: #0e5c1b; }
+    .val-l { color: #8b0000; }
+    .val-r { color: #3c2f7a; }
+    .chg-val { font-size: 13px; margin-left: 4px; font-weight: 700; }
+    .chg-pos { color: #0e5c1b; }
+    .chg-neg { color: #8b0000; }
+    .chronicle-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #5c4033;
+      border-top: 1px dashed #c59b5f;
+      padding-top: 8px;
+    }
+    .cs-tc-pill, .cs-acc-pill {
+      background: rgba(124, 63, 20, 0.08);
+      border-color: rgba(124, 63, 20, 0.3);
+      color: #3d2719;
+    }
+    .scroll { --cs-win: #0e5c1b; --cs-loss: #8b0000; }
+    .cs-goal-track { background: rgba(124, 63, 20, 0.2); }
+    .cs-goal-fill { background: linear-gradient(90deg, #a66a1e, #d4af37); }
+  </style>
 </head>
 <body>
-    <div class="scroll">
-        <div class="title">⚔️ Session Chronicle ⚔️</div>
-        <div class="grid">
-            <div class="stat"><span class="lbl">Victories</span><span id="wins" class="val val-w">0</span></div>
-            <div class="stat"><span class="lbl">Stalemates</span><span id="draws" class="val">0</span></div>
-            <div class="stat"><span class="lbl">Defeats</span><span id="losses" class="val val-l">0</span></div>
-            <div class="stat"><span class="lbl">Elo Power</span><span class="val val-r"><span id="rating">----</span></span><span id="rating-change" class="chg-val"></span></div>
+  <div class="cs-stage">
+    <div class="scroll" data-cs-root>
+      <div class="title" data-cs-section="header">
+        <span>⚔️ <span class="cs-hidden" data-cs="account-title" style="font-size:11px;background:#7c3f14;color:#fdf5e6;padding:1px 5px;border-radius:3px;margin-right:4px;"></span><span data-cs="account-name">Chronicle</span></span>
+        <span class="quest-badge" data-cs="active-tc">BLITZ</span>
+      </div>
+      <div class="grid">
+        <div class="stat"><span class="lbl">Victories</span><span id="wins" data-cs="wins" class="val val-w cs-num">0</span></div>
+        <div class="stat"><span class="lbl">Stalemates</span><span id="draws" data-cs="draws" class="val cs-num">0</span></div>
+        <div class="stat"><span class="lbl">Defeats</span><span id="losses" data-cs="losses" class="val val-l cs-num">0</span></div>
+        <div class="stat">
+          <span class="lbl">Elo Power</span>
+          <span class="val val-r"><span id="rating" data-cs="rating" class="cs-num">----</span><span id="rating-change" data-cs="rating-change" data-cs-wrap="parens" class="chg-val cs-num"></span></span>
         </div>
+      </div>
+      <div class="chronicle-foot" data-cs-group>
+        <span data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+        <span data-cs-section="accuracy">ACC <span class="cs-num" data-cs="accuracy">--</span></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+      <div data-cs-section="goal" style="display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;">
+        <div style="display:flex;justify-content:space-between;">
+          <span data-cs="goal-title">Quest</span>
+          <span class="cs-num" data-cs="goal-numbers"></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+      <div data-cs-section="updated" style="font-size:10px;opacity:0.75;text-align:right;">Chronicle Sync <span id="updated" data-cs="updated">--:--</span></div>
     </div>
-    <script>
-        async function updateStats() {
-            try {
-                const res = await fetch("/summary_stats.json?_=" + new Date().getTime());
-                const data = await res.json();
-                document.getElementById("wins").textContent = data[0];
-                document.getElementById("draws").textContent = data[1];
-                document.getElementById("losses").textContent = data[2];
-                if(data.length > 3 && data[3] > 0) {
-                    document.getElementById("rating").textContent = data[3];
-                    let chg = data[4] || 0;
-                    let el = document.getElementById("rating-change");
-                    el.textContent = chg > 0 ? "(+" + chg + ")" : (chg < 0 ? "(" + chg + ")" : "");
-                    el.className = "chg-val " + (chg > 0 ? "chg-pos" : "chg-neg");
-                }
-            } catch (e) { }
-        }
-        updateStats(); setInterval(updateStats, 5000);
-    </script>
+  </div>
 </body>
 </html>

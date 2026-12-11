@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Grandmaster Broadcast</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .gm-wrap {
+      font-family: 'Barlow Condensed', sans-serif;
+      color: #f8fafc;
+      background: linear-gradient(95deg, rgba(10, 14, 24, 0.94) 0%, rgba(18, 25, 39, 0.92) 100%);
+      border-top: 3px solid #eab308;
+      border-bottom: 1px solid rgba(234, 179, 8, 0.3);
+      border-left: 1px solid rgba(255, 255, 255, 0.12);
+      border-right: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 6px;
+      padding: 10px 18px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      min-width: 500px;
+    }
+    .main-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .player-block { display: flex; align-items: center; gap: 8px; }
+    .gm-tag {
+      background: linear-gradient(135deg, #facc15, #ca8a04);
+      color: #0b0e14;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 3px;
+      letter-spacing: 0.6px;
+    }
+    .player-name { font-size: 22px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; }
+    .tc-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fde047;
+      padding: 2px 8px;
+      border-radius: 3px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .score-blocks { display: flex; align-items: center; gap: 10px; }
+    .sb {
+      background: rgba(0, 0, 0, 0.35);
+      border-bottom: 2px solid transparent;
+      padding: 3px 10px;
+      border-radius: 4px;
+      text-align: center;
+      min-width: 44px;
+    }
+    .sb-w { border-bottom-color: #22c55e; }
+    .sb-d { border-bottom-color: #94a3b8; }
+    .sb-l { border-bottom-color: #ef4444; }
+    .sb-k { font-size: 10px; color: #94a3b8; text-transform: uppercase; display: block; line-height: 1; }
+    .sb-v { font-size: 21px; font-weight: 800; line-height: 1.15; }
+    .elo-box {
+      background: rgba(234, 179, 8, 0.12);
+      border: 1px solid rgba(234, 179, 8, 0.4);
+      padding: 4px 12px;
+      border-radius: 4px;
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+    }
+    .elo-num { font-size: 26px; font-weight: 800; color: #fde047; line-height: 1; }
+    .elo-chg { font-size: 15px; font-weight: 800; }
+    .lower-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      padding-top: 6px;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+    .goal-mini {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 170px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .cs-goal-track { height: 6px; background: rgba(255, 255, 255, 0.12); flex: 1; min-width: 70px; }
+    .cs-goal-fill { background: linear-gradient(90deg, #eab308, #fde047); }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="gm-wrap" data-cs-root>
+      <div class="main-row">
+        <div class="player-block" data-cs-section="header">
+          <span class="gm-tag cs-hidden" data-cs="account-title"></span>
+          <span class="player-name" data-cs="account-name">CHESS STREAM</span>
+          <span class="tc-pill" data-cs="active-tc">BLITZ</span>
+        </div>
+
+        <div class="score-blocks">
+          <div class="sb sb-w"><span class="sb-k">W</span><span id="wins" data-cs="wins" class="sb-v cs-num">0</span></div>
+          <div class="sb sb-d"><span class="sb-k">D</span><span id="draws" data-cs="draws" class="sb-v cs-num">0</span></div>
+          <div class="sb sb-l"><span class="sb-k">L</span><span id="losses" data-cs="losses" class="sb-v cs-num">0</span></div>
+        </div>
+
+        <div class="elo-box">
+          <span id="rating" data-cs="rating" class="elo-num cs-num">----</span>
+          <span id="rating-change" data-cs="rating-change" class="elo-chg cs-num"></span>
+        </div>
+      </div>
+
+      <div class="lower-strip" data-cs-group>
+        <span data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+        <span data-cs-section="accuracy">ACC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+        <div class="goal-mini" data-cs-section="goal">
+          <span data-cs="goal-title">GOAL</span>
+          <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+          <span class="cs-num" data-cs="goal-numbers"></span>
+        </div>
+        <span data-cs-section="updated" id="updated" data-cs="updated" style="font-size:11px;opacity:0.7;">--:--</span>
+      </div>
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+    </div>
+  </div>
+</body>
+</html>

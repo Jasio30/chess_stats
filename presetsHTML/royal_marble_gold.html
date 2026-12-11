@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Royal Marble & Gold</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .plaque {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top right, rgba(44, 38, 28, 0.96), rgba(14, 14, 18, 0.96));
+      border: 1.5px solid rgba(212, 175, 55, 0.65);
+      border-radius: 14px;
+      padding: 16px 22px;
+      color: #f7f2e7;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 380px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65), inset 0 0 24px rgba(212, 175, 55, 0.08);
+    }
+    .watermark {
+      position: absolute;
+      right: 12px;
+      top: -6px;
+      font-size: 72px;
+      color: rgba(212, 175, 55, 0.08);
+      pointer-events: none;
+      user-select: none;
+    }
+    .hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.28);
+      padding-bottom: 8px;
+      position: relative;
+      z-index: 1;
+    }
+    .title-serif {
+      font-family: 'Playfair Display', serif;
+      font-size: 19px;
+      font-weight: 800;
+      color: #f3d678;
+      letter-spacing: 0.4px;
+    }
+    .tc-chip {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: #d4af37;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      position: relative;
+      z-index: 1;
+    }
+    .stat { text-align: center; }
+    .lbl { font-size: 10px; color: #b8ad96; text-transform: uppercase; letter-spacing: 1px; display: block; }
+    .val { font-family: 'Playfair Display', serif; font-size: 29px; font-weight: 800; }
+    .w { color: #7ae582; }
+    .d { color: #e2d8c3; }
+    .l { color: #f26a6a; }
+    .r { color: #f3d678; }
+    .chg { font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 700; margin-left: 4px; }
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: #cbbd9f;
+      position: relative;
+      z-index: 1;
+    }
+    .cs-goal-track { background: rgba(212, 175, 55, 0.18); height: 5px; }
+    .cs-goal-fill { background: linear-gradient(90deg, #b8860b, #f7d774); }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="plaque" data-cs-root>
+      <div class="watermark">♔</div>
+      <div class="hdr" data-cs-section="header">
+        <span class="title-serif"><span class="cs-hidden" data-cs="account-title" style="font-family:Inter,sans-serif;font-size:10px;background:#d4af37;color:#111;padding:1px 6px;border-radius:4px;margin-right:6px;"></span><span data-cs="account-name">Grand Club</span></span>
+        <span class="tc-chip" data-cs="active-tc">BLITZ</span>
+      </div>
+      <div class="row">
+        <div class="stat"><span class="lbl">Wins</span><span id="wins" data-cs="wins" class="val w cs-num">0</span></div>
+        <div class="stat"><span class="lbl">Draws</span><span id="draws" data-cs="draws" class="val d cs-num">0</span></div>
+        <div class="stat"><span class="lbl">Losses</span><span id="losses" data-cs="losses" class="val l cs-num">0</span></div>
+        <div class="stat">
+          <span class="lbl">Elo Rating</span>
+          <span class="val r"><span id="rating" data-cs="rating" class="cs-num">----</span><span id="rating-change" data-cs="rating-change" class="chg cs-num"></span></span>
+        </div>
+      </div>
+      <div class="foot" data-cs-group>
+        <span data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+        <span data-cs-section="accuracy">ACC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown" style="position:relative;z-index:1;"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown" style="position:relative;z-index:1;"></div>
+      <div data-cs-section="goal" style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:#e7d9ba;position:relative;z-index:1;">
+        <div style="display:flex;justify-content:space-between;"><span data-cs="goal-title">Goal</span><span class="cs-num" data-cs="goal-numbers"></span></div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+      <div data-cs-section="updated" style="font-size:10px;color:#b8ad96;text-align:right;position:relative;z-index:1;">Updated <span id="updated" data-cs="updated">--:--</span></div>
+    </div>
+  </div>
+</body>
+</html>

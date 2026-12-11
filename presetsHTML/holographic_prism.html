@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Holographic Prism</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    @keyframes prismShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .prism-shell {
+      font-family: 'Space Grotesk', sans-serif;
+      padding: 2px;
+      border-radius: 18px;
+      background: linear-gradient(120deg, #38bdf8, #a855f7, #f472b6, #34d399, #38bdf8);
+      background-size: 260% 260%;
+      animation: prismShift 8s ease infinite;
+      display: inline-block;
+      box-shadow: 0 12px 34px rgba(56, 189, 248, 0.25);
+    }
+    .prism-core {
+      background: rgba(11, 14, 22, 0.94);
+      border-radius: 16px;
+      padding: 16px 20px;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 390px;
+    }
+    .hdr { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; }
+    .holo-chip {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      letter-spacing: 1px;
+    }
+    .stats-row { display: flex; justify-content: space-between; align-items: center; gap: 18px; }
+    .metric { text-align: center; }
+    .k { font-size: 10px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; display: block; }
+    .v { font-size: 28px; font-weight: 700; }
+    .w { color: #34d399; }
+    .d { color: #e2e8f0; }
+    .l { color: #fb7185; }
+    .r { color: #38bdf8; }
+    .chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
+    .meta { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #cbd5e1; }
+    .cs-goal-fill { background: linear-gradient(90deg, #38bdf8, #a855f7, #34d399); }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="prism-shell" data-cs-root>
+      <div class="prism-core">
+        <div class="hdr" data-cs-section="header">
+          <span><span class="cs-hidden" data-cs="account-title" style="background:#38bdf8;color:#08101e;font-size:9px;padding:2px 5px;border-radius:4px;margin-right:5px;"></span><span data-cs="account-name">Prism Session</span></span>
+          <span class="holo-chip" data-cs="active-tc">BLITZ</span>
+        </div>
+        <div class="stats-row">
+          <div class="metric"><span class="k">Wins</span><span id="wins" data-cs="wins" class="v w cs-num">0</span></div>
+          <div class="metric"><span class="k">Draws</span><span id="draws" data-cs="draws" class="v d cs-num">0</span></div>
+          <div class="metric"><span class="k">Losses</span><span id="losses" data-cs="losses" class="v l cs-num">0</span></div>
+          <div class="metric">
+            <span class="k">Rating</span>
+            <span class="v r"><span id="rating" data-cs="rating" class="cs-num">----</span><span id="rating-change" data-cs="rating-change" class="chg cs-num"></span></span>
+          </div>
+        </div>
+        <div class="meta" data-cs-group>
+          <span data-cs-section="streak" data-cs="streak">No Streak</span>
+          <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+          <span data-cs-section="accuracy">ACC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+          <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+        </div>
+        <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+        <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+        <div data-cs-section="goal" style="display:flex;flex-direction:column;gap:4px;font-size:11px;">
+          <div style="display:flex;justify-content:space-between;"><span data-cs="goal-title">Goal</span><span class="cs-num" data-cs="goal-numbers"></span></div>
+          <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+        </div>
+        <div data-cs-section="updated" style="font-size:10px;opacity:0.65;text-align:right;">Updated <span id="updated" data-cs="updated">--:--</span></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

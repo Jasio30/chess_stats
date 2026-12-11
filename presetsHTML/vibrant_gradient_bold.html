@@ -1,73 +1,72 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Vibrant Gradient</title>
-    <style>
-        body { background: transparent; margin: 0; padding: 20px; font-family: 'Segoe UI', sans-serif; }
-        .container { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 2px; border-radius: 20px; display: inline-block; box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2); }
-        .inner { background: #111; border-radius: 18px; padding: 25px; display: flex; flex-direction: column; gap: 15px; }
-        .stat { display: flex; justify-content: space-between; gap: 40px; align-items: center; }
-        .name { color: #aaa; font-size: 14px; font-weight: bold; text-transform: uppercase; }
-        .num { color: #fff; font-size: 32px; font-weight: 800; }
-        .win-num { color: #00ffcc; text-shadow: 0 0 10px rgba(0, 255, 204, 0.3); }
-        .loss-num { color: #ff5e62; text-shadow: 0 0 10px rgba(255, 94, 98, 0.3); }
-        .rtg-num { color: #66ccff; text-shadow: 0 0 10px rgba(102, 204, 255, 0.3); }
-        .chg-val { font-size: 14px; margin-left:8px; vertical-align: middle;}
-        .chg-pos { color: #00ffcc; text-shadow: none; }
-        .chg-neg { color: #ff5e62; text-shadow: none; }
-    </style>
-
-    <style>
-        /* Automatically scale up the entire overlay for higher native resolution in OBS */
-        body {
-            zoom: 2.5; 
-            transform-origin: top left;
-        }
-    </style>
-
-    <script>
-        let currentPresetVersion = null;
-        setInterval(async () => {
-            try {
-                let res = await fetch("/version.json?_=" + new Date().getTime());
-                let data = await res.json();
-                if (currentPresetVersion === null) {
-                    currentPresetVersion = data.version;
-                } else if (currentPresetVersion !== data.version) {
-                    location.reload();
-                }
-            } catch(e) {}
-        }, 2000);
-    </script>
+  <meta charset="UTF-8" />
+  <title>Vibrant Gradient Bold</title>
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .container {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #a855f7 50%, #ec4899 100%);
+      padding: 2.5px;
+      border-radius: 20px;
+      display: inline-block;
+      box-shadow: 0 12px 28px rgba(102, 126, 234, 0.32);
+    }
+    .inner {
+      background: #101116;
+      border-radius: 18px;
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      min-width: 270px;
+      color: #ffffff;
+    }
+    .hdr { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; color: #c4b5fd; text-transform: uppercase; letter-spacing: 0.8px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 8px; }
+    .stat { display: flex; justify-content: space-between; gap: 36px; align-items: center; }
+    .name { color: #9ca3af; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; }
+    .num { color: #ffffff; font-size: 28px; font-weight: 800; line-height: 1.1; }
+    .win-num { color: #00ffcc; text-shadow: 0 0 10px rgba(0, 255, 204, 0.3); }
+    .loss-num { color: #ff5e62; text-shadow: 0 0 10px rgba(255, 94, 98, 0.3); }
+    .rtg-num { color: #66ccff; text-shadow: 0 0 10px rgba(102, 204, 255, 0.3); }
+    .chg-val { font-size: 14px; margin-left: 6px; vertical-align: middle; text-shadow: none; }
+    .chg-pos { color: #00ffcc; }
+    .chg-neg { color: #ff5e62; }
+    .foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 8px; font-size: 11px; color: #d1d5db; }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <div class="inner">
-            <div class="stat"><span class="name">Victory</span><span id="wins" class="num win-num">0</span></div>
-            <div class="stat"><span class="name">Draw</span><span id="draws" class="num">0</span></div>
-            <div class="stat"><span class="name">Defeat</span><span id="losses" class="num loss-num">0</span></div>
-            <div class="stat"><span class="name">Rating</span><span class="num rtg-num"><span id="rating">----</span><span id="rating-change" class="chg-val"></span></span></div>
+  <div class="cs-stage">
+    <div class="container" data-cs-root>
+      <div class="inner">
+        <div class="hdr" data-cs-section="header">
+          <span><span class="cs-hidden" data-cs="account-title" style="background:#a855f7;color:#fff;font-size:9px;padding:1px 5px;border-radius:4px;margin-right:5px;"></span><span data-cs="account-name">Session</span></span>
+          <span data-cs="active-tc">BLITZ</span>
         </div>
+        <div class="stat"><span class="name">Victory</span><span id="wins" data-cs="wins" class="num win-num cs-num">0</span></div>
+        <div class="stat"><span class="name">Draw</span><span id="draws" data-cs="draws" class="num cs-num">0</span></div>
+        <div class="stat"><span class="name">Defeat</span><span id="losses" data-cs="losses" class="num loss-num cs-num">0</span></div>
+        <div class="stat">
+          <span class="name">Rating</span>
+          <span class="num rtg-num"><span id="rating" data-cs="rating" class="cs-num">----</span><span id="rating-change" data-cs="rating-change" data-cs-wrap="parens" class="chg-val cs-num"></span></span>
+        </div>
+        <div class="foot" data-cs-group>
+          <span data-cs-section="streak" data-cs="streak">No Streak</span>
+          <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+          <span data-cs-section="accuracy">ACC <span class="cs-num" data-cs="accuracy">--</span></span>
+          <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+        </div>
+        <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+        <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+        <div data-cs-section="goal" style="display:flex;flex-direction:column;gap:4px;font-size:11px;">
+          <div style="display:flex;justify-content:space-between;"><span data-cs="goal-title">Goal</span><span class="cs-num" data-cs="goal-numbers"></span></div>
+          <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+        </div>
+        <div data-cs-section="updated" style="font-size:10px;color:#9ca3af;text-align:right;">Updated <span id="updated" data-cs="updated">--:--</span></div>
+      </div>
     </div>
-    <script>
-        async function updateStats() {
-            try {
-                const res = await fetch("/summary_stats.json?_=" + new Date().getTime());
-                const data = await res.json();
-                document.getElementById("wins").textContent = data[0];
-                document.getElementById("draws").textContent = data[1];
-                document.getElementById("losses").textContent = data[2];
-                if(data.length > 3 && data[3] > 0) {
-                    document.getElementById("rating").textContent = data[3];
-                    let chg = data[4] || 0;
-                    let el = document.getElementById("rating-change");
-                    el.textContent = chg > 0 ? "(+" + chg + ")" : (chg < 0 ? "(" + chg + ")" : "");
-                    el.className = "chg-val " + (chg > 0 ? "chg-pos" : "chg-neg");
-                }
-            } catch (e) { }
-        }
-        updateStats(); setInterval(updateStats, 5000);
-    </script>
+  </div>
 </body>
 </html>

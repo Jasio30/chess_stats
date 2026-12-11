@@ -1,62 +1,62 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Plain Stats</title>
+  <meta charset="UTF-8" />
+  <title>Plain Text Minimalist</title>
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
   <style>
-    body { font-size: 48px; font-weight: bold; font-family: sans-serif; }
-    small { font-size: 18px; font-weight: normal; color: #666; }
-    .rtg { color: inherit; }
-    .chg-pos { color: inherit; }
-    .chg-neg { color: inherit; }
+    .plain {
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.95);
+      padding: 6px 10px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .line {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+    }
+    .sub {
+      font-size: 13px;
+      font-weight: 600;
+      color: #dbe4f0;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .chg-pos { color: #52e88a; }
+    .chg-neg { color: #ff6b7a; }
+    .tc-cap { opacity: 0.85; font-size: 15px; vertical-align: middle; margin-right: 4px; }
+    .cs-goal-track { min-width: 84px; height: 6px; background: rgba(255, 255, 255, 0.22); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.75); }
   </style>
-
-    <style>
-        /* Automatically scale up the entire overlay for higher native resolution in OBS */
-        body {
-            zoom: 2.5; 
-            transform-origin: top left;
-        }
-    </style>
-
-    <script>
-        let currentPresetVersion = null;
-        setInterval(async () => {
-            try {
-                let res = await fetch("/version.json?_=" + new Date().getTime());
-                let data = await res.json();
-                if (currentPresetVersion === null) {
-                    currentPresetVersion = data.version;
-                } else if (currentPresetVersion !== data.version) {
-                    location.reload();
-                }
-            } catch(e) {}
-        }, 2000);
-    </script>
 </head>
 <body>
-  W: <span id="wins">0</span> | D: <span id="draws">0</span> | L: <span id="losses">0</span> | R: <span id="rating" class="rtg">----</span> <small id="rating-change"></small>
-  <br>
-  <small>Updated: <span id="updated">--</span></small>
-  <script>
-    async function updateStats() {
-      try {
-        const res = await fetch("/summary_stats.json?_=" + new Date().getTime());
-        const data = await res.json();
-        document.getElementById("wins").textContent = data[0];
-        document.getElementById("draws").textContent = data[1];
-        document.getElementById("losses").textContent = data[2];
-        document.getElementById("updated").textContent = new Date().toLocaleTimeString();
-        if(data.length > 3 && data[3] > 0) {
-            document.getElementById("rating").textContent = data[3];
-            let chg = data[4] || 0;
-            let el = document.getElementById("rating-change");
-            el.textContent = chg > 0 ? "(+" + chg + ")" : (chg < 0 ? "(" + chg + ")" : "");
-            el.className = chg > 0 ? "chg-pos" : "chg-neg";
-        }
-      } catch (e) {}
-    }
-    updateStats(); setInterval(updateStats, 5000);
-  </script>
+  <div class="cs-stage">
+    <div class="plain" data-cs-root>
+      <div class="line cs-num">
+        W: <span id="wins" data-cs="wins">0</span> | D: <span id="draws" data-cs="draws">0</span> | L: <span id="losses" data-cs="losses">0</span> | <span class="tc-cap" data-cs="active-tc">BLITZ</span> <span id="rating" data-cs="rating">----</span> <small id="rating-change" data-cs="rating-change" data-cs-wrap="parens" style="font-size:20px;"></small>
+      </div>
+      <div class="sub" data-cs-group>
+        <span data-cs-section="header"><span class="cs-hidden" data-cs="account-title" style="margin-right:3px;"></span><span data-cs="account-name">Session</span></span>
+        <span data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR: <span class="cs-num" data-cs="winrate">0%</span></span>
+        <span data-cs-section="accuracy">ACC: <span class="cs-num" data-cs="accuracy">--</span></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+        <span data-cs-section="updated">Updated: <span id="updated" data-cs="updated">--</span></span>
+      </div>
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+      <div data-cs-section="goal" style="display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;width:100%;max-width:440px;">
+        <span data-cs="goal-title">Goal</span>
+        <span class="cs-num" data-cs="goal-numbers"></span>
+        <div class="cs-goal-track" style="flex:1;"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>

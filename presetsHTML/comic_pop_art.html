@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Comic Pop Art</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .comic {
+      font-family: 'Inter', sans-serif;
+      background-color: #ffe600;
+      background-image: radial-gradient(rgba(0, 0, 0, 0.14) 1.5px, transparent 1.5px);
+      background-size: 9px 9px;
+      border: 4px solid #111111;
+      border-radius: 14px;
+      box-shadow: 7px 7px 0 #111111;
+      padding: 13px 17px;
+      color: #111111;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 380px;
+    }
+    .hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .bam-title {
+      font-family: 'Bangers', cursive;
+      font-size: 22px;
+      letter-spacing: 1px;
+      color: #ffffff;
+      text-shadow: 2px 2px 0 #111, -1px -1px 0 #111, 1px -1px 0 #111, -1px 1px 0 #111;
+    }
+    .tc-burst {
+      background: #ff3b7f;
+      color: #ffffff;
+      border: 2.5px solid #111;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 900;
+      transform: rotate(-2deg);
+      box-shadow: 2px 2px 0 #111;
+    }
+    .boxes {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .box {
+      background: #ffffff;
+      border: 3px solid #111111;
+      box-shadow: 3px 3px 0 #111111;
+      padding: 7px 8px;
+      text-align: center;
+    }
+    .box-r { background: #38bdf8; }
+    .lbl { font-size: 9px; font-weight: 900; text-transform: uppercase; display: block; }
+    .val { font-family: 'Bangers', cursive; font-size: 27px; letter-spacing: 0.8px; line-height: 1.05; }
+    .w { color: #059669; }
+    .l { color: #e11d48; }
+    .chg { font-size: 11px; font-weight: 900; display: block; }
+    .chg-pos { color: #064e3b; }
+    .chg-neg { color: #881337; }
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      border: 2.5px solid #111;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .cs-tc-pill, .cs-acc-pill {
+      background: #ffffff;
+      border: 2px solid #111111;
+      border-radius: 6px;
+      color: #111111;
+      font-weight: 800;
+    }
+    .cs-tc-pill.is-active { background: #38bdf8; border-color: #111111; }
+    .comic-goal {
+      background: #ffffff;
+      border: 2.5px solid #111111;
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .cs-goal-track { background: #e2e8f0; border: 1.5px solid #111; height: 8px; }
+    .cs-goal-fill { background: linear-gradient(90deg, #ff3b7f, #38bdf8); }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="comic" data-cs-root>
+      <div class="hdr" data-cs-section="header">
+        <span class="bam-title"><span class="cs-hidden" data-cs="account-title" style="font-family:Inter,sans-serif;font-size:11px;background:#111;color:#ffe600;padding:2px 5px;margin-right:4px;"></span><span data-cs="account-name">CHESS HERO!</span></span>
+        <span class="tc-burst" data-cs="active-tc">BLITZ</span>
+      </div>
+      <div class="boxes">
+        <div class="box"><span class="lbl">WINS</span><span id="wins" data-cs="wins" class="val w cs-num">0</span></div>
+        <div class="box"><span class="lbl">DRAWS</span><span id="draws" data-cs="draws" class="val cs-num">0</span></div>
+        <div class="box"><span class="lbl">LOSSES</span><span id="losses" data-cs="losses" class="val l cs-num">0</span></div>
+        <div class="box box-r">
+          <span class="lbl">ELO</span>
+          <span id="rating" data-cs="rating" class="val cs-num">----</span>
+          <span id="rating-change" data-cs="rating-change" class="chg cs-num"></span>
+        </div>
+      </div>
+      <div class="foot" data-cs-group>
+        <span data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+        <span data-cs-section="accuracy">ACC <span class="cs-num" data-cs="accuracy">--</span></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+      <div class="comic-goal" data-cs-section="goal">
+        <div style="display:flex;justify-content:space-between;"><span data-cs="goal-title">GOAL!</span><span class="cs-num" data-cs="goal-numbers"></span></div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+      <div data-cs-section="updated" style="font-size:10px;font-weight:900;text-align:right;">SYNC <span id="updated" data-cs="updated">--:--</span></div>
+    </div>
+  </div>
+</body>
+</html>

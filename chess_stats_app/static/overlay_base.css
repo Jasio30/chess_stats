@@ -1,0 +1,249 @@
+/* Shared base styles for ChessStatsOBS v4.0 overlays */
+:root {
+  --cs-scale: 1.5;
+  --cs-win: #00fa9a;
+  --cs-draw: #b8c2cc;
+  --cs-loss: #ff5468;
+  --cs-rating: #4da6ff;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: transparent !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100%;
+  min-height: 100%;
+  overflow: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
+html.cs-fit-mode {
+  overflow: hidden;
+  height: 100%;
+}
+
+body {
+  background: transparent !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  display: inline-block;
+}
+
+.cs-stage {
+  display: inline-block;
+  transform: scale(var(--cs-scale, 1.5));
+  transform-origin: top left;
+  padding: 24px;
+}
+
+.cs-hidden {
+  display: none !important;
+}
+
+.cs-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-pos {
+  color: var(--cs-win);
+}
+
+.cs-neg {
+  color: var(--cs-loss);
+}
+
+.cs-neu {
+  opacity: 0.78;
+}
+
+/* Recent form dots */
+.cs-form {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cs-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 7px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.cs-dot-win {
+  background: #00fa9a;
+  color: #052014;
+  box-shadow: 0 0 8px rgba(0, 250, 154, 0.45);
+}
+
+.cs-dot-draw {
+  background: #9aa5b1;
+  color: #11161d;
+}
+
+.cs-dot-loss {
+  background: #ff4d6d;
+  color: #2b040c;
+  box-shadow: 0 0 8px rgba(255, 77, 109, 0.45);
+}
+
+/* Multi-TC breakdown pills */
+.cs-tc-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.cs-tc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.cs-tc-pill.is-active {
+  border-color: rgba(77, 166, 255, 0.65);
+  background: rgba(77, 166, 255, 0.14);
+}
+
+.cs-tc-name {
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  opacity: 0.8;
+}
+
+.cs-tc-rtg {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-tc-delta {
+  font-weight: 700;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-tc-record {
+  opacity: 0.72;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Enhanced side-by-side cards when Tracking Mode is Separate Breakdown */
+.cs-mode-separate .cs-tc-row {
+  gap: 8px;
+}
+
+.cs-mode-separate .cs-tc-pill {
+  padding: 6px 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.22);
+  font-size: 12px;
+}
+
+.cs-mode-separate .cs-tc-pill.is-active {
+  background: rgba(77, 166, 255, 0.22);
+  border-color: rgba(77, 166, 255, 0.85);
+  box-shadow: 0 0 10px rgba(77, 166, 255, 0.25);
+}
+
+.cs-mode-separate .cs-tc-rtg {
+  font-size: 13px;
+}
+
+/* Accounts breakdown pills */
+.cs-acc-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.cs-acc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 10px;
+}
+
+/* Goal bar */
+.cs-goal-track {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.cs-goal-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #4da6ff, #00fa9a);
+  transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Subtle result flash animations on new finished game */
+@keyframes csFlashWin {
+  0% { filter: brightness(1); transform: scale(1); }
+  25% { filter: brightness(1.16) drop-shadow(0 0 14px rgba(0, 250, 154, 0.55)); transform: scale(1.015); }
+  100% { filter: brightness(1); transform: scale(1); }
+}
+
+@keyframes csFlashLoss {
+  0% { filter: brightness(1); transform: scale(1); }
+  25% { filter: brightness(1.12) drop-shadow(0 0 14px rgba(255, 77, 109, 0.55)); transform: scale(0.99); }
+  100% { filter: brightness(1); transform: scale(1); }
+}
+
+@keyframes csFlashDraw {
+  0% { filter: brightness(1); }
+  30% { filter: brightness(1.14) drop-shadow(0 0 12px rgba(255, 214, 102, 0.45)); }
+  100% { filter: brightness(1); }
+}
+
+.cs-flash-win {
+  animation: csFlashWin 1.1s ease-out;
+}
+
+.cs-flash-loss {
+  animation: csFlashLoss 1.1s ease-out;
+}
+
+.cs-flash-draw {
+  animation: csFlashDraw 1.1s ease-out;
+}

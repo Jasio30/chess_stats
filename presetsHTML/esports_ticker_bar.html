@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Esports Multi-TC Ticker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .ticker {
+      font-family: 'Rajdhani', sans-serif;
+      background: rgba(10, 13, 20, 0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 12px;
+      padding: 7px 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      color: #f8fafc;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+    }
+    .brand-tag {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #06101f;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 3px 10px;
+      border-radius: 7px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+    .wdl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .w { color: #34d399; }
+    .d { color: #cbd5e1; }
+    .l { color: #fb7185; }
+    .sep { color: rgba(255, 255, 255, 0.22); }
+    .cs-tc-row { flex-wrap: nowrap; }
+    .cs-tc-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.12);
+      padding: 4px 10px;
+      font-size: 13px;
+    }
+    .cs-tc-pill.is-active {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.16);
+    }
+    .streak-chip {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fde047;
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.3);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .meta-mini { font-size: 12px; font-weight: 700; color: #cbd5e1; }
+    .goal-inline { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
+    .cs-goal-track { width: 80px; height: 6px; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="ticker" data-cs-root>
+      <span class="brand-tag" data-cs-section="header"><span class="cs-hidden" data-cs="account-title" style="margin-right:4px;"></span><span data-cs="account-name">STREAM</span> · <span data-cs="active-tc">BLITZ</span></span>
+      <div class="wdl cs-num">
+        <span class="w"><span id="wins" data-cs="wins">0</span>W</span><span class="sep">/</span>
+        <span class="d"><span id="draws" data-cs="draws">0</span>D</span><span class="sep">/</span>
+        <span class="l"><span id="losses" data-cs="losses">0</span>L</span>
+        <span class="sep">|</span>
+        <span style="color:#38bdf8;"><span id="rating" data-cs="rating">----</span> <span id="rating-change" data-cs="rating-change" style="font-size:13px;"></span></span>
+      </div>
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+      <span class="streak-chip" data-cs-section="streak" data-cs="streak">No Streak</span>
+      <span class="meta-mini" data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+      <span class="meta-mini" data-cs-section="accuracy">ACC <span class="cs-num" data-cs="accuracy">--</span></span>
+      <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      <div class="goal-inline" data-cs-section="goal">
+        <span data-cs="goal-title">Goal</span>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+        <span class="cs-num" data-cs="goal-numbers"></span>
+      </div>
+      <span class="meta-mini" data-cs-section="updated" id="updated" data-cs="updated" style="opacity:0.65;font-size:11px;">--:--</span>
+    </div>
+  </div>
+</body>
+</html>

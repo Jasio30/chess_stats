@@ -1,75 +1,95 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Modern Card</title>
-    <style>
-        body { background: #121212; color: #e0e0e0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; margin: 0; display: flex; padding: 20px; }
-        .card { background: #1e1e1e; border-radius: 12px; padding: 20px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3); display: flex; gap: 24px; align-items: center; }
-        .stat-box { text-align: center; }
-        .val { font-size: 28px; font-weight: bold; display: block; }
-        .label { font-size: 12px; color: #888; text-transform: uppercase; }
-        .win { color: #4CAF50; }
-        .draw { color: #FFC107; }
-        .loss { color: #F44336; }
-        .rtg { color: #2196F3; }
-        .divider { width: 1px; height: 40px; background: #333; }
-        .chg { font-size: 14px; margin-left: 2px;}
-        .chg-pos { color: #4CAF50; }
-        .chg-neg { color: #F44336; }
-    </style>
-
-    <style>
-        /* Automatically scale up the entire overlay for higher native resolution in OBS */
-        body {
-            zoom: 2.5; 
-            transform-origin: top left;
-        }
-    </style>
-
-    <script>
-        let currentPresetVersion = null;
-        setInterval(async () => {
-            try {
-                let res = await fetch("/version.json?_=" + new Date().getTime());
-                let data = await res.json();
-                if (currentPresetVersion === null) {
-                    currentPresetVersion = data.version;
-                } else if (currentPresetVersion !== data.version) {
-                    location.reload();
-                }
-            } catch(e) {}
-        }, 2000);
-    </script>
+  <meta charset="UTF-8" />
+  <title>Modern Dark Card</title>
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .card {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: rgba(24, 24, 28, 0.92);
+      color: #f4f4f5;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 16px 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      display: inline-flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 340px;
+    }
+    .top-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: #a1a1aa;
+      font-weight: 600;
+    }
+    .tc-badge {
+      background: rgba(33, 150, 243, 0.16);
+      color: #60a5fa;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .row { display: flex; gap: 20px; align-items: center; justify-content: space-between; }
+    .stat-box { text-align: center; }
+    .label { font-size: 10px; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.7px; display: block; }
+    .val { font-size: 27px; font-weight: 800; display: block; margin-top: 2px; }
+    .win { color: #4ade80; }
+    .draw { color: #facc15; }
+    .loss { color: #f87171; }
+    .rtg { color: #60a5fa; }
+    .divider { width: 1px; height: 36px; background: #2e2e36; }
+    .chg { font-size: 13px; margin-left: 4px; font-weight: 700; }
+    .chg-pos { color: #4ade80; }
+    .chg-neg { color: #f87171; }
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: #a1a1aa;
+    }
+  </style>
 </head>
 <body>
-    <div class="card">
-        <div class="stat-box"><span class="label">Wins</span><span id="wins" class="val win">0</span></div>
+  <div class="cs-stage">
+    <div class="card" data-cs-root>
+      <div class="top-head" data-cs-section="header">
+        <span><span class="cs-hidden" data-cs="account-title" style="background:#3b82f6;color:#fff;font-size:9px;padding:1px 5px;border-radius:4px;margin-right:5px;"></span><span data-cs="account-name">Session</span></span>
+        <span class="tc-badge" data-cs="active-tc">BLITZ</span>
+      </div>
+      <div class="row">
+        <div class="stat-box"><span class="label">Wins</span><span id="wins" data-cs="wins" class="val win cs-num">0</span></div>
         <div class="divider"></div>
-        <div class="stat-box"><span class="label">Draws</span><span id="draws" class="val draw">0</span></div>
+        <div class="stat-box"><span class="label">Draws</span><span id="draws" data-cs="draws" class="val draw cs-num">0</span></div>
         <div class="divider"></div>
-        <div class="stat-box"><span class="label">Losses</span><span id="losses" class="val loss">0</span></div>
+        <div class="stat-box"><span class="label">Losses</span><span id="losses" data-cs="losses" class="val loss cs-num">0</span></div>
         <div class="divider"></div>
-        <div class="stat-box"><span class="label">Rating</span><span class="val rtg"><span id="rating">----</span><span id="rating-change" class="chg"></span></span></div>
+        <div class="stat-box">
+          <span class="label">Rating</span>
+          <span class="val rtg"><span id="rating" data-cs="rating" class="cs-num">----</span><span id="rating-change" data-cs="rating-change" class="chg cs-num"></span></span>
+        </div>
+      </div>
+      <div class="foot" data-cs-group>
+        <span data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+        <span data-cs-section="accuracy">ACC <span class="cs-num" data-cs="accuracy">--</span></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+      <div data-cs-section="goal" style="display:flex;flex-direction:column;gap:4px;font-size:11px;">
+        <div style="display:flex;justify-content:space-between;"><span data-cs="goal-title">Goal</span><span class="cs-num" data-cs="goal-numbers"></span></div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+      <div data-cs-section="updated" style="font-size:10px;color:#71717a;text-align:right;">Updated <span id="updated" data-cs="updated">--:--</span></div>
     </div>
-    <script>
-        async function updateStats() {
-            try {
-                const res = await fetch("/summary_stats.json?_=" + new Date().getTime());
-                const data = await res.json();
-                document.getElementById("wins").textContent = data[0];
-                document.getElementById("draws").textContent = data[1];
-                document.getElementById("losses").textContent = data[2];
-                if(data.length > 3 && data[3] > 0) {
-                    document.getElementById("rating").textContent = data[3];
-                    let chg = data[4] || 0;
-                    let el = document.getElementById("rating-change");
-                    el.textContent = chg > 0 ? "+" + chg : (chg < 0 ? chg : "");
-                    el.className = "chg " + (chg > 0 ? "chg-pos" : "chg-neg");
-                }
-            } catch (e) { }
-        }
-        updateStats(); setInterval(updateStats, 5000);
-    </script>
+  </div>
 </body>
 </html>
