@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Frutiger Aero Gloss</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .aero-window {
+      --cs-win: #15803d;
+      --cs-draw: #335c75;
+      --cs-loss: #be123c;
+      --cs-rating: #0369a1;
+
+      font-family: 'Nunito', 'Segoe UI', sans-serif;
+      background: linear-gradient(165deg, rgba(235, 250, 255, 0.88) 0%, rgba(196, 237, 252, 0.82) 55%, rgba(214, 248, 236, 0.86) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      outline: 1px solid rgba(56, 189, 248, 0.55);
+      border-radius: 20px;
+      padding: 14px 17px;
+      color: #0b3954;
+      min-width: 394px;
+      max-width: 458px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 11px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(14, 130, 195, 0.34), inset 0 2px 3px rgba(255, 255, 255, 0.9);
+    }
+
+    .aero-window::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 6px;
+      right: 6px;
+      height: 44%;
+      border-radius: 16px 16px 50% 50%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.08) 100%);
+      pointer-events: none;
+    }
+
+    .aero-bubbles {
+      position: absolute;
+      right: 8px;
+      bottom: 6px;
+      pointer-events: none;
+      opacity: 0.45;
+    }
+
+    .aero-window > *:not(.aero-bubbles) {
+      position: relative;
+      z-index: 1;
+    }
+
+    .aero-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(14, 116, 144, 0.2);
+    }
+    .hdr-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .gel-badge {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #5eead4 0%, #0d9488 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 2px 6px rgba(13, 148, 136, 0.35);
+    }
+    .acc-name {
+      font-size: 18px;
+      font-weight: 900;
+      color: #083344;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .gel-pill {
+      position: relative;
+      overflow: hidden;
+      border-radius: 999px;
+      padding: 3px 11px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #ffffff;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.32), inset 0 -2px 3px rgba(0, 0, 0, 0.14);
+      background: linear-gradient(180deg, #60d5ff 0%, #0ea5e9 52%, #0284c7 100%);
+    }
+    .gel-pill::before,
+    .gel-stat::before,
+    .gel-badge::before {
+      content: "";
+      position: absolute;
+      top: 1px;
+      left: 5%;
+      right: 5%;
+      height: 48%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.12) 100%);
+      pointer-events: none;
+    }
+
+    .gel-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.35fr;
+      gap: 8px;
+    }
+    .gel-stat {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      padding: 9px 6px;
+      text-align: center;
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 5px 12px rgba(14, 130, 195, 0.2), inset 0 -2px 4px rgba(0, 0, 0, 0.1);
+    }
+    .gel-win { background: linear-gradient(180deg, #bef264 0%, #65c930 55%, #3ea812 100%); color: #052e16; }
+    .gel-draw { background: linear-gradient(180deg, #ffffff 0%, #d8f1fc 55%, #bae6fd 100%); color: #0c4a6e; }
+    .gel-loss { background: linear-gradient(180deg, #fda4af 0%, #fb7185 55%, #e11d48 100%); color: #fff1f2; }
+    .gel-elo { background: linear-gradient(180deg, #7dd3fc 0%, #0ea5e9 55%, #0284c7 100%); color: #ffffff; }
+
+    .gel-lbl {
+      position: relative;
+      display: block;
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      opacity: 0.88;
+    }
+    .gel-val {
+      position: relative;
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1.1;
+      text-shadow: 0 1px 1px rgba(255, 255, 255, 0.35);
+    }
+    .gel-elo .gel-val,
+    .gel-loss .gel-val {
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+    }
+    .gel-chg {
+      position: relative;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      margin-left: 3px;
+      text-shadow: none;
+    }
+    .gel-chg:empty { display: none; }
+
+    .ratio-glass {
+      height: 9px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 999px;
+      box-shadow: inset 0 1px 3px rgba(14, 116, 144, 0.25);
+      overflow: hidden;
+      display: flex;
+    }
+    .bar-seg { height: 100%; transition: width 0.6s ease; }
+    .bar-win { background: linear-gradient(180deg, #a3e635, #4ade80); }
+    .bar-draw { background: linear-gradient(180deg, #e0f2fe, #93c5fd); }
+    .bar-loss { background: linear-gradient(180deg, #fda4af, #f43f5e); }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #0c4a6e;
+    }
+    .streak-glass {
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      border-radius: 999px;
+      padding: 2px 9px;
+      box-shadow: 0 2px 6px rgba(14, 130, 195, 0.16);
+    }
+
+    .goal-glass {
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 12px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #0c4a6e;
+    }
+    .goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .aero-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: #155e75;
+    }
+
+    .aero-window .cs-dot {
+      border: 1px solid rgba(255, 255, 255, 0.85);
+    }
+    .aero-window .cs-dot-win { background: #65c930; color: #ffffff; box-shadow: 0 0 6px rgba(101, 201, 48, 0.45); }
+    .aero-window .cs-dot-draw { background: #bae6fd; color: #0c4a6e; }
+    .aero-window .cs-dot-loss { background: #f43f5e; color: #ffffff; box-shadow: 0 0 6px rgba(244, 63, 94, 0.4); }
+
+    .aero-window .cs-tc-pill,
+    .aero-window .cs-acc-pill {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      color: #083344;
+      border-radius: 12px;
+      box-shadow: 0 3px 8px rgba(14, 130, 195, 0.14);
+    }
+    .aero-window .cs-tc-pill.is-active,
+    .aero-window .cs-acc-pill.is-active {
+      background: linear-gradient(180deg, rgba(224, 247, 255, 0.95), rgba(186, 230, 253, 0.9));
+      border-color: #0284c7;
+      box-shadow: 0 0 0 1px rgba(2, 132, 199, 0.45), 0 4px 10px rgba(14, 130, 195, 0.25);
+    }
+    .aero-window .cs-tc-live-dot {
+      background: #22c55e;
+      box-shadow: 0 0 6px #22c55e;
+    }
+    .aero-window .cs-goal-track {
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      height: 8px;
+      box-shadow: inset 0 1px 2px rgba(14, 116, 144, 0.25);
+    }
+    .aero-window .cs-goal-fill {
+      background: linear-gradient(180deg, #bef264 0%, #38bdf8 55%, #0284c7 100%);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.7);
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="aero-window" data-cs-root>
+      <svg class="aero-bubbles" width="76" height="44" viewBox="0 0 76 44" aria-hidden="true">
+        <circle cx="58" cy="24" r="14" fill="rgba(255,255,255,0.45)" stroke="rgba(255,255,255,0.8)" stroke-width="1"/>
+        <circle cx="33" cy="30" r="8" fill="rgba(255,255,255,0.38)" stroke="rgba(255,255,255,0.75)" stroke-width="1"/>
+        <circle cx="18" cy="22" r="4.5" fill="rgba(255,255,255,0.35)"/>
+      </svg>
+
+      <div class="aero-header" data-cs-section="header">
+        <div class="hdr-left">
+          <span class="gel-badge cs-hidden" data-cs="account-title"></span>
+          <span class="acc-name" data-cs="account-name">Aqua Session</span>
+        </div>
+        <span class="gel-pill" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="gel-grid">
+        <div class="gel-stat gel-win">
+          <span class="gel-lbl">Wins</span>
+          <span id="wins" class="gel-val cs-num" data-cs="wins">0</span>
+        </div>
+        <div class="gel-stat gel-draw">
+          <span class="gel-lbl">Draws</span>
+          <span id="draws" class="gel-val cs-num" data-cs="draws">0</span>
+        </div>
+        <div class="gel-stat gel-loss">
+          <span class="gel-lbl">Losses</span>
+          <span id="losses" class="gel-val cs-num" data-cs="losses">0</span>
+        </div>
+        <div class="gel-stat gel-elo">
+          <span class="gel-lbl">Rating</span>
+          <div>
+            <span id="rating" class="gel-val cs-num" data-cs="rating">----</span><span id="rating-change" class="gel-chg cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ratio-glass">
+        <div id="bar-win" class="bar-seg bar-win" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="bar-seg bar-draw" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="bar-seg bar-loss" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="meta-bar" data-cs-group>
+        <span class="streak-glass" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+        <span data-cs-section="accuracy">ACC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="goal-glass" data-cs-section="goal">
+        <div class="goal-top">
+          <span data-cs="goal-title">Elo Goal</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-remaining"></span></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="aero-foot" data-cs-section="updated">
+        <span>FRUTIGER AERO // LIVE</span>
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

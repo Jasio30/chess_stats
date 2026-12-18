@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Swiss Bauhaus Grid</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .bauhaus {
+      --cs-win: #1a4ba8;
+      --cs-draw: #121212;
+      --cs-loss: #d9381e;
+      --cs-rating: #121212;
+
+      font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      background: #f6f4ee;
+      color: #121212;
+      border: 2px solid #121212;
+      border-radius: 0;
+      min-width: 400px;
+      max-width: 460px;
+      display: inline-flex;
+      flex-direction: column;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .hdr-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      border-bottom: 1px solid #121212;
+    }
+    .hdr-main {
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-right: 1px solid #121212;
+    }
+    .title-block {
+      background: #d9381e;
+      color: #f6f4ee;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 6px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .player-name {
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+    }
+    .hdr-tc {
+      background: #1a4ba8;
+      color: #f6f4ee;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    .mod-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.65fr;
+      border-bottom: 1px solid #121212;
+    }
+    .mod-cell {
+      padding: 9px 10px;
+      border-right: 1px solid #121212;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .mod-cell:last-child { border-right: none; }
+    .mod-elo {
+      background: #f2c400;
+    }
+    .mod-k {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #121212;
+    }
+    .mod-v {
+      font-size: 27px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      margin-top: 4px;
+    }
+    .v-win { color: #1a4ba8; }
+    .v-draw { color: #121212; }
+    .v-loss { color: #d9381e; }
+    .elo-line {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .elo-chg {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 1px 5px;
+      background: #121212;
+      color: #f6f4ee;
+    }
+    .elo-chg:empty { display: none; }
+    .elo-chg.cs-pos { background: #1a4ba8; color: #f6f4ee; }
+    .elo-chg.cs-neg { background: #d9381e; color: #f6f4ee; }
+
+    .ratio-bar {
+      height: 7px;
+      width: 100%;
+      background: #e6e2d8;
+      border-bottom: 1px solid #121212;
+      display: flex;
+      overflow: hidden;
+    }
+    .bar-seg { height: 100%; transition: width 0.5s ease; }
+    .bar-win { background: #1a4ba8; }
+    .bar-draw { background: #f2c400; }
+    .bar-loss { background: #d9381e; }
+
+    .meta-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-bottom: 1px solid #121212;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .streak-square {
+      border-left: 4px solid #d9381e;
+      padding-left: 7px;
+    }
+
+    .grid-pad {
+      padding: 8px 14px;
+      border-bottom: 1px solid #121212;
+    }
+    .grid-pad.cs-hidden {
+      display: none !important;
+    }
+
+    .goal-cell {
+      padding: 8px 14px;
+      border-bottom: 1px solid #121212;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .goal-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .foot-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 14px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .bauhaus-dots {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .b-dot { width: 7px; height: 7px; display: inline-block; }
+
+    .bauhaus .cs-dot {
+      border-radius: 0;
+      box-shadow: none !important;
+    }
+    .bauhaus .cs-dot-win { background: #1a4ba8; color: #f6f4ee; }
+    .bauhaus .cs-dot-draw { background: #f2c400; color: #121212; }
+    .bauhaus .cs-dot-loss { background: #d9381e; color: #f6f4ee; }
+
+    .bauhaus .cs-tc-pill,
+    .bauhaus .cs-acc-pill {
+      background: #ffffff;
+      border: 1px solid #121212;
+      border-radius: 0;
+      color: #121212;
+    }
+    .bauhaus .cs-tc-pill.is-active,
+    .bauhaus .cs-acc-pill.is-active {
+      background: #f2c400;
+      border-color: #121212;
+      box-shadow: none;
+    }
+    .bauhaus .cs-tc-live-dot {
+      background: #d9381e;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    .bauhaus .cs-tc-ratio {
+      border-radius: 0;
+      background: #dcd8ce;
+    }
+    .bauhaus .cs-tc-bar-w { background: #1a4ba8; }
+    .bauhaus .cs-tc-bar-d { background: #f2c400; }
+    .bauhaus .cs-tc-bar-l { background: #d9381e; }
+
+    .bauhaus .cs-goal-track {
+      background: #dcd8ce;
+      border: 1px solid #121212;
+      border-radius: 0;
+      height: 7px;
+    }
+    .bauhaus .cs-goal-fill {
+      background: #1a4ba8;
+      border-radius: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="bauhaus" data-cs-root>
+      <div class="hdr-grid" data-cs-section="header">
+        <div class="hdr-main">
+          <span class="title-block cs-hidden" data-cs="account-title"></span>
+          <span class="player-name" data-cs="account-name">BAUHAUS</span>
+        </div>
+        <div class="hdr-tc" data-cs="active-tc">BLITZ</div>
+      </div>
+
+      <div class="mod-grid">
+        <div class="mod-cell">
+          <span class="mod-k">01 WIN</span>
+          <span id="wins" class="mod-v v-win cs-num" data-cs="wins">0</span>
+        </div>
+        <div class="mod-cell">
+          <span class="mod-k">02 DRW</span>
+          <span id="draws" class="mod-v v-draw cs-num" data-cs="draws">0</span>
+        </div>
+        <div class="mod-cell">
+          <span class="mod-k">03 LSS</span>
+          <span id="losses" class="mod-v v-loss cs-num" data-cs="losses">0</span>
+        </div>
+        <div class="mod-cell mod-elo">
+          <span class="mod-k">04 LIVE ELO</span>
+          <div class="elo-line">
+            <span id="rating" class="mod-v cs-num" data-cs="rating">----</span>
+            <span id="rating-change" class="elo-chg cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ratio-bar">
+        <div id="bar-win" class="bar-seg bar-win" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="bar-seg bar-draw" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="bar-seg bar-loss" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="meta-grid" data-cs-group>
+        <span class="streak-square" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+        <span data-cs-section="accuracy">AC <span class="cs-num" data-cs="accuracy">--</span></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row grid-pad" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row grid-pad" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="goal-cell" data-cs-section="goal">
+        <div class="goal-head">
+          <span data-cs="goal-title">TARGET</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-pct">0%</span></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="foot-grid" data-cs-section="updated">
+        <span class="bauhaus-dots">
+          <span class="b-dot" style="background:#d9381e;"></span>
+          <span class="b-dot" style="background:#1a4ba8;"></span>
+          <span class="b-dot" style="background:#f2c400;"></span>
+          <span style="margin-left:4px;">GRID // SYNC</span>
+        </span>
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

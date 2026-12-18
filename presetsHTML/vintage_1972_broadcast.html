@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Vintage 1972 Broadcast</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .chyron {
+      --cs-win: #9cc67e;
+      --cs-draw: #d6cbb3;
+      --cs-loss: #e07a5f;
+      --cs-rating: #e2a84b;
+
+      font-family: 'Oswald', sans-serif;
+      background: linear-gradient(180deg, #212429 0%, #15171b 100%);
+      color: #f2e8cf;
+      border-top: 3px solid #d49b4b;
+      border-bottom: 2px solid #8a6430;
+      border-left: 1px solid #444038;
+      border-right: 1px solid #444038;
+      border-radius: 3px;
+      padding: 10px 18px;
+      min-width: 520px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Subtle CRT scanline texture */
+    .chyron::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.16) 0px,
+        rgba(0, 0, 0, 0.16) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .chyron > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .main-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .player-block {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .title-badge {
+      background: #d49b4b;
+      color: #15171b;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 6px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+    .player-name {
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #f2e8cf;
+      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+    }
+    .tc-plate {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      color: #e2a84b;
+      border: 1px solid rgba(212, 155, 75, 0.55);
+      background: rgba(212, 155, 75, 0.08);
+      padding: 2px 6px;
+      letter-spacing: 1px;
+    }
+
+    .score-blocks {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sb {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(242, 232, 207, 0.14);
+      border-bottom: 2px solid #756d5c;
+      padding: 3px 10px;
+      text-align: center;
+      min-width: 48px;
+    }
+    .sb-w { border-bottom-color: #9cc67e; }
+    .sb-l { border-bottom-color: #e07a5f; }
+    .sb-k {
+      display: block;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px;
+      color: #c2b69b;
+      letter-spacing: 1px;
+      line-height: 1.1;
+    }
+    .sb-v {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: #f2e8cf;
+    }
+    .sb-v.w { color: #9cc67e; }
+    .sb-v.l { color: #e07a5f; }
+
+    .elo-box {
+      background: rgba(212, 155, 75, 0.1);
+      border: 1px solid rgba(212, 155, 75, 0.45);
+      padding: 4px 11px;
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+    }
+    .elo-num {
+      font-size: 27px;
+      font-weight: 700;
+      color: #e2a84b;
+      line-height: 1;
+    }
+    .elo-chg {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .ratio-bar {
+      height: 4px;
+      width: 100%;
+      background: rgba(0, 0, 0, 0.45);
+      display: flex;
+      overflow: hidden;
+    }
+    .bar-seg { height: 100%; transition: width 0.5s ease; }
+    .bar-win { background: #9cc67e; }
+    .bar-draw { background: #9e937d; }
+    .bar-loss { background: #e07a5f; }
+
+    .lower-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-top: 1px solid rgba(212, 155, 75, 0.25);
+      padding-top: 6px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: #d9ceb5;
+    }
+    .goal-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 165px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .timecode {
+      font-size: 10px;
+      color: #b5aa92;
+      letter-spacing: 0.6px;
+    }
+
+    .chyron .cs-dot {
+      border-radius: 2px;
+      box-shadow: none;
+    }
+    .chyron .cs-dot-win { background: #9cc67e; color: #15171b; }
+    .chyron .cs-dot-draw { background: #a89f8b; color: #15171b; }
+    .chyron .cs-dot-loss { background: #e07a5f; color: #15171b; }
+    .chyron .cs-tc-pill,
+    .chyron .cs-acc-pill {
+      font-family: 'IBM Plex Mono', monospace;
+      background: rgba(0, 0, 0, 0.35);
+      border-color: rgba(212, 155, 75, 0.35);
+      color: #f2e8cf;
+      border-radius: 2px;
+    }
+    .chyron .cs-tc-pill.is-active,
+    .chyron .cs-acc-pill.is-active {
+      border-color: #e2a84b;
+      background: rgba(212, 155, 75, 0.16);
+      box-shadow: none;
+    }
+    .chyron .cs-tc-live-dot {
+      background: #e2a84b;
+      box-shadow: none;
+    }
+    .chyron .cs-goal-track {
+      background: rgba(0, 0, 0, 0.5);
+      border-radius: 0;
+      height: 5px;
+      min-width: 68px;
+      flex: 1;
+    }
+    .chyron .cs-goal-fill {
+      background: linear-gradient(90deg, #b87c2e, #e2a84b);
+      border-radius: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="chyron" data-cs-root>
+      <div class="main-row">
+        <div class="player-block" data-cs-section="header">
+          <span class="title-badge cs-hidden" data-cs="account-title"></span>
+          <span class="player-name" data-cs="account-name">CHAMPIONSHIP</span>
+          <span class="tc-plate" data-cs="active-tc">BLITZ</span>
+        </div>
+
+        <div class="score-blocks">
+          <div class="sb sb-w"><span class="sb-k">WINS</span><span id="wins" class="sb-v w cs-num" data-cs="wins">0</span></div>
+          <div class="sb"><span class="sb-k">DRW</span><span id="draws" class="sb-v cs-num" data-cs="draws">0</span></div>
+          <div class="sb sb-l"><span class="sb-k">LOSS</span><span id="losses" class="sb-v l cs-num" data-cs="losses">0</span></div>
+        </div>
+
+        <div class="elo-box">
+          <span id="rating" class="elo-num cs-num" data-cs="rating">----</span>
+          <span id="rating-change" class="elo-chg cs-num" data-cs="rating-change"></span>
+        </div>
+      </div>
+
+      <div class="ratio-bar">
+        <div id="bar-win" class="bar-seg bar-win" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="bar-seg bar-draw" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="bar-seg bar-loss" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="lower-strip" data-cs-group>
+        <span data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <strong class="cs-num" style="color:#f2e8cf;" data-cs="winrate">0%</strong></span>
+        <span data-cs-section="accuracy">ACC <strong class="cs-num" style="color:#f2e8cf;" data-cs="accuracy">--</strong></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+        <div class="goal-mini" data-cs-section="goal">
+          <span data-cs="goal-title">GOAL</span>
+          <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+          <span class="cs-num" data-cs="goal-numbers"></span>
+        </div>
+        <span class="timecode cs-num" data-cs-section="updated" id="updated" data-cs="updated">--:--</span>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+    </div>
+  </div>
+</body>
+</html>

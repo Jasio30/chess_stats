@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>E-Ink Paperwhite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=IBM+Plex+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .eink-reader,
+    .eink-reader * {
+      box-shadow: none !important;
+      text-shadow: none !important;
+    }
+
+    .eink-reader {
+      --cs-win: #141413;
+      --cs-draw: #52524e;
+      --cs-loss: #141413;
+      --cs-rating: #141413;
+
+      font-family: 'IBM Plex Sans', -apple-system, sans-serif;
+      background: #eaeae5;
+      color: #141413;
+      border: 2px solid #242422;
+      border-radius: 6px;
+      padding: 14px 18px;
+      min-width: 382px;
+      max-width: 446px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @keyframes einkRefresh {
+      0% { filter: invert(0); }
+      20% { filter: invert(1) contrast(1.25); }
+      45% { filter: invert(0.15); }
+      70% { filter: invert(0.95) contrast(1.2); }
+      100% { filter: invert(0); }
+    }
+    .eink-reader.eink-refresh,
+    .eink-reader.cs-flash-win,
+    .eink-reader.cs-flash-loss,
+    .eink-reader.cs-flash-draw {
+      animation: einkRefresh 0.36s steps(4, end);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid #242422;
+      padding-bottom: 7px;
+      gap: 12px;
+    }
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .title-badge {
+      background: #141413;
+      color: #eaeae5;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .acc-name {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #141413;
+      line-height: 1.1;
+    }
+    .tc-tag {
+      border: 1px solid #242422;
+      background: #dcdcd6;
+      color: #141413;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.35fr;
+      border: 1px solid #52524e;
+      background: #f2f2ee;
+    }
+    .stat-cell {
+      padding: 7px 6px;
+      text-align: center;
+      border-right: 1px solid #8c8c85;
+    }
+    .stat-cell:last-child { border-right: none; }
+    .lbl {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: #52524e;
+    }
+    .serif-val {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: #141413;
+    }
+    .chg-badge {
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 4px;
+      margin-left: 4px;
+      border: 1px solid #242422;
+      vertical-align: middle;
+    }
+    .chg-badge:empty { display: none; }
+    .chg-badge.cs-pos { background: #141413; color: #eaeae5; }
+    .chg-badge.cs-neg { background: #f2f2ee; color: #141413; text-decoration: underline; }
+    .chg-badge.cs-neu { background: #dcdcd6; color: #3f3f3c; }
+
+    .ratio-bar {
+      height: 5px;
+      width: 100%;
+      background: #d6d6d0;
+      border: 1px solid #52524e;
+      display: flex;
+      overflow: hidden;
+    }
+    .bar-seg { height: 100%; transition: width 0.3s linear; }
+    .bar-win { background: #141413; }
+    .bar-draw { background: #8a8a83; }
+    .bar-loss { background: #d6d6d0; border-left: 1px solid #52524e; }
+
+    .meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #242422;
+      border-bottom: 1px solid #b5b5ae;
+      padding-bottom: 6px;
+    }
+    .streak-ink {
+      border: 1px solid #242422;
+      background: #f2f2ee;
+      padding: 1px 7px;
+      font-weight: 700;
+    }
+
+    .goal-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #242422;
+    }
+    .goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9.5px;
+      color: #52524e;
+    }
+
+    /* Strictly matte grayscale overrides for shared widgets */
+    .eink-reader .cs-dot {
+      border-radius: 999px;
+      border: 1px solid #242422;
+      width: 12px;
+      height: 12px;
+      font-size: 7.5px;
+    }
+    .eink-reader .cs-dot-win { background: #141413; color: #eaeae5; }
+    .eink-reader .cs-dot-draw { background: #bdbdb6; color: #141413; }
+    .eink-reader .cs-dot-loss { background: #f2f2ee; color: #141413; }
+
+    .eink-reader .cs-tc-pill,
+    .eink-reader .cs-acc-pill {
+      background: #f2f2ee;
+      border: 1px solid #6b6b66;
+      border-radius: 3px;
+      color: #141413;
+    }
+    .eink-reader .cs-tc-pill.is-active,
+    .eink-reader .cs-acc-pill.is-active {
+      background: #dcdcd6;
+      border: 1.5px solid #141413;
+    }
+    .eink-reader .cs-tc-live-dot { background: #141413; }
+    .eink-reader .cs-tc-ratio { border: 1px solid #52524e; background: #eaeae5; border-radius: 0; }
+    .eink-reader .cs-tc-bar-w { background: #141413; }
+    .eink-reader .cs-tc-bar-d { background: #8a8a83; }
+    .eink-reader .cs-tc-bar-l { background: #d6d6d0; }
+
+    .eink-reader .cs-goal-track {
+      background: #d6d6d0;
+      border: 1px solid #242422;
+      border-radius: 0;
+      height: 6px;
+    }
+    .eink-reader .cs-goal-fill {
+      background: #141413;
+      border-radius: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="eink-reader" id="eink-root" data-cs-root>
+      <div class="header" data-cs-section="header">
+        <div class="title-group">
+          <span class="title-badge cs-hidden" data-cs="account-title"></span>
+          <span class="acc-name" data-cs="account-name">Paperwhite</span>
+        </div>
+        <span class="tc-tag" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-cell">
+          <span class="lbl">Wins</span>
+          <span id="wins" class="serif-val cs-num" data-cs="wins">0</span>
+        </div>
+        <div class="stat-cell">
+          <span class="lbl">Draws</span>
+          <span id="draws" class="serif-val cs-num" data-cs="draws">0</span>
+        </div>
+        <div class="stat-cell">
+          <span class="lbl">Losses</span>
+          <span id="losses" class="serif-val cs-num" data-cs="losses">0</span>
+        </div>
+        <div class="stat-cell">
+          <span class="lbl">Rating</span>
+          <div>
+            <span id="rating" class="serif-val cs-num" data-cs="rating">----</span><span id="rating-change" class="chg-badge cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ratio-bar">
+        <div id="bar-win" class="bar-seg bar-win" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="bar-seg bar-draw" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="bar-seg bar-loss" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="meta-line" data-cs-group>
+        <span class="streak-ink" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+        <span data-cs-section="accuracy">ACC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="goal-panel" data-cs-section="goal">
+        <div class="goal-top">
+          <span data-cs="goal-title">Elo Target</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-pct">0%</span></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="footer" data-cs-section="updated">
+        <span>E-INK DISPLAY</span>
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var prevKey = null;
+      window.onChessStatsUpdate = function (data) {
+        var p = (data && data.primary) || {};
+        var st = p.current_streak || {};
+        var key = [
+          p.wins,
+          p.draws,
+          p.losses,
+          p.rating,
+          p.rating_change,
+          p.active_tc,
+          st.type,
+          st.count,
+          p.last_game_id,
+        ].join("|");
+        if (prevKey !== null && prevKey !== key) {
+          var root = document.getElementById("eink-root");
+          if (root) {
+            root.classList.remove("eink-refresh");
+            void root.offsetWidth;
+            root.classList.add("eink-refresh");
+          }
+        }
+        prevKey = key;
+      };
+    })();
+  </script>
+</body>
+</html>

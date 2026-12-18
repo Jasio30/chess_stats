@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Art Deco Gatsby</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&family=Poiret+One&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .deco-shell {
+      display: inline-block;
+      filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.68));
+    }
+
+    /* Outer gold notched-corner frame */
+    .deco-frame {
+      --cs-win: #6ee7b7;
+      --cs-draw: #efe5c8;
+      --cs-loss: #f87171;
+      --cs-rating: #f0d06e;
+
+      background: linear-gradient(135deg, #f3d981 0%, #c6972c 50%, #f0d06e 100%);
+      padding: 2px;
+      clip-path: polygon(
+        14px 0, calc(100% - 14px) 0,
+        calc(100% - 14px) 6px, calc(100% - 6px) 6px, calc(100% - 6px) 14px, 100% 14px,
+        100% calc(100% - 14px), calc(100% - 6px) calc(100% - 14px), calc(100% - 6px) calc(100% - 6px), calc(100% - 14px) calc(100% - 6px),
+        calc(100% - 14px) 100%, 14px 100%,
+        14px calc(100% - 6px), 6px calc(100% - 6px), 6px calc(100% - 14px), 0 calc(100% - 14px),
+        0 14px, 6px 14px, 6px 6px, 14px 6px
+      );
+      display: inline-block;
+    }
+
+    .deco-surface {
+      font-family: 'Josefin Sans', sans-serif;
+      background:
+        repeating-conic-gradient(from 0deg at 50% 0%, rgba(212, 175, 55, 0.035) 0deg 6deg, transparent 6deg 12deg),
+        radial-gradient(circle at 50% 0%, #103229 0%, #071713 65%, #050f0d 100%);
+      color: #f4ebd0;
+      padding: 6px;
+      clip-path: polygon(
+        14px 0, calc(100% - 14px) 0,
+        calc(100% - 14px) 6px, calc(100% - 6px) 6px, calc(100% - 6px) 14px, 100% 14px,
+        100% calc(100% - 14px), calc(100% - 6px) calc(100% - 14px), calc(100% - 6px) calc(100% - 6px), calc(100% - 14px) calc(100% - 6px),
+        calc(100% - 14px) 100%, 14px 100%,
+        14px calc(100% - 6px), 6px calc(100% - 6px), 6px calc(100% - 14px), 0 calc(100% - 14px),
+        0 14px, 6px 14px, 6px 6px, 14px 6px
+      );
+      min-width: 400px;
+      max-width: 468px;
+      display: inline-block;
+    }
+
+    .deco-inner {
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      outline: 1px solid rgba(212, 175, 55, 0.25);
+      outline-offset: -5px;
+      padding: 13px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .deco-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 3px double rgba(212, 175, 55, 0.65);
+      padding-bottom: 8px;
+    }
+    .hdr-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .deco-diamond {
+      color: #e6c25b;
+      font-size: 11px;
+    }
+    .title-tag {
+      background: linear-gradient(135deg, #f3d981, #c6972c);
+      color: #071713;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+    }
+    .acc-name {
+      font-family: 'Poiret One', 'Josefin Sans', sans-serif;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: #f6e3a1;
+    }
+    .tc-plate {
+      border: 1px solid #d4af37;
+      padding: 2px 9px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      color: #f0d06e;
+      text-transform: uppercase;
+    }
+
+    .deco-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.35fr;
+      gap: 8px;
+      align-items: center;
+    }
+    .deco-cell {
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      background: rgba(5, 18, 15, 0.65);
+      padding: 7px 6px;
+      text-align: center;
+    }
+    .deco-k {
+      display: block;
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: #c8b272;
+    }
+    .deco-v {
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+    .v-w { color: #6ee7b7; }
+    .v-d { color: #f4ebd0; }
+    .v-l { color: #f87171; }
+    .v-r { color: #f6e3a1; }
+    .chg {
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 3px;
+    }
+
+    .ratio-deco {
+      height: 5px;
+      width: 100%;
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      display: flex;
+      overflow: hidden;
+    }
+    .bar-seg { height: 100%; transition: width 0.5s ease; }
+    .bar-win { background: #6ee7b7; }
+    .bar-draw { background: #d4af37; }
+    .bar-loss { background: #f87171; }
+
+    .meta-deco {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.7px;
+      color: #e6d7ad;
+      text-transform: uppercase;
+    }
+    .streak-crest {
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      background: rgba(212, 175, 55, 0.1);
+      color: #f6e3a1;
+      padding: 2px 8px;
+    }
+
+    .goal-deco {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      color: #e6d7ad;
+      text-transform: uppercase;
+    }
+    .goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .deco-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      color: #bfa662;
+      text-transform: uppercase;
+      border-top: 1px solid rgba(212, 175, 55, 0.28);
+      padding-top: 5px;
+    }
+
+    .deco-frame .cs-dot { border-radius: 0; transform: rotate(45deg) scale(0.86); box-shadow: none; }
+    .deco-frame .cs-dot-win { background: #6ee7b7; color: #051611; }
+    .deco-frame .cs-dot-draw { background: #e6d7ad; color: #051611; }
+    .deco-frame .cs-dot-loss { background: #f87171; color: #1f0606; }
+
+    .deco-frame .cs-tc-pill,
+    .deco-frame .cs-acc-pill {
+      background: rgba(5, 18, 15, 0.72);
+      border: 1px solid rgba(212, 175, 55, 0.42);
+      border-radius: 0;
+      color: #f4ebd0;
+    }
+    .deco-frame .cs-tc-pill.is-active,
+    .deco-frame .cs-acc-pill.is-active {
+      border-color: #f3d981;
+      background: rgba(212, 175, 55, 0.16);
+      box-shadow: none;
+    }
+    .deco-frame .cs-tc-live-dot { background: #f3d981; box-shadow: none; }
+    .deco-frame .cs-goal-track {
+      background: rgba(212, 175, 55, 0.15);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      border-radius: 0;
+      height: 6px;
+    }
+    .deco-frame .cs-goal-fill {
+      background: linear-gradient(90deg, #b88928, #f3d981);
+      border-radius: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="deco-shell">
+      <div class="deco-frame" data-cs-root>
+        <div class="deco-surface">
+          <div class="deco-inner">
+            <div class="deco-hdr" data-cs-section="header">
+              <div class="hdr-left">
+                <span class="deco-diamond">◆</span>
+                <span class="title-tag cs-hidden" data-cs="account-title"></span>
+                <span class="acc-name" data-cs="account-name">GATSBY CLUB</span>
+              </div>
+              <span class="tc-plate" data-cs="active-tc">BLITZ</span>
+            </div>
+
+            <div class="deco-grid">
+              <div class="deco-cell">
+                <span class="deco-k">Wins</span>
+                <span id="wins" class="deco-v v-w cs-num" data-cs="wins">0</span>
+              </div>
+              <div class="deco-cell">
+                <span class="deco-k">Draws</span>
+                <span id="draws" class="deco-v v-d cs-num" data-cs="draws">0</span>
+              </div>
+              <div class="deco-cell">
+                <span class="deco-k">Losses</span>
+                <span id="losses" class="deco-v v-l cs-num" data-cs="losses">0</span>
+              </div>
+              <div class="deco-cell">
+                <span class="deco-k">Rating</span>
+                <div class="deco-v v-r">
+                  <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="chg cs-num" data-cs="rating-change"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="ratio-deco">
+              <div id="bar-win" class="bar-seg bar-win" data-cs="ratio-win"></div>
+              <div id="bar-draw" class="bar-seg bar-draw" data-cs="ratio-draw"></div>
+              <div id="bar-loss" class="bar-seg bar-loss" data-cs="ratio-loss"></div>
+            </div>
+
+            <div class="meta-deco" data-cs-group>
+              <span class="streak-crest" data-cs-section="streak" data-cs="streak">No Streak</span>
+              <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+              <span data-cs-section="accuracy">ACC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+              <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+            </div>
+
+            <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+            <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+            <div class="goal-deco" data-cs-section="goal">
+              <div class="goal-top">
+                <span data-cs="goal-title">GRAND SALON GOAL</span>
+                <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-remaining"></span></span>
+              </div>
+              <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+            </div>
+
+            <div class="deco-foot" data-cs-section="updated">
+              <span>◆ 1925 EDITION ◆</span>
+              <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

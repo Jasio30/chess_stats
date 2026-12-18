@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>LCARS Sci-Fi Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .lcars {
+      --cs-win: #66e0a3;
+      --cs-draw: #cc99cc;
+      --cs-loss: #ff6666;
+      --cs-rating: #ffaa00;
+
+      font-family: 'Antonio', 'Arial Narrow', sans-serif;
+      background: #000000;
+      color: #ffaa00;
+      border-radius: 26px 14px 14px 26px;
+      padding: 6px;
+      min-width: 418px;
+      max-width: 480px;
+      display: inline-grid;
+      grid-template-columns: 54px 1fr;
+      grid-template-rows: auto 1fr auto;
+      gap: 4px;
+      text-transform: uppercase;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.78);
+    }
+
+    /* Top L-elbow & header bar */
+    .lcars-top-elbow {
+      background: #ff9966;
+      border-top-left-radius: 22px;
+      position: relative;
+      min-height: 30px;
+    }
+    .lcars-top-elbow::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 16px;
+      height: 12px;
+      background: #000000;
+      border-top-left-radius: 12px;
+    }
+    .lcars-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-left: 6px;
+    }
+    .top-pill-fill {
+      flex: 1;
+      height: 22px;
+      background: #ff9966;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      color: #000000;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.9px;
+    }
+    .top-title-tag {
+      background: #000000;
+      color: #ffaa00;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      margin-right: 6px;
+    }
+    .top-tc-cap {
+      height: 22px;
+      background: #cc99cc;
+      color: #000000;
+      padding: 0 12px;
+      border-radius: 0 999px 999px 0;
+      display: inline-flex;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    /* Left telemetry column */
+    .lcars-rail {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .rail-seg {
+      background: #ffaa00;
+      color: #000000;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 5px;
+      text-align: right;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+    }
+    .rail-1 { background: #cc99cc; flex: 1.2; }
+    .rail-2 { background: #ffaa00; flex: 1; }
+    .rail-3 { background: #ff9966; flex: 0.8; }
+
+    /* Main black viewport */
+    .lcars-main {
+      padding: 6px 6px 6px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .readout-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.35fr;
+      gap: 8px;
+    }
+    .r-cell {
+      border-left: 3px solid #ff9966;
+      padding-left: 7px;
+    }
+    .r-cell.c-win { border-left-color: #66e0a3; }
+    .r-cell.c-draw { border-left-color: #cc99cc; }
+    .r-cell.c-loss { border-left-color: #ff6666; }
+    .r-cell.c-elo { border-left-color: #ffaa00; }
+
+    .r-k {
+      display: block;
+      font-size: 10px;
+      color: #cc99cc;
+      letter-spacing: 1px;
+    }
+    .r-v {
+      font-size: 27px;
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: 0.5px;
+    }
+    .v-w { color: #66e0a3; }
+    .v-d { color: #e2d4ff; }
+    .v-l { color: #ff6666; }
+    .v-r { color: #ffaa00; }
+    .r-chg {
+      font-size: 13px;
+      margin-left: 4px;
+    }
+
+    .ratio-lcars {
+      height: 6px;
+      width: 100%;
+      background: #1a1a1f;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+    .bar-seg { height: 100%; transition: width 0.5s ease; }
+    .bar-win { background: #66e0a3; }
+    .bar-draw { background: #cc99cc; }
+    .bar-loss { background: #ff6666; }
+
+    .meta-lcars {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #ff9966;
+      letter-spacing: 0.6px;
+    }
+    .streak-pill {
+      background: #ffaa00;
+      color: #000000;
+      font-weight: 700;
+      padding: 1px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+
+    .goal-lcars {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+      color: #cc99cc;
+      letter-spacing: 0.7px;
+    }
+    .goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Bottom L-elbow & footer bar */
+    .lcars-bot-elbow {
+      background: #cc99cc;
+      border-bottom-left-radius: 22px;
+      position: relative;
+      min-height: 22px;
+    }
+    .lcars-bot-elbow::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 16px;
+      height: 10px;
+      background: #000000;
+      border-bottom-left-radius: 10px;
+    }
+    .lcars-bot-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding-left: 6px;
+    }
+    .bot-fill {
+      flex: 1;
+      height: 16px;
+      background: #cc99cc;
+    }
+    .bot-endcap {
+      height: 16px;
+      background: #ffaa00;
+      color: #000000;
+      padding: 0 11px;
+      border-radius: 0 999px 999px 0;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .lcars .cs-dot { border-radius: 999px; box-shadow: none; }
+    .lcars .cs-dot-win { background: #66e0a3; color: #000000; }
+    .lcars .cs-dot-draw { background: #cc99cc; color: #000000; }
+    .lcars .cs-dot-loss { background: #ff6666; color: #000000; }
+
+    .lcars .cs-tc-pill,
+    .lcars .cs-acc-pill {
+      background: #0c0c10;
+      border: 1px solid #ff9966;
+      color: #ffaa00;
+      border-radius: 999px;
+    }
+    .lcars .cs-tc-pill.is-active,
+    .lcars .cs-acc-pill.is-active {
+      border-color: #cc99cc;
+      background: rgba(204, 153, 204, 0.16);
+      box-shadow: none;
+    }
+    .lcars .cs-tc-live-dot { background: #66e0a3; box-shadow: none; }
+    .lcars .cs-goal-track {
+      background: #1b1b22;
+      border-radius: 999px;
+      height: 6px;
+    }
+    .lcars .cs-goal-fill {
+      background: linear-gradient(90deg, #ff9966, #ffaa00, #cc99cc);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="lcars" data-cs-root>
+      <div class="lcars-top-elbow"></div>
+      <div class="lcars-top-bar" data-cs-section="header">
+        <div class="top-pill-fill">
+          <span><span class="top-title-tag cs-hidden" data-cs="account-title"></span><span data-cs="account-name">LCARS // CHESS</span></span>
+          <span style="font-size:11px;">CMD-47</span>
+        </div>
+        <span class="top-tc-cap" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="lcars-rail">
+        <div class="rail-seg rail-1">47-A</div>
+        <div class="rail-seg rail-2">09-C</div>
+        <div class="rail-seg rail-3">64-E</div>
+      </div>
+
+      <div class="lcars-main">
+        <div class="readout-grid">
+          <div class="r-cell c-win">
+            <span class="r-k">WINS</span>
+            <span id="wins" class="r-v v-w cs-num" data-cs="wins">0</span>
+          </div>
+          <div class="r-cell c-draw">
+            <span class="r-k">DRAWS</span>
+            <span id="draws" class="r-v v-d cs-num" data-cs="draws">0</span>
+          </div>
+          <div class="r-cell c-loss">
+            <span class="r-k">LOSSES</span>
+            <span id="losses" class="r-v v-l cs-num" data-cs="losses">0</span>
+          </div>
+          <div class="r-cell c-elo">
+            <span class="r-k">RATING</span>
+            <div class="r-v v-r">
+              <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="r-chg cs-num" data-cs="rating-change"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ratio-lcars">
+          <div id="bar-win" class="bar-seg bar-win" data-cs="ratio-win"></div>
+          <div id="bar-draw" class="bar-seg bar-draw" data-cs="ratio-draw"></div>
+          <div id="bar-loss" class="bar-seg bar-loss" data-cs="ratio-loss"></div>
+        </div>
+
+        <div class="meta-lcars" data-cs-group>
+          <span class="streak-pill" data-cs-section="streak" data-cs="streak">NO STREAK</span>
+          <span data-cs-section="winrate">WR <strong class="cs-num" style="color:#66e0a3;" data-cs="winrate">0%</strong></span>
+          <span data-cs-section="accuracy">AC <strong class="cs-num" style="color:#ffaa00;" data-cs="accuracy">--</strong></span>
+          <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+        </div>
+
+        <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+        <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+        <div class="goal-lcars" data-cs-section="goal">
+          <div class="goal-top">
+            <span data-cs="goal-title">SUBSPACE GOAL</span>
+            <span class="cs-num" style="color:#ffaa00;"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-remaining"></span></span>
+          </div>
+          <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="lcars-bot-elbow" data-cs-section="updated"></div>
+      <div class="lcars-bot-bar" data-cs-section="updated">
+        <div class="bot-fill"></div>
+        <div class="bot-endcap cs-num" id="updated" data-cs="updated">--:--:--</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

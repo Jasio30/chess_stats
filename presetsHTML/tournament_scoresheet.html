@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>FIDE Tournament Scoresheet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .scoresheet {
+      --cs-win: #14633a;
+      --cs-draw: #4a5568;
+      --cs-loss: #a62639;
+      --cs-rating: #17408b;
+
+      font-family: 'IBM Plex Mono', 'Courier New', monospace;
+      background-color: #faf6ec;
+      background-image: repeating-linear-gradient(
+        180deg,
+        transparent 0,
+        transparent 22px,
+        rgba(64, 118, 189, 0.16) 22px,
+        rgba(64, 118, 189, 0.16) 23px
+      );
+      color: #1c2430;
+      border: 1.5px solid #2b3a55;
+      border-left: 4px solid #b54545;
+      box-shadow: 0 10px 26px rgba(18, 22, 30, 0.35), inset 10px 0 0 rgba(181, 69, 69, 0.12);
+      padding: 13px 18px 13px 22px;
+      min-width: 396px;
+      max-width: 460px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 9px;
+      position: relative;
+    }
+
+    .sheet-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #1c2430;
+      padding-bottom: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: #1c2430;
+    }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      border-bottom: 1px solid rgba(28, 36, 48, 0.35);
+      padding-bottom: 5px;
+    }
+    .player-ink {
+      font-family: 'Kalam', cursive;
+      font-size: 20px;
+      font-weight: 700;
+      color: #17408b;
+      line-height: 1.1;
+    }
+    .title-stamp {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      border: 1.5px solid #17408b;
+      color: #17408b;
+      padding: 1px 5px;
+      margin-right: 5px;
+      text-transform: uppercase;
+    }
+    .tc-box {
+      font-size: 10px;
+      font-weight: 700;
+      color: #1c2430;
+      border: 1px solid #2b3a55;
+      background: rgba(255, 255, 255, 0.65);
+      padding: 2px 7px;
+      letter-spacing: 0.7px;
+    }
+
+    .pad-table {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border: 1.5px solid #2b3a55;
+      background: rgba(255, 255, 255, 0.45);
+    }
+    .pad-col {
+      border-right: 1px solid rgba(43, 58, 85, 0.45);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+    }
+    .pad-col:last-child { border-right: none; }
+    .col-hdr {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      padding: 3px 4px;
+      background: rgba(43, 58, 85, 0.1);
+      border-bottom: 1px solid rgba(43, 58, 85, 0.45);
+      color: #2b3a55;
+    }
+    .col-val {
+      padding: 6px 4px;
+      font-size: 22px;
+      font-weight: 700;
+      color: #17408b;
+      line-height: 1.1;
+    }
+    .col-val.w { color: #14633a; }
+    .col-val.d { color: #475569; }
+    .col-val.l { color: #a62639; }
+    .elo-chg {
+      font-size: 11px;
+      font-weight: 700;
+      display: block;
+      margin-top: 1px;
+    }
+
+    .ratio-bar {
+      height: 5px;
+      width: 100%;
+      background: rgba(43, 58, 85, 0.16);
+      border: 1px solid rgba(43, 58, 85, 0.4);
+      display: flex;
+      overflow: hidden;
+    }
+    .bar-seg { height: 100%; transition: width 0.5s ease; }
+    .bar-win { background: #14633a; }
+    .bar-draw { background: #718096; }
+    .bar-loss { background: #a62639; }
+
+    .notes-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: #17408b;
+      font-weight: 600;
+      border-bottom: 1px dashed rgba(43, 58, 85, 0.35);
+      padding-bottom: 5px;
+    }
+    .ink-tag {
+      font-family: 'Kalam', cursive;
+      font-size: 14px;
+      font-weight: 700;
+      color: #17408b;
+    }
+
+    .goal-sheet {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #2b3a55;
+    }
+    .goal-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sheet-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9.5px;
+      color: #4a5568;
+      border-top: 1px solid rgba(43, 58, 85, 0.3);
+      padding-top: 4px;
+    }
+
+    .scoresheet .cs-dot {
+      border-radius: 999px;
+      width: 13px;
+      height: 13px;
+      font-size: 8px;
+      border: 1.5px solid #17408b;
+      background: transparent;
+      color: #17408b;
+      box-shadow: none;
+    }
+    .scoresheet .cs-dot-win {
+      border-color: #14633a;
+      background: rgba(20, 99, 58, 0.14);
+      color: #14633a;
+    }
+    .scoresheet .cs-dot-draw {
+      border-color: #4a5568;
+      background: rgba(74, 85, 104, 0.12);
+      color: #334155;
+    }
+    .scoresheet .cs-dot-loss {
+      border-color: #a62639;
+      background: rgba(166, 38, 57, 0.14);
+      color: #a62639;
+    }
+    .scoresheet .cs-tc-pill,
+    .scoresheet .cs-acc-pill {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(43, 58, 85, 0.45);
+      color: #17408b;
+      border-radius: 2px;
+    }
+    .scoresheet .cs-tc-pill.is-active,
+    .scoresheet .cs-acc-pill.is-active {
+      background: rgba(23, 64, 139, 0.12);
+      border-color: #17408b;
+      box-shadow: none;
+    }
+    .scoresheet .cs-tc-live-dot {
+      background: #14633a;
+      box-shadow: none;
+    }
+    .scoresheet .cs-goal-track {
+      background: rgba(43, 58, 85, 0.16);
+      border: 1px solid rgba(43, 58, 85, 0.4);
+      border-radius: 0;
+      height: 6px;
+    }
+    .scoresheet .cs-goal-fill {
+      background: #17408b;
+      border-radius: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="scoresheet" data-cs-root>
+      <div class="sheet-banner">
+        <span>FIDE TOURNAMENT SCORESHEET</span>
+        <span>W-L-D / ELO LOG</span>
+      </div>
+
+      <div class="header-row" data-cs-section="header">
+        <div>
+          <span class="title-stamp cs-hidden" data-cs="account-title"></span>
+          <span class="player-ink" data-cs="account-name">Player</span>
+        </div>
+        <span class="tc-box" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="pad-table">
+        <div class="pad-col">
+          <span class="col-hdr">WINS</span>
+          <span id="wins" class="col-val w cs-num" data-cs="wins">0</span>
+        </div>
+        <div class="pad-col">
+          <span class="col-hdr">DRAWS</span>
+          <span id="draws" class="col-val d cs-num" data-cs="draws">0</span>
+        </div>
+        <div class="pad-col">
+          <span class="col-hdr">LOSSES</span>
+          <span id="losses" class="col-val l cs-num" data-cs="losses">0</span>
+        </div>
+        <div class="pad-col">
+          <span class="col-hdr">ELO</span>
+          <div class="col-val">
+            <span id="rating" class="cs-num" data-cs="rating">----</span>
+            <span id="rating-change" class="elo-chg cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ratio-bar">
+        <div id="bar-win" class="bar-seg bar-win" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="bar-seg bar-draw" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="bar-seg bar-loss" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="notes-strip" data-cs-group>
+        <span class="ink-tag" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+        <span data-cs-section="accuracy">ACC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="goal-sheet" data-cs-section="goal">
+        <div class="goal-head">
+          <span data-cs="goal-title">TARGET ELO</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> (<span data-cs="goal-pct">0%</span>)</span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="sheet-foot" data-cs-section="updated">
+        <span>ARBITER VERIFIED</span>
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

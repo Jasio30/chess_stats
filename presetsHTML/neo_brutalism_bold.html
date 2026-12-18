@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Neo-Brutalism Bold</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700;800&family=Space+Mono:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .brutal-card {
+      --cs-win: #0d7a36;
+      --cs-draw: #111111;
+      --cs-loss: #c9182b;
+      --cs-rating: #111111;
+
+      font-family: 'Space Grotesk', sans-serif;
+      background: #ffffff;
+      color: #000000;
+      border: 3px solid #000000;
+      border-radius: 0;
+      box-shadow: 4px 4px 0 #000000;
+      padding: 13px 15px;
+      min-width: 392px;
+      max-width: 460px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .brutal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #e8ff00;
+      border: 3px solid #000000;
+      box-shadow: 4px 4px 0 #000000;
+      padding: 8px 11px;
+    }
+    .hdr-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .title-chip {
+      background: #ff6b6b;
+      color: #000000;
+      border: 2px solid #000000;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      text-transform: uppercase;
+    }
+    .player-name {
+      font-size: 18px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+    }
+    .tc-box {
+      background: #000000;
+      color: #e8ff00;
+      border: 2px solid #000000;
+      padding: 3px 9px;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+    }
+
+    .blocks-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.3fr;
+      gap: 8px;
+    }
+    .b-cell {
+      border: 3px solid #000000;
+      box-shadow: 4px 4px 0 #000000;
+      padding: 7px 6px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .b-win { background: #b8ff65; }
+    .b-draw { background: #ffffff; }
+    .b-loss { background: #ff6b6b; }
+    .b-elo { background: #e8ff00; }
+
+    .b-lbl {
+      font-family: 'Space Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #000000;
+    }
+    .b-val {
+      font-family: 'Space Mono', monospace;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: #000000;
+      margin-top: 2px;
+    }
+    .b-chg {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 2px;
+      padding: 1px 5px;
+      border: 2px solid #000000;
+      background: #ffffff;
+      color: #000000;
+      display: inline-block;
+      align-self: center;
+    }
+    .b-chg:empty { display: none; }
+    .b-chg.cs-pos { background: #b8ff65; color: #000000; }
+    .b-chg.cs-neg { background: #ff6b6b; color: #000000; }
+
+    .ratio-bar {
+      height: 10px;
+      width: 100%;
+      background: #ffffff;
+      border: 3px solid #000000;
+      box-shadow: 3px 3px 0 #000000;
+      display: flex;
+      overflow: hidden;
+    }
+    .bar-seg { height: 100%; transition: width 0.5s ease; }
+    .bar-win { background: #b8ff65; border-right: 2px solid #000000; }
+    .bar-draw { background: #e5e5e5; border-right: 2px solid #000000; }
+    .bar-loss { background: #ff6b6b; }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 3px solid #000000;
+      box-shadow: 4px 4px 0 #000000;
+      padding: 6px 10px;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .streak-tag {
+      background: #e8ff00;
+      border: 2px solid #000000;
+      padding: 2px 7px;
+      color: #000000;
+    }
+
+    .goal-box {
+      background: #ffffff;
+      border: 3px solid #000000;
+      box-shadow: 4px 4px 0 #000000;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brutal-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      color: #000000;
+      padding-top: 2px;
+    }
+
+    /* Zero blur on every shared widget & flash */
+    .brutal-card .cs-dot {
+      border-radius: 0;
+      border: 2px solid #000000;
+      width: 13px;
+      height: 13px;
+      font-size: 8px;
+      box-shadow: none !important;
+    }
+    .brutal-card .cs-dot-win { background: #b8ff65; color: #000000; }
+    .brutal-card .cs-dot-draw { background: #ffffff; color: #000000; }
+    .brutal-card .cs-dot-loss { background: #ff6b6b; color: #000000; }
+
+    .brutal-card .cs-tc-pill,
+    .brutal-card .cs-acc-pill {
+      background: #ffffff;
+      border: 3px solid #000000;
+      border-radius: 0;
+      color: #000000;
+      box-shadow: 3px 3px 0 #000000;
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+    }
+    .brutal-card .cs-tc-pill.is-active,
+    .brutal-card .cs-acc-pill.is-active {
+      background: #e8ff00;
+      border-color: #000000;
+      box-shadow: 4px 4px 0 #000000;
+    }
+    .brutal-card .cs-tc-live-dot {
+      background: #000000;
+      border-radius: 0;
+      box-shadow: none !important;
+    }
+    .brutal-card .cs-tc-w { color: #0b6e2e; }
+    .brutal-card .cs-tc-l { color: #c9182b; }
+    .brutal-card .cs-tc-ratio {
+      border: 2px solid #000000;
+      border-radius: 0;
+      height: 6px;
+      background: #ffffff;
+    }
+    .brutal-card .cs-tc-bar-w { background: #b8ff65; }
+    .brutal-card .cs-tc-bar-d { background: #d4d4d4; }
+    .brutal-card .cs-tc-bar-l { background: #ff6b6b; }
+
+    .brutal-card .cs-goal-track {
+      background: #ffffff;
+      border: 2px solid #000000;
+      border-radius: 0;
+      height: 10px;
+    }
+    .brutal-card .cs-goal-fill {
+      background: #ff6b6b;
+      border-radius: 0;
+    }
+
+    @keyframes brutalSnap {
+      0% { transform: translate(0, 0); }
+      30% { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #000000; }
+      100% { transform: translate(0, 0); }
+    }
+    .brutal-card.cs-flash-win,
+    .brutal-card.cs-flash-loss,
+    .brutal-card.cs-flash-draw {
+      animation: brutalSnap 0.45s steps(3, end);
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="brutal-card" data-cs-root>
+      <div class="brutal-header" data-cs-section="header">
+        <div class="hdr-left">
+          <span class="title-chip cs-hidden" data-cs="account-title"></span>
+          <span class="player-name" data-cs="account-name">PLAYER</span>
+        </div>
+        <span class="tc-box" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="blocks-grid">
+        <div class="b-cell b-win">
+          <span class="b-lbl">WIN</span>
+          <span id="wins" class="b-val cs-num" data-cs="wins">0</span>
+        </div>
+        <div class="b-cell b-draw">
+          <span class="b-lbl">DRW</span>
+          <span id="draws" class="b-val cs-num" data-cs="draws">0</span>
+        </div>
+        <div class="b-cell b-loss">
+          <span class="b-lbl">LSS</span>
+          <span id="losses" class="b-val cs-num" data-cs="losses">0</span>
+        </div>
+        <div class="b-cell b-elo">
+          <span class="b-lbl">ELO</span>
+          <span id="rating" class="b-val cs-num" data-cs="rating">----</span>
+          <span id="rating-change" class="b-chg cs-num" data-cs="rating-change"></span>
+        </div>
+      </div>
+
+      <div class="ratio-bar">
+        <div id="bar-win" class="bar-seg bar-win" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="bar-seg bar-draw" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="bar-seg bar-loss" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="meta-bar" data-cs-group>
+        <span class="streak-tag" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR:<span class="cs-num" data-cs="winrate">0%</span></span>
+        <span data-cs-section="accuracy">AC:<span class="cs-num" data-cs="accuracy">--</span></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="goal-box" data-cs-section="goal">
+        <div class="goal-top">
+          <span data-cs="goal-title">GOAL</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-remaining"></span></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="brutal-foot" data-cs-section="updated">
+        <span>// NO BLUR TELEMETRY</span>
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

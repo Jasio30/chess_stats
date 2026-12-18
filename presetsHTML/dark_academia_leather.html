@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dark Academia Leather</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=EB+Garamond:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .leather-tome {
+      --bg-leather: radial-gradient(circle at 22% 18%, #5b1b27 0%, #3d1018 52%, #24070d 100%);
+      --bg-inset: rgba(20, 4, 8, 0.42);
+      --border-rim: #1d060a;
+      --brass: #d4af72;
+      --brass-dim: rgba(212, 175, 114, 0.55);
+      --cs-win: #88cf96;
+      --cs-draw: #e9dec5;
+      --cs-loss: #eb7c7c;
+      --cs-rating: #e2be7d;
+
+      font-family: 'EB Garamond', Georgia, serif;
+      background: var(--bg-leather);
+      border: 2px solid var(--border-rim);
+      border-radius: 10px;
+      padding: 8px;
+      color: #f4ead5;
+      min-width: 394px;
+      max-width: 458px;
+      display: inline-block;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 224, 178, 0.16);
+    }
+
+    .stitched-panel {
+      border: 1.5px dashed var(--brass-dim);
+      border-radius: 6px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tome-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      border-bottom: 1px solid rgba(212, 175, 114, 0.3);
+      padding-bottom: 7px;
+    }
+    .hdr-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .brass-title {
+      background: linear-gradient(135deg, #e4c17e, #b08843);
+      color: #1f0a0d;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 2px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+    .scholar-name {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: #f6e7c8;
+      letter-spacing: 0.3px;
+    }
+    .brass-tc {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 1.3px;
+      color: var(--brass);
+      border: 1px solid var(--brass-dim);
+      padding: 1px 8px;
+      border-radius: 3px;
+      text-transform: uppercase;
+    }
+
+    .folio-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.35fr;
+      gap: 8px;
+    }
+    .folio-cell {
+      background: var(--bg-inset);
+      border: 1px solid rgba(212, 175, 114, 0.25);
+      border-radius: 4px;
+      padding: 6px 6px 7px;
+      text-align: center;
+    }
+    .brass-lbl {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--brass);
+    }
+    .oldstyle-num {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.05;
+      margin-top: 1px;
+    }
+    .v-w { color: var(--cs-win); }
+    .v-d { color: var(--cs-draw); }
+    .v-l { color: var(--cs-loss); }
+    .v-r { color: #ebd094; }
+    .chg {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 13px;
+      font-weight: 700;
+      margin-left: 3px;
+    }
+
+    .ratio-brass {
+      height: 5px;
+      width: 100%;
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(212, 175, 114, 0.28);
+      border-radius: 999px;
+      display: flex;
+      overflow: hidden;
+    }
+    .bar-seg { height: 100%; transition: width 0.5s ease; }
+    .bar-win { background: var(--cs-win); }
+    .bar-draw { background: #c5b89e; }
+    .bar-loss { background: var(--cs-loss); }
+
+    .marginalia {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: #e9dec5;
+    }
+    .streak-ribbon {
+      font-style: italic;
+      color: #ebd094;
+      border-left: 2px solid var(--brass);
+      padding-left: 7px;
+      font-weight: 600;
+    }
+
+    .goal-folio {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11.5px;
+      color: #e9dec5;
+    }
+    .goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tome-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      font-style: italic;
+      color: var(--brass);
+      border-top: 1px dashed rgba(212, 175, 114, 0.3);
+      padding-top: 5px;
+    }
+
+    .leather-tome .cs-dot { box-shadow: none; }
+    .leather-tome .cs-dot-win { background: #88cf96; color: #142618; }
+    .leather-tome .cs-dot-draw { background: #d6c9ae; color: #1d1510; }
+    .leather-tome .cs-dot-loss { background: #eb7c7c; color: #2b0a0a; }
+
+    .leather-tome .cs-tc-pill,
+    .leather-tome .cs-acc-pill {
+      background: var(--bg-inset);
+      border: 1px dashed var(--brass-dim);
+      color: #f4ead5;
+      border-radius: 4px;
+    }
+    .leather-tome .cs-tc-pill.is-active,
+    .leather-tome .cs-acc-pill.is-active {
+      border-style: solid;
+      border-color: #ebd094;
+      background: rgba(212, 175, 114, 0.16);
+      box-shadow: none;
+    }
+    .leather-tome .cs-tc-live-dot { background: #ebd094; box-shadow: none; }
+    .leather-tome .cs-goal-track {
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(212, 175, 114, 0.32);
+      height: 6px;
+    }
+    .leather-tome .cs-goal-fill {
+      background: linear-gradient(90deg, #9d7634, #ebd094);
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="leather-tome" data-cs-root>
+      <div class="stitched-panel">
+        <div class="tome-hdr" data-cs-section="header">
+          <div class="hdr-left">
+            <span class="brass-title cs-hidden" data-cs="account-title"></span>
+            <span class="scholar-name" data-cs="account-name">The Athenaeum</span>
+          </div>
+          <span class="brass-tc" data-cs="active-tc">BLITZ</span>
+        </div>
+
+        <div class="folio-grid">
+          <div class="folio-cell">
+            <span class="brass-lbl">Wins</span>
+            <span id="wins" class="oldstyle-num v-w cs-num" data-cs="wins">0</span>
+          </div>
+          <div class="folio-cell">
+            <span class="brass-lbl">Draws</span>
+            <span id="draws" class="oldstyle-num v-d cs-num" data-cs="draws">0</span>
+          </div>
+          <div class="folio-cell">
+            <span class="brass-lbl">Losses</span>
+            <span id="losses" class="oldstyle-num v-l cs-num" data-cs="losses">0</span>
+          </div>
+          <div class="folio-cell">
+            <span class="brass-lbl">Elo</span>
+            <div class="oldstyle-num v-r">
+              <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="chg cs-num" data-cs="rating-change"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ratio-brass">
+          <div id="bar-win" class="bar-seg bar-win" data-cs="ratio-win"></div>
+          <div id="bar-draw" class="bar-seg bar-draw" data-cs="ratio-draw"></div>
+          <div id="bar-loss" class="bar-seg bar-loss" data-cs="ratio-loss"></div>
+        </div>
+
+        <div class="marginalia" data-cs-group>
+          <span class="streak-ribbon" data-cs-section="streak" data-cs="streak">No Streak</span>
+          <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+          <span data-cs-section="accuracy">ACC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+          <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+        </div>
+
+        <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+        <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+        <div class="goal-folio" data-cs-section="goal">
+          <div class="goal-top">
+            <span data-cs="goal-title">Elo Aspiration</span>
+            <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-remaining"></span></span>
+          </div>
+          <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+        </div>
+
+        <div class="tome-foot" data-cs-section="updated">
+          <span>Ex Libris · Chess Chronicle</span>
+          <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

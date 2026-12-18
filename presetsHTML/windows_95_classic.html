@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Windows 95 Classic</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .win95 {
+      --cs-win: #007a00;
+      --cs-draw: #333333;
+      --cs-loss: #b00000;
+      --cs-rating: #000080;
+
+      font-family: 'Tahoma', 'MS Sans Serif', Arial, sans-serif;
+      -webkit-font-smoothing: none;
+      background: #c0c0c0;
+      color: #000000;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      box-shadow: inset 1px 1px 0 #dfdfdf, inset -1px -1px 0 #808080, 4px 4px 0 rgba(0, 0, 0, 0.45);
+      padding: 3px;
+      min-width: 396px;
+      max-width: 460px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .titlebar {
+      background: linear-gradient(90deg, #000080 0%, #1084d0 68%, #008080 100%);
+      color: #ffffff;
+      padding: 3px 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .title-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .win-icon {
+      font-size: 13px;
+      line-height: 1;
+    }
+    .title-tag {
+      background: #ffff00;
+      color: #000080;
+      font-family: 'Silkscreen', monospace;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 4px;
+    }
+    .win-name {
+      font-family: 'Silkscreen', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .title-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .tc-chip {
+      background: #c0c0c0;
+      color: #000000;
+      border-top: 1px solid #ffffff;
+      border-left: 1px solid #ffffff;
+      border-right: 1px solid #404040;
+      border-bottom: 1px solid #404040;
+      padding: 1px 5px;
+      font-size: 9px;
+      font-weight: 700;
+      margin-right: 4px;
+    }
+    .win-btn {
+      width: 16px;
+      height: 14px;
+      background: #c0c0c0;
+      color: #000000;
+      border-top: 1.5px solid #ffffff;
+      border-left: 1.5px solid #ffffff;
+      border-right: 1.5px solid #404040;
+      border-bottom: 1.5px solid #404040;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 11px;
+      text-align: center;
+      display: inline-block;
+    }
+
+    .body-pad {
+      padding: 4px 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .wells-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.35fr;
+      gap: 6px;
+    }
+    .well {
+      background: #ffffff;
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      box-shadow: inset 1px 1px 0 #404040, inset -1px -1px 0 #dfdfdf;
+      padding: 6px 6px 7px;
+      text-align: center;
+    }
+    .well-lbl {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+      color: #404040;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .well-val {
+      font-family: 'Silkscreen', monospace;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-top: 2px;
+      display: block;
+    }
+    .v-w { color: #007a00; }
+    .v-d { color: #222222; }
+    .v-l { color: #b00000; }
+    .v-r { color: #000080; display: inline; }
+    .well-chg {
+      font-family: 'Silkscreen', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      margin-left: 3px;
+    }
+
+    .ratio-well {
+      height: 10px;
+      width: 100%;
+      background: #ffffff;
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      display: flex;
+      overflow: hidden;
+      padding: 1px;
+    }
+    .bar-seg { height: 100%; transition: width 0.4s linear; }
+    .bar-win { background: #008000; }
+    .bar-draw { background: #808080; }
+    .bar-loss { background: #c00000; }
+
+    .group-box {
+      border: 1px solid #808080;
+      box-shadow: inset 1px 1px 0 #ffffff, 1px 1px 0 #ffffff;
+      padding: 6px 8px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .streak-well {
+      background: #ffffff;
+      border-top: 1.5px solid #808080;
+      border-left: 1.5px solid #808080;
+      border-right: 1.5px solid #ffffff;
+      border-bottom: 1.5px solid #ffffff;
+      padding: 1px 6px;
+      font-size: 10.5px;
+    }
+
+    .goal-box {
+      border: 1px solid #808080;
+      box-shadow: inset 1px 1px 0 #ffffff, 1px 1px 0 #ffffff;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .status-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 4px;
+      font-size: 10px;
+    }
+    .status-pane {
+      padding: 2px 6px;
+      border-top: 1px solid #808080;
+      border-left: 1px solid #808080;
+      border-right: 1px solid #ffffff;
+      border-bottom: 1px solid #ffffff;
+      color: #202020;
+    }
+
+    .win95 .cs-dot {
+      border-radius: 0;
+      border: 1px solid #404040;
+      box-shadow: none !important;
+      width: 12px;
+      height: 12px;
+      font-size: 7.5px;
+    }
+    .win95 .cs-dot-win { background: #008000; color: #ffffff; }
+    .win95 .cs-dot-draw { background: #c0c0c0; color: #000000; }
+    .win95 .cs-dot-loss { background: #c00000; color: #ffffff; }
+
+    .win95 .cs-tc-pill,
+    .win95 .cs-acc-pill {
+      background: #ffffff;
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      border-radius: 0;
+      color: #000000;
+      box-shadow: none;
+    }
+    .win95 .cs-tc-pill.is-active,
+    .win95 .cs-acc-pill.is-active {
+      background: #ffffe1;
+      outline: 1px dotted #000080;
+      outline-offset: -3px;
+      box-shadow: none;
+    }
+    .win95 .cs-tc-live-dot {
+      background: #008000;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    .win95 .cs-tc-ratio {
+      border: 1px solid #808080;
+      border-radius: 0;
+      background: #dfdfdf;
+    }
+    .win95 .cs-tc-bar-w { background: #008000; }
+    .win95 .cs-tc-bar-d { background: #808080; }
+    .win95 .cs-tc-bar-l { background: #c00000; }
+
+    .win95 .cs-goal-track {
+      background: #ffffff;
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      border-radius: 0;
+      height: 11px;
+      padding: 1px;
+    }
+    .win95 .cs-goal-fill {
+      background: repeating-linear-gradient(
+        90deg,
+        #000080,
+        #000080 9px,
+        #ffffff 9px,
+        #ffffff 11px
+      );
+      border-radius: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="win95" data-cs-root>
+      <div class="titlebar" data-cs-section="header">
+        <div class="title-left">
+          <span class="win-icon">♞</span>
+          <span class="title-tag cs-hidden" data-cs="account-title"></span>
+          <span class="win-name" data-cs="account-name">CHESS.EXE</span>
+        </div>
+        <div class="title-right">
+          <span class="tc-chip" data-cs="active-tc">BLITZ</span>
+          <span class="win-btn">_</span>
+          <span class="win-btn">□</span>
+          <span class="win-btn">×</span>
+        </div>
+      </div>
+
+      <div class="body-pad">
+        <div class="wells-grid">
+          <div class="well">
+            <span class="well-lbl">Wins</span>
+            <span id="wins" class="well-val v-w cs-num" data-cs="wins">0</span>
+          </div>
+          <div class="well">
+            <span class="well-lbl">Draws</span>
+            <span id="draws" class="well-val v-d cs-num" data-cs="draws">0</span>
+          </div>
+          <div class="well">
+            <span class="well-lbl">Losses</span>
+            <span id="losses" class="well-val v-l cs-num" data-cs="losses">0</span>
+          </div>
+          <div class="well">
+            <span class="well-lbl">Rating</span>
+            <div>
+              <span id="rating" class="well-val v-r cs-num" data-cs="rating">----</span><span id="rating-change" class="well-chg cs-num" data-cs="rating-change"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ratio-well">
+          <div id="bar-win" class="bar-seg bar-win" data-cs="ratio-win"></div>
+          <div id="bar-draw" class="bar-seg bar-draw" data-cs="ratio-draw"></div>
+          <div id="bar-loss" class="bar-seg bar-loss" data-cs="ratio-loss"></div>
+        </div>
+
+        <div class="group-box" data-cs-group>
+          <span class="streak-well" data-cs-section="streak" data-cs="streak">No Streak</span>
+          <span data-cs-section="winrate">WR: <span class="cs-num" data-cs="winrate">0%</span></span>
+          <span data-cs-section="accuracy">ACC: <span class="cs-num" data-cs="accuracy">--</span></span>
+          <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+        </div>
+
+        <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+        <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+        <div class="goal-box" data-cs-section="goal">
+          <div class="goal-top">
+            <span data-cs="goal-title">Elo Goal</span>
+            <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> (<span data-cs="goal-pct">0%</span>)</span>
+          </div>
+          <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+        </div>
+
+        <div class="status-bar" data-cs-section="updated">
+          <div class="status-pane">Ready</div>
+          <div class="status-pane cs-num" id="updated" data-cs="updated">--:--:--</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

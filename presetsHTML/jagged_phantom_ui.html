@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Jagged Phantom UI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,700;1,700&family=Kanit:ital,wght@1,800;1,900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .phantom-shadow {
+      display: inline-block;
+      filter: drop-shadow(6px 6px 0 #e60026);
+    }
+
+    .phantom-card {
+      --cs-win: #22c55e;
+      --cs-draw: #ffffff;
+      --cs-loss: #e60026;
+      --cs-rating: #ffffff;
+
+      font-family: 'Chakra Petch', sans-serif;
+      background: #0a0a0c;
+      color: #ffffff;
+      border: 3px solid #ffffff;
+      clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+      padding: 14px 24px;
+      min-width: 414px;
+      max-width: 478px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ribbon-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: #e60026;
+      color: #ffffff;
+      padding: 6px 14px;
+      transform: skewX(-10deg);
+      border: 2px solid #ffffff;
+      box-shadow: 3px 3px 0 #ffffff;
+    }
+    .ribbon-hdr > * {
+      transform: skewX(10deg);
+    }
+    .hdr-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .title-skew {
+      background: #0a0a0c;
+      color: #ffffff;
+      border: 1.5px solid #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      text-transform: uppercase;
+    }
+    .phantom-name {
+      font-family: 'Kanit', sans-serif;
+      font-style: italic;
+      font-weight: 900;
+      font-size: 20px;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      text-shadow: 2px 2px 0 #0a0a0c;
+    }
+    .tc-shard {
+      background: #ffffff;
+      color: #0a0a0c;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+    }
+
+    .shards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.35fr;
+      gap: 9px;
+      padding: 2px 2px;
+    }
+    .shard {
+      background: #ffffff;
+      color: #0a0a0c;
+      border: 2px solid #ffffff;
+      padding: 6px 8px;
+      text-align: center;
+      transform: skewX(-8deg);
+      box-shadow: 3px 3px 0 #e60026;
+    }
+    .shard-inner {
+      transform: skewX(8deg);
+    }
+    .shard-elo {
+      background: #e60026;
+      color: #ffffff;
+      box-shadow: 3px 3px 0 #ffffff;
+    }
+    .s-lbl {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      opacity: 0.85;
+    }
+    .s-val {
+      font-family: 'Kanit', sans-serif;
+      font-style: italic;
+      font-weight: 900;
+      font-size: 25px;
+      line-height: 1.05;
+    }
+    .s-w { color: #12803a; }
+    .s-d { color: #18181b; }
+    .s-l { color: #d60024; }
+    .s-chg {
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 3px;
+      background: #0a0a0c;
+      padding: 1px 4px;
+      color: #ffffff;
+    }
+    .s-chg:empty { display: none; }
+
+    .ratio-slash {
+      height: 7px;
+      width: 100%;
+      background: #1b1b20;
+      border: 1.5px solid #ffffff;
+      transform: skewX(-12deg);
+      display: flex;
+      overflow: hidden;
+    }
+    .bar-seg { height: 100%; transition: width 0.5s ease; }
+    .bar-win { background: #22c55e; }
+    .bar-draw { background: #ffffff; }
+    .bar-loss { background: #e60026; }
+
+    .meta-slash {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      font-style: italic;
+      text-transform: uppercase;
+    }
+    .streak-badge {
+      background: #ffffff;
+      color: #0a0a0c;
+      padding: 2px 9px;
+      transform: skewX(-10deg);
+      box-shadow: 2px 2px 0 #e60026;
+    }
+
+    .goal-slash {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      font-style: italic;
+      text-transform: uppercase;
+    }
+    .goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .phantom-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9.5px;
+      font-weight: 700;
+      font-style: italic;
+      color: #d4d4d8;
+      border-top: 1px solid rgba(255, 255, 255, 0.28);
+      padding-top: 4px;
+    }
+
+    .phantom-card .cs-dot {
+      border-radius: 0;
+      transform: skewX(-12deg);
+      border: 1px solid #ffffff;
+      box-shadow: none;
+    }
+    .phantom-card .cs-dot-win { background: #22c55e; color: #0a0a0c; }
+    .phantom-card .cs-dot-draw { background: #ffffff; color: #0a0a0c; }
+    .phantom-card .cs-dot-loss { background: #e60026; color: #ffffff; }
+
+    .phantom-card .cs-tc-pill,
+    .phantom-card .cs-acc-pill {
+      background: #141418;
+      border: 1.5px solid #ffffff;
+      border-radius: 0;
+      color: #ffffff;
+      transform: skewX(-6deg);
+    }
+    .phantom-card .cs-tc-pill.is-active,
+    .phantom-card .cs-acc-pill.is-active {
+      background: #e60026;
+      border-color: #ffffff;
+      box-shadow: 2px 2px 0 #ffffff;
+    }
+    .phantom-card .cs-tc-live-dot { background: #ffffff; border-radius: 0; box-shadow: none; }
+    .phantom-card .cs-goal-track {
+      background: #1b1b20;
+      border: 1.5px solid #ffffff;
+      border-radius: 0;
+      transform: skewX(-12deg);
+      height: 7px;
+    }
+    .phantom-card .cs-goal-fill {
+      background: repeating-linear-gradient(-45deg, #e60026, #e60026 6px, #ffffff 6px, #ffffff 10px);
+      border-radius: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="phantom-shadow">
+      <div class="phantom-card" data-cs-root>
+        <div class="ribbon-hdr" data-cs-section="header">
+          <div class="hdr-left">
+            <span class="title-skew cs-hidden" data-cs="account-title"></span>
+            <span class="phantom-name" data-cs="account-name">PHANTOM BLITZ</span>
+          </div>
+          <span class="tc-shard" data-cs="active-tc">BLITZ</span>
+        </div>
+
+        <div class="shards-grid">
+          <div class="shard">
+            <div class="shard-inner">
+              <span class="s-lbl">WIN</span>
+              <span id="wins" class="s-val s-w cs-num" data-cs="wins">0</span>
+            </div>
+          </div>
+          <div class="shard">
+            <div class="shard-inner">
+              <span class="s-lbl">DRW</span>
+              <span id="draws" class="s-val s-d cs-num" data-cs="draws">0</span>
+            </div>
+          </div>
+          <div class="shard">
+            <div class="shard-inner">
+              <span class="s-lbl">LSS</span>
+              <span id="losses" class="s-val s-l cs-num" data-cs="losses">0</span>
+            </div>
+          </div>
+          <div class="shard shard-elo">
+            <div class="shard-inner">
+              <span class="s-lbl">RATING</span>
+              <div class="s-val">
+                <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="s-chg cs-num" data-cs="rating-change"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ratio-slash">
+          <div id="bar-win" class="bar-seg bar-win" data-cs="ratio-win"></div>
+          <div id="bar-draw" class="bar-seg bar-draw" data-cs="ratio-draw"></div>
+          <div id="bar-loss" class="bar-seg bar-loss" data-cs="ratio-loss"></div>
+        </div>
+
+        <div class="meta-slash" data-cs-group>
+          <span class="streak-badge" data-cs-section="streak" data-cs="streak">NO STREAK</span>
+          <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+          <span data-cs-section="accuracy">AC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+          <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+        </div>
+
+        <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+        <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+        <div class="goal-slash" data-cs-section="goal">
+          <div class="goal-top">
+            <span data-cs="goal-title">TARGET</span>
+            <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-remaining"></span></span>
+          </div>
+          <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+        </div>
+
+        <div class="phantom-foot" data-cs-section="updated">
+          <span>PHANTOM // NOIR</span>
+          <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

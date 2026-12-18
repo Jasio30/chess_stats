@@ -1,4 +1,4 @@
-"""Integration tests for OverlayServer routes and all 28 overlay HTML presets."""
+"""Integration tests for OverlayServer routes and all 46 overlay HTML presets."""
 
 from __future__ import annotations
 
@@ -12,13 +12,33 @@ from urllib.request import Request, urlopen
 
 from chess_stats_app.config import AccountConfig, AppConfig
 from chess_stats_app.paths import get_presets_dir
-from chess_stats_app.presets import PresetRegistry
+from chess_stats_app.presets import _BUILTIN_META, PresetRegistry
 from chess_stats_app.server import OverlayServer
 from chess_stats_app.tracker import TrackerService
 
 OPAQUE_BODY_BG_RE = re.compile(
     r"body\s*\{[^}]*background(?:-color)?\s*:\s*(?:#|rgb|white|black)",
     re.IGNORECASE | re.DOTALL,
+)
+
+NEW_PRESET_SLUGS: tuple[str, ...] = (
+    "native_platform_chesscom",
+    "native_platform_lichess",
+    "tournament_scoresheet",
+    "vintage_1972_broadcast",
+    "split_flap_solari",
+    "neo_brutalism_bold",
+    "swiss_bauhaus_grid",
+    "blueprint_schematic",
+    "e_ink_paperwhite",
+    "windows_95_classic",
+    "frutiger_aero_gloss",
+    "led_stadium_matrix",
+    "lcars_scifi_console",
+    "art_deco_gatsby",
+    "dark_academia_leather",
+    "jagged_phantom_ui",
+    "botanical_sage_zen",
 )
 
 
@@ -48,13 +68,13 @@ class TestServerAndPresets(unittest.TestCase):
         with urlopen(url, timeout=5) as resp:
             return resp.status, resp.read().decode("utf-8"), dict(resp.headers)
 
-    def test_all_29_presets_exist_transparent_widget_parity_and_serve_200(self) -> None:
+    def test_all_46_presets_exist_transparent_widget_parity_and_serve_200(self) -> None:
         presets = self.registry.list_presets()
-        self.assertGreaterEqual(len(presets), 29)
+        self.assertGreaterEqual(len(presets), 46)
         self.assertIn("ultra_minimal_text", [p.slug for p in presets])
 
         preset_files = [f for f in os.listdir(get_presets_dir()) if f.endswith(".html")]
-        self.assertGreaterEqual(len(preset_files), 29)
+        self.assertGreaterEqual(len(preset_files), 46)
 
         required_sections = (
             "header",
@@ -85,6 +105,95 @@ class TestServerAndPresets(unittest.TestCase):
             status, body, _ = self._get(f"/overlay?style={p.slug}")
             self.assertEqual(status, 200)
             self.assertIn("data-cs-root", body, p.slug)
+
+    def test_new_presets_full_stats_compatibility_and_themes(self) -> None:
+        presets_by_slug = {p.slug: p for p in self.registry.list_presets()}
+        required_hooks = (
+            "account-title",
+            "account-name",
+            "active-tc",
+            "wins",
+            "draws",
+            "losses",
+            "rating",
+            "rating-change",
+            "ratio-win",
+            "ratio-draw",
+            "ratio-loss",
+            "streak",
+            "winrate",
+            "accuracy",
+            "form",
+            "tc-breakdown",
+            "accounts-breakdown",
+            "goal-title",
+            "goal-numbers",
+            "goal-fill",
+            "updated",
+        )
+        required_sections = (
+            "header",
+            "streak",
+            "form",
+            "tc",
+            "winrate",
+            "accuracy",
+            "goal",
+            "updated",
+            "accounts",
+        )
+
+        html_by_slug: dict[str, str] = {}
+        for slug in NEW_PRESET_SLUGS:
+            self.assertIn(slug, presets_by_slug, f"Missing preset {slug}")
+            self.assertIn(slug, _BUILTIN_META, f"Missing metadata for {slug}")
+            info = presets_by_slug[slug]
+            self.assertNotEqual(info.description, "Built-in OBS overlay theme.", slug)
+
+            with open(info.path, "r", encoding="utf-8") as handle:
+                html = handle.read()
+            html_by_slug[slug] = html
+
+            self.assertIn("cs-stage", html, slug)
+            self.assertIn("data-cs-root", html, slug)
+            self.assertIn("data-cs-group", html, slug)
+
+            found_sections = set(re.findall(r'data-cs-section="([^"]+)"', html))
+            for sec in required_sections:
+                self.assertIn(sec, found_sections, f"{slug} missing section {sec}")
+
+            found_hooks = set(re.findall(r'data-cs="([^"]+)"', html))
+            for hook in required_hooks:
+                self.assertIn(hook, found_hooks, f"{slug} missing data-cs={hook}")
+
+        chesscom_html = html_by_slug["native_platform_chesscom"]
+        for token in ("#312e2b", "#81b64c"):
+            self.assertIn(token, chesscom_html)
+        self.assertNotIn("theme-lichess", chesscom_html)
+        self.assertNotIn("URLSearchParams", chesscom_html)
+
+        lichess_html = html_by_slug["native_platform_lichess"]
+        for token in ("#161512", "#d59120"):
+            self.assertIn(token, lichess_html)
+        self.assertNotIn("theme-chesscom", lichess_html)
+        self.assertNotIn("URLSearchParams", lichess_html)
+
+        leather_html = html_by_slug["dark_academia_leather"]
+        self.assertNotIn("theme-forest", leather_html)
+        self.assertNotIn("URLSearchParams", leather_html)
+
+        solari_html = html_by_slug["split_flap_solari"]
+        self.assertIn("onChessStatsUpdate", solari_html)
+        self.assertIn("solariFlip", solari_html)
+
+        eink_html = html_by_slug["e_ink_paperwhite"]
+        self.assertIn("onChessStatsUpdate", eink_html)
+        self.assertIn("einkRefresh", eink_html)
+        self.assertNotIn("backdrop-filter", eink_html)
+        self.assertNotIn("drop-shadow", eink_html)
+
+        self.assertNotIn("backdrop-filter", html_by_slug["neo_brutalism_bold"])
+        self.assertIn("<svg", html_by_slug["botanical_sage_zen"])
 
     def test_server_endpoints_and_preset_hot_swap(self) -> None:
         for path in (
@@ -132,6 +241,19 @@ class TestServerAndPresets(unittest.TestCase):
         _, presets_raw, _ = self._get("/api/presets")
         presets_json = json.loads(presets_raw)
         self.assertEqual(presets_json["active_preset"], "grandmaster_broadcast")
+
+        # Hot swap to a newly added preset
+        req2 = Request(
+            self.server.base_url() + "/api/preset",
+            data=json.dumps({"preset": "split_flap_solari"}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(req2, timeout=5) as resp:
+            self.assertEqual(resp.status, 200)
+            post_res2 = json.loads(resp.read().decode("utf-8"))
+        self.assertTrue(post_res2["ok"])
+        self.assertEqual(post_res2["preset"], "split_flap_solari")
 
     def test_directory_traversal_rejected(self) -> None:
         for bad_path in ("/static/../../README.md", "/../../chess_stats.py", "/user_prefs.json"):

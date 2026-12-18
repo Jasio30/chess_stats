@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Native Chess.com</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .chesscom-card {
+      --bg-outer: #312e2b;
+      --bg-inner: #262421;
+      --bg-well: #1e1c1a;
+      --border-main: #3d3a37;
+      --text-main: #ffffff;
+      --text-muted: #9b9894;
+      --accent: #81b64c;
+      --accent-soft: rgba(129, 182, 76, 0.18);
+      --accent-border: rgba(129, 182, 76, 0.45);
+      --title-bg: #7c2929;
+      --title-fg: #ffffff;
+      --cs-win: #81b64c;
+      --cs-draw: #b5b2ad;
+      --cs-loss: #e05347;
+      --cs-rating: #81b64c;
+      --radius-card: 10px;
+      --radius-inner: 6px;
+
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-outer);
+      color: var(--text-main);
+      border: 1px solid var(--border-main);
+      border-radius: var(--radius-card);
+      padding: 14px 16px;
+      min-width: 368px;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-main);
+    }
+    .player-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .name-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .title-badge {
+      background: var(--title-bg);
+      color: var(--title-fg);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 3px;
+      letter-spacing: 0.4px;
+      line-height: 1.1;
+      text-transform: uppercase;
+    }
+    .acc-name {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text-main);
+    }
+    .sub-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .tc-pill {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .header-rating {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .rating-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+    }
+    .rating-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .rating-val {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1;
+    }
+    .rating-delta {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--bg-inner);
+      border: 1px solid var(--border-main);
+    }
+    .rating-delta.cs-pos {
+      color: var(--cs-win);
+      background: rgba(129, 182, 76, 0.14);
+      border-color: rgba(129, 182, 76, 0.35);
+    }
+    .rating-delta.cs-neg {
+      color: var(--cs-loss);
+      background: rgba(224, 83, 71, 0.14);
+      border-color: rgba(224, 83, 71, 0.35);
+    }
+
+    .wdl-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .wdl-box {
+      background: var(--bg-inner);
+      border: 1px solid var(--border-main);
+      border-radius: var(--radius-inner);
+      padding: 9px 8px;
+      text-align: center;
+    }
+    .wdl-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+    }
+    .wdl-val {
+      font-size: 24px;
+      font-weight: 800;
+      margin-top: 2px;
+      line-height: 1.1;
+    }
+    .val-w { color: var(--cs-win); }
+    .val-d { color: var(--cs-draw); }
+    .val-l { color: var(--cs-loss); }
+
+    .ratio-bar {
+      height: 6px;
+      width: 100%;
+      background: var(--bg-well);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+    .bar-seg { height: 100%; transition: width 0.6s ease; }
+    .bar-win { background: var(--cs-win); }
+    .bar-draw { background: #777470; }
+    .bar-loss { background: var(--cs-loss); }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .streak-pill {
+      background: var(--bg-inner);
+      border: 1px solid var(--border-main);
+      color: var(--text-main);
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    .goal-box {
+      background: var(--bg-inner);
+      border: 1px solid var(--border-main);
+      border-radius: var(--radius-inner);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .goal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      gap: 8px;
+    }
+    .goal-sub {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding-top: 2px;
+    }
+    .status-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-right: 6px;
+    }
+
+    .chesscom-card .cs-dot-win {
+      background: var(--cs-win);
+      color: #161512;
+      box-shadow: none;
+    }
+    .chesscom-card .cs-dot-draw {
+      background: #8b8884;
+      color: #161512;
+    }
+    .chesscom-card .cs-dot-loss {
+      background: var(--cs-loss);
+      color: #ffffff;
+      box-shadow: none;
+    }
+    .chesscom-card .cs-tc-pill,
+    .chesscom-card .cs-acc-pill {
+      background: var(--bg-inner);
+      border-color: var(--border-main);
+      color: var(--text-main);
+      border-radius: var(--radius-inner);
+    }
+    .chesscom-card .cs-tc-pill.is-active,
+    .chesscom-card .cs-acc-pill.is-active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .chesscom-card.cs-mode-separate .cs-tc-pill.is-active {
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .chesscom-card .cs-tc-live-dot {
+      background: var(--accent);
+      box-shadow: none;
+    }
+    .chesscom-card .cs-goal-track {
+      background: var(--bg-well);
+      border-radius: 999px;
+      height: 6px;
+    }
+    .chesscom-card .cs-goal-fill {
+      background: var(--accent);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="chesscom-card" data-cs-root>
+      <div class="header" data-cs-section="header">
+        <div class="player-stack">
+          <div class="name-line">
+            <span class="title-badge cs-hidden" data-cs="account-title"></span>
+            <span class="acc-name" data-cs="account-name">Session</span>
+          </div>
+          <div class="sub-line">
+            <span class="tc-pill" data-cs="active-tc">BLITZ</span>
+            <span data-cs-section="winrate">WR <strong class="cs-num" style="color:var(--text-main);" data-cs="winrate">0%</strong></span>
+            <span data-cs-section="accuracy">ACC <strong class="cs-num" style="color:var(--text-main);" data-cs="accuracy">--</strong></span>
+          </div>
+        </div>
+        <div class="header-rating">
+          <div class="rating-lbl">Rating</div>
+          <div class="rating-row">
+            <span id="rating" class="rating-val cs-num" data-cs="rating">----</span>
+            <span id="rating-change" class="rating-delta cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="wdl-grid">
+        <div class="wdl-box">
+          <div class="wdl-lbl">Wins</div>
+          <div id="wins" class="wdl-val val-w cs-num" data-cs="wins">0</div>
+        </div>
+        <div class="wdl-box">
+          <div class="wdl-lbl">Draws</div>
+          <div id="draws" class="wdl-val val-d cs-num" data-cs="draws">0</div>
+        </div>
+        <div class="wdl-box">
+          <div class="wdl-lbl">Losses</div>
+          <div id="losses" class="wdl-val val-l cs-num" data-cs="losses">0</div>
+        </div>
+      </div>
+
+      <div class="ratio-bar">
+        <div id="bar-win" class="bar-seg bar-win" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="bar-seg bar-draw" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="bar-seg bar-loss" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="meta-strip" data-cs-group>
+        <span class="streak-pill" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="goal-box" data-cs-section="goal">
+        <div class="goal-head">
+          <span data-cs="goal-title">Road to 2000</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span class="goal-sub" data-cs="goal-remaining"></span></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="footer" data-cs-section="updated">
+        <span><span class="status-dot"></span>CHESS.COM LIVE</span>
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

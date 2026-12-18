@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Split-Flap Solari Board</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=IBM+Plex+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .solari-housing {
+      --cs-win: #4ade80;
+      --cs-draw: #d4d4d8;
+      --cs-loss: #f87171;
+      --cs-rating: #facc15;
+
+      font-family: 'Oswald', sans-serif;
+      background: linear-gradient(180deg, #1d1f23 0%, #111214 100%);
+      border: 2px solid #35383f;
+      border-radius: 10px;
+      padding: 13px 16px;
+      color: #f4f4f5;
+      min-width: 416px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    }
+
+    .board-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: #0a0b0d;
+      border: 1px solid #2b2e35;
+      border-radius: 5px;
+      padding: 6px 10px;
+    }
+    .gate-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+    }
+    .title-plate {
+      background: #facc15;
+      color: #111214;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 2px;
+    }
+    .dest-name {
+      font-size: 17px;
+      font-weight: 700;
+      color: #f4f4f5;
+    }
+    .gate-tc {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      background: #1a1c20;
+      border: 1px solid #3a3d45;
+      color: #facc15;
+      padding: 2px 8px;
+      border-radius: 3px;
+      letter-spacing: 1px;
+    }
+
+    .flap-raw {
+      display: none !important;
+    }
+
+    .solari-grid {
+      display: grid;
+      grid-template-columns: repeat(3, auto) 1fr;
+      gap: 10px;
+      align-items: center;
+      background: #08090b;
+      border: 1px solid #262930;
+      border-radius: 6px;
+      padding: 10px 11px;
+    }
+    .flap-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .flap-group-rating {
+      align-items: flex-end;
+    }
+    .flap-k {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px;
+      font-weight: 700;
+      color: #9ca3af;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+    .flap-digits {
+      display: inline-flex;
+      gap: 3px;
+      align-items: center;
+      perspective: 320px;
+    }
+    .flap-rating-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .flap-tile {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 36px;
+      background: linear-gradient(180deg, #272a30 0%, #202329 49%, #15171b 50%, #1b1d22 100%);
+      border: 1px solid #050506;
+      border-radius: 3px;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1;
+      color: #f8fafc;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 4px rgba(0, 0, 0, 0.65);
+      transform-origin: center center;
+    }
+    .flap-tile.is-win { color: #4ade80; }
+    .flap-tile.is-draw { color: #e4e4e7; }
+    .flap-tile.is-loss { color: #f87171; }
+    .flap-tile.is-elo { color: #facc15; }
+
+    /* Crisp horizontal center seam across every digit tile */
+    .flap-tile::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1.5px;
+      margin-top: -0.75px;
+      background: #040506;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
+      pointer-events: none;
+    }
+
+    @keyframes solariFlip {
+      0% { transform: rotateX(0deg); filter: brightness(1); }
+      45% { transform: rotateX(-86deg); filter: brightness(0.7); }
+      55% { transform: rotateX(86deg); filter: brightness(1.18); }
+      100% { transform: rotateX(0deg); filter: brightness(1); }
+    }
+    .flap-tile.is-flipping,
+    .flap-plate.is-flipping {
+      animation: solariFlip 0.44s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    .delta-flap {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 6px;
+      border-radius: 3px;
+      background: #1a1c21;
+      border: 1px solid #30343c;
+      position: relative;
+    }
+    .delta-flap::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: rgba(0, 0, 0, 0.65);
+      pointer-events: none;
+    }
+
+    .ratio-bar {
+      height: 5px;
+      width: 100%;
+      background: #08090b;
+      border: 1px solid #2b2e35;
+      border-radius: 2px;
+      display: flex;
+      overflow: hidden;
+    }
+    .bar-seg { height: 100%; transition: width 0.5s ease; }
+    .bar-win { background: #4ade80; }
+    .bar-draw { background: #a1a1aa; }
+    .bar-loss { background: #f87171; }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: #d4d4d8;
+    }
+    .flap-plate {
+      position: relative;
+      background: linear-gradient(180deg, #272a30 0%, #17191d 100%);
+      border: 1px solid #050506;
+      border-radius: 3px;
+      padding: 3px 9px;
+      color: #facc15;
+      font-weight: 700;
+      text-transform: uppercase;
+      perspective: 260px;
+    }
+    .flap-plate::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: rgba(0, 0, 0, 0.6);
+      pointer-events: none;
+    }
+
+    .goal-board {
+      background: #0a0b0d;
+      border: 1px solid #2b2e35;
+      border-radius: 5px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: #e4e4e7;
+    }
+
+    .board-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9.5px;
+      color: #9ca3af;
+      letter-spacing: 0.7px;
+    }
+
+    .solari-housing .cs-dot {
+      border-radius: 2px;
+      box-shadow: none;
+    }
+    .solari-housing .cs-tc-pill,
+    .solari-housing .cs-acc-pill {
+      font-family: 'IBM Plex Mono', monospace;
+      background: #0a0b0d;
+      border-color: #2f333b;
+      color: #f4f4f5;
+      border-radius: 3px;
+    }
+    .solari-housing .cs-tc-pill.is-active,
+    .solari-housing .cs-acc-pill.is-active {
+      border-color: #facc15;
+      background: rgba(250, 204, 21, 0.12);
+      box-shadow: none;
+    }
+    .solari-housing .cs-tc-live-dot {
+      background: #facc15;
+      box-shadow: none;
+    }
+    .solari-housing .cs-goal-track {
+      background: #1a1c21;
+      border-radius: 2px;
+      height: 6px;
+    }
+    .solari-housing .cs-goal-fill {
+      background: linear-gradient(90deg, #eab308, #facc15);
+      border-radius: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="solari-housing" data-cs-root>
+      <div class="board-top" data-cs-section="header">
+        <div class="gate-left">
+          <span class="title-plate cs-hidden" data-cs="account-title"></span>
+          <span class="dest-name" data-cs="account-name">DEPARTURES</span>
+        </div>
+        <span class="gate-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="solari-grid">
+        <!-- Hidden canonical hooks so overlay_core.js syncs values & Separate Mode hides this block cleanly -->
+        <span id="wins" class="flap-raw" data-cs="wins">0</span>
+        <span id="draws" class="flap-raw" data-cs="draws">0</span>
+        <span id="losses" class="flap-raw" data-cs="losses">0</span>
+        <span id="rating" class="flap-raw" data-cs="rating">----</span>
+
+        <div class="flap-group">
+          <span class="flap-k">WINS</span>
+          <div id="flap-wins" class="flap-digits cs-num"></div>
+        </div>
+        <div class="flap-group">
+          <span class="flap-k">DRAWS</span>
+          <div id="flap-draws" class="flap-digits cs-num"></div>
+        </div>
+        <div class="flap-group">
+          <span class="flap-k">LOSSES</span>
+          <div id="flap-losses" class="flap-digits cs-num"></div>
+        </div>
+        <div class="flap-group flap-group-rating">
+          <span class="flap-k">RATING</span>
+          <div class="flap-rating-wrap">
+            <div id="flap-rating" class="flap-digits cs-num"></div>
+            <span id="rating-change" class="delta-flap cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ratio-bar">
+        <div id="bar-win" class="bar-seg bar-win" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="bar-seg bar-draw" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="bar-seg bar-loss" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="meta-strip" data-cs-group>
+        <span id="flap-streak" class="flap-plate" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+        <span data-cs-section="accuracy">ACC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="goal-board" data-cs-section="goal">
+        <div class="goal-top">
+          <span data-cs="goal-title">GATE TARGET</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-remaining"></span></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="board-foot" data-cs-section="updated">
+        <span>SOLARI // TELEMETRY</span>
+        <span id="updated" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var prevStrings = { wins: "", draws: "", losses: "", rating: "", streak: "" };
+      var hasRenderedOnce = false;
+
+      function renderTiles(containerId, text, toneClass, prevText, animateChanges) {
+        var box = document.getElementById(containerId);
+        if (!box) return;
+        var chars = String(text).split("");
+        var prevChars = String(prevText || "").split("");
+        while (box.firstChild) {
+          box.removeChild(box.firstChild);
+        }
+        chars.forEach(function (ch, idx) {
+          var tile = document.createElement("span");
+          tile.className = "flap-tile " + toneClass;
+          tile.textContent = ch;
+          if (animateChanges && prevChars[idx] !== ch) {
+            tile.classList.add("is-flipping");
+          }
+          box.appendChild(tile);
+        });
+      }
+
+      window.onChessStatsUpdate = function (data) {
+        var p = (data && data.primary) || {};
+        var wStr = String(Math.max(0, Number(p.wins || 0))).padStart(2, "0");
+        var dStr = String(Math.max(0, Number(p.draws || 0))).padStart(2, "0");
+        var lStr = String(Math.max(0, Number(p.losses || 0))).padStart(2, "0");
+        var rVal = Number(p.rating || 0);
+        var rStr = rVal > 0 ? String(Math.round(rVal)).padStart(4, " ") : "----";
+
+        var animate = hasRenderedOnce && !Boolean(data && data.mock && !prevStrings.rating);
+        renderTiles("flap-wins", wStr, "is-win", prevStrings.wins, animate);
+        renderTiles("flap-draws", dStr, "is-draw", prevStrings.draws, animate);
+        renderTiles("flap-losses", lStr, "is-loss", prevStrings.losses, animate);
+        renderTiles("flap-rating", rStr, "is-elo", prevStrings.rating, animate);
+
+        var streakEl = document.getElementById("flap-streak");
+        var streakTxt = streakEl ? streakEl.textContent : "";
+        if (streakEl && hasRenderedOnce && prevStrings.streak && prevStrings.streak !== streakTxt) {
+          streakEl.classList.remove("is-flipping");
+          void streakEl.offsetWidth;
+          streakEl.classList.add("is-flipping");
+        }
+
+        prevStrings.wins = wStr;
+        prevStrings.draws = dStr;
+        prevStrings.losses = lStr;
+        prevStrings.rating = rStr;
+        prevStrings.streak = streakTxt;
+        hasRenderedOnce = true;
+      };
+    })();
+  </script>
+</body>
+</html>

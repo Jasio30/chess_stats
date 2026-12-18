@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Botanical Sage Zen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .sage-card {
+      --cs-win: #357550;
+      --cs-draw: #667569;
+      --cs-loss: #b2584d;
+      --cs-rating: #3c6952;
+
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      background: linear-gradient(160deg, #f8f5ec 0%, #eff2e8 100%);
+      color: #2b3b2f;
+      border: 1.5px solid #c5d1be;
+      border-radius: 22px;
+      padding: 16px 20px;
+      min-width: 386px;
+      max-width: 452px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 11px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(45, 62, 49, 0.16);
+    }
+
+    .leaf-sprig {
+      position: absolute;
+      top: 6px;
+      right: 10px;
+      width: 68px;
+      height: 58px;
+      pointer-events: none;
+      opacity: 0.32;
+    }
+
+    .sage-card > *:not(.leaf-sprig) {
+      position: relative;
+      z-index: 1;
+    }
+
+    .zen-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(92, 114, 96, 0.2);
+    }
+    .hdr-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .leaf-badge {
+      background: #6c8770;
+      color: #f8f5ec;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+    }
+    .acc-name {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 19px;
+      font-weight: 700;
+      color: #26362a;
+    }
+    .tc-pill {
+      background: #e1e9dc;
+      border: 1px solid #c0ceb9;
+      color: #415946;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .sage-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.35fr;
+      gap: 8px;
+    }
+    .sage-tile {
+      background: #e7ede2;
+      border: 1px solid rgba(110, 134, 114, 0.24);
+      border-radius: 14px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .sage-tile.is-elo {
+      background: #dde7d7;
+    }
+    .s-lbl {
+      display: block;
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #637567;
+    }
+    .s-val {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+    .v-w { color: #357550; }
+    .v-d { color: #4d5d51; }
+    .v-l { color: #b2584d; }
+    .v-r { color: #2b3b2f; }
+    .chg {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 3px;
+    }
+
+    .ratio-zen {
+      height: 5px;
+      width: 100%;
+      background: #e1e8dc;
+      border-radius: 999px;
+      display: flex;
+      overflow: hidden;
+    }
+    .bar-seg { height: 100%; transition: width 0.6s ease; }
+    .bar-win { background: #6b9d7b; }
+    .bar-draw { background: #b4c0b1; }
+    .bar-loss { background: #cb7d72; }
+
+    .meta-zen {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #4f6153;
+    }
+    .streak-leaf {
+      background: #e7ede2;
+      border: 1px solid #c5d1be;
+      color: #36503c;
+      padding: 2px 9px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .goal-zen {
+      background: #eef3ea;
+      border: 1px solid #cdd8c7;
+      border-radius: 14px;
+      padding: 8px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #3e5143;
+    }
+    .goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .zen-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      color: #6b7c6e;
+      border-top: 1px solid rgba(92, 114, 96, 0.18);
+      padding-top: 6px;
+    }
+    .foot-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .sage-card .cs-dot { box-shadow: none; }
+    .sage-card .cs-dot-win { background: #6b9d7b; color: #ffffff; }
+    .sage-card .cs-dot-draw { background: #c1cbbd; color: #2b3b2f; }
+    .sage-card .cs-dot-loss { background: #cb7d72; color: #ffffff; }
+
+    .sage-card .cs-tc-pill,
+    .sage-card .cs-acc-pill {
+      background: #e7ede2;
+      border: 1px solid #c4d0bd;
+      color: #2b3b2f;
+      border-radius: 12px;
+    }
+    .sage-card .cs-tc-pill.is-active,
+    .sage-card .cs-acc-pill.is-active {
+      background: #d8e4d1;
+      border-color: #6c8770;
+      box-shadow: none;
+    }
+    .sage-card .cs-tc-live-dot { background: #357550; box-shadow: none; }
+    .sage-card .cs-goal-track {
+      background: #dce5d6;
+      height: 6px;
+    }
+    .sage-card .cs-goal-fill {
+      background: linear-gradient(90deg, #87a88e, #4a7f5d);
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="sage-card" data-cs-root>
+      <svg class="leaf-sprig" viewBox="0 0 80 70" fill="none" aria-hidden="true">
+        <path d="M12 62 C26 44, 46 28, 70 10" stroke="#5b7a61" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M31 44 C20 39, 17 29, 24 23 C31 27, 34 36, 31 44 Z" fill="#88a68d"/>
+        <path d="M47 30 C49 19, 59 14, 66 20 C62 28, 54 32, 47 30 Z" fill="#88a68d"/>
+        <path d="M41 37 C52 38, 59 46, 54 53 C46 51, 41 44, 41 37 Z" fill="#9fb9a3"/>
+      </svg>
+
+      <div class="zen-hdr" data-cs-section="header">
+        <div class="hdr-left">
+          <span class="leaf-badge cs-hidden" data-cs="account-title"></span>
+          <span class="acc-name" data-cs="account-name">Study Session</span>
+        </div>
+        <span class="tc-pill" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="sage-grid">
+        <div class="sage-tile">
+          <span class="s-lbl">Wins</span>
+          <span id="wins" class="s-val v-w cs-num" data-cs="wins">0</span>
+        </div>
+        <div class="sage-tile">
+          <span class="s-lbl">Draws</span>
+          <span id="draws" class="s-val v-d cs-num" data-cs="draws">0</span>
+        </div>
+        <div class="sage-tile">
+          <span class="s-lbl">Losses</span>
+          <span id="losses" class="s-val v-l cs-num" data-cs="losses">0</span>
+        </div>
+        <div class="sage-tile is-elo">
+          <span class="s-lbl">Rating</span>
+          <div class="s-val v-r">
+            <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="chg cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ratio-zen">
+        <div id="bar-win" class="bar-seg bar-win" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="bar-seg bar-draw" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="bar-seg bar-loss" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="meta-zen" data-cs-group>
+        <span class="streak-leaf" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+        <span data-cs-section="accuracy">ACC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="goal-zen" data-cs-section="goal">
+        <div class="goal-top">
+          <span data-cs="goal-title">Calm Milestone</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-remaining"></span></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="zen-foot" data-cs-section="updated">
+        <span class="foot-brand">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2 14 C3 7, 8 3, 14 2 C13 8, 9 13, 2 14 Z" fill="#6c8770"/>
+          </svg>
+          Botanical Study
+        </span>
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

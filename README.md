@@ -9,7 +9,7 @@ A local OBS Browser Source overlay server and Web Studio for tracking live [Ches
 - **Unified Web Studio (`http://127.0.0.1:8001`)**: Configure accounts, session start times, Road-to-Elo goals, overlay layout, and API settings alongside a live OBS preview and API telemetry monitor.
 - **Multi-Account & Time-Control Tracking**: Track one or more accounts across Bullet, Blitz, Rapid, and Daily in `Auto-Switch`, `Combined`, or `Separate` breakdown modes without mixing ratings across time controls or unrated/variant games.
 - **Session Analytics**: Exact pre-session rating baselines (including live rating display before Game 1), rating delta, W-D-L record, win rate, score %, streaks, 10-game form, session peak/low, average accuracy, performance rating (TPR), and goal progress.
-- **29 Built-In Styles + Custom Presets**: Preview with live or mock data and hot-swap transparent overlay themes in the **Style Gallery** (`/gallery`), or add custom `.html` templates.
+- **46 Built-In Styles + Custom Presets**: Preview with live or mock data and hot-swap transparent overlay themes in the **Style Gallery** (`/gallery`), or add custom `.html` templates.
 - **Multiple OBS Sources**: Run a single local server and customize individual OBS Browser Sources independently via URL query parameters.
 
 ## Quick Start

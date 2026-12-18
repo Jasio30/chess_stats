@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>LED Stadium Matrix</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .stadium-bezel {
+      --cs-win: #2bff6e;
+      --cs-draw: #ffaa1d;
+      --cs-loss: #ff3344;
+      --cs-rating: #ffaa1d;
+
+      font-family: 'Share Tech Mono', monospace;
+      background: linear-gradient(180deg, #1b1e24 0%, #0f1115 100%);
+      border: 3px solid #2b303a;
+      border-radius: 8px;
+      padding: 8px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      display: inline-block;
+    }
+
+    .matrix-screen {
+      position: relative;
+      overflow: hidden;
+      background-color: #050608;
+      background-image: radial-gradient(circle, rgba(255, 255, 255, 0.045) 1px, transparent 1.2px);
+      background-size: 4px 4px;
+      border: 2px solid #020203;
+      border-radius: 4px;
+      padding: 12px 15px;
+      min-width: 392px;
+      max-width: 458px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      color: #ffaa1d;
+    }
+
+    /* Perforated stadium grille dot mask over glowing LED readouts */
+    .matrix-screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle, transparent 1.05px, rgba(4, 5, 7, 0.78) 1.35px);
+      background-size: 3.5px 3.5px;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .matrix-screen > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .led-amber { color: #ffaa1d; text-shadow: 0 0 8px rgba(255, 170, 29, 0.8), 0 0 16px rgba(255, 170, 29, 0.35); }
+    .led-green { color: #2bff6e; text-shadow: 0 0 8px rgba(43, 255, 110, 0.8), 0 0 16px rgba(43, 255, 110, 0.35); }
+    .led-red { color: #ff3344; text-shadow: 0 0 8px rgba(255, 51, 68, 0.82), 0 0 16px rgba(255, 51, 68, 0.35); }
+
+    .hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 170, 29, 0.28);
+      padding-bottom: 6px;
+      gap: 10px;
+      text-transform: uppercase;
+    }
+    .hdr-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .title-led {
+      border: 1px solid #ffaa1d;
+      padding: 1px 5px;
+      font-size: 10px;
+    }
+    .player-name {
+      font-size: 17px;
+      letter-spacing: 1px;
+    }
+    .tc-led {
+      border: 1px solid rgba(43, 255, 110, 0.55);
+      background: rgba(43, 255, 110, 0.08);
+      padding: 2px 7px;
+      font-size: 11px;
+      letter-spacing: 1.2px;
+    }
+
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.4fr;
+      gap: 8px;
+    }
+    .led-cell {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 170, 29, 0.2);
+      padding: 6px 5px;
+      text-align: center;
+    }
+    .led-lbl {
+      display: block;
+      font-size: 9.5px;
+      letter-spacing: 1.2px;
+      color: #d6962a;
+      opacity: 0.85;
+    }
+    .led-val {
+      font-size: 26px;
+      line-height: 1.1;
+      margin-top: 2px;
+      display: block;
+    }
+    .led-chg {
+      font-size: 12px;
+      margin-left: 3px;
+    }
+
+    .ratio-led {
+      height: 7px;
+      width: 100%;
+      background: #0d0f13;
+      border: 1px solid #262a33;
+      display: flex;
+      overflow: hidden;
+    }
+    .bar-seg { height: 100%; transition: width 0.5s ease; }
+    .bar-win { background: #2bff6e; box-shadow: 0 0 8px rgba(43, 255, 110, 0.6); }
+    .bar-draw { background: #ffaa1d; }
+    .bar-loss { background: #ff3344; box-shadow: 0 0 8px rgba(255, 51, 68, 0.6); }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .goal-led {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10.5px;
+      text-transform: uppercase;
+    }
+    .goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      color: #c98618;
+      border-top: 1px solid rgba(255, 170, 29, 0.22);
+      padding-top: 5px;
+    }
+
+    .stadium-bezel .cs-dot { border-radius: 2px; }
+    .stadium-bezel .cs-dot-win { background: #2bff6e; color: #050608; box-shadow: 0 0 7px rgba(43, 255, 110, 0.65); }
+    .stadium-bezel .cs-dot-draw { background: #ffaa1d; color: #050608; }
+    .stadium-bezel .cs-dot-loss { background: #ff3344; color: #ffffff; box-shadow: 0 0 7px rgba(255, 51, 68, 0.65); }
+
+    .stadium-bezel .cs-tc-pill,
+    .stadium-bezel .cs-acc-pill {
+      background: rgba(255, 170, 29, 0.06);
+      border-color: rgba(255, 170, 29, 0.35);
+      color: #ffaa1d;
+      border-radius: 3px;
+    }
+    .stadium-bezel .cs-tc-pill.is-active,
+    .stadium-bezel .cs-acc-pill.is-active {
+      border-color: #2bff6e;
+      background: rgba(43, 255, 110, 0.12);
+      box-shadow: 0 0 8px rgba(43, 255, 110, 0.28);
+    }
+    .stadium-bezel .cs-goal-track {
+      background: #12141a;
+      border: 1px solid #2b303a;
+      border-radius: 2px;
+      height: 8px;
+    }
+    .stadium-bezel .cs-goal-fill {
+      background: repeating-linear-gradient(90deg, #ffaa1d 0, #ffaa1d 6px, #050608 6px, #050608 8px);
+      border-radius: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="stadium-bezel" data-cs-root>
+      <div class="matrix-screen">
+        <div class="hdr" data-cs-section="header">
+          <div class="hdr-left">
+            <span class="title-led led-amber cs-hidden" data-cs="account-title"></span>
+            <span class="player-name led-amber" data-cs="account-name">STADIUM BOARD</span>
+          </div>
+          <span class="tc-led led-green" data-cs="active-tc">BLITZ</span>
+        </div>
+
+        <div class="matrix-grid">
+          <div class="led-cell">
+            <span class="led-lbl">WIN</span>
+            <span id="wins" class="led-val led-green cs-num" data-cs="wins">0</span>
+          </div>
+          <div class="led-cell">
+            <span class="led-lbl">DRW</span>
+            <span id="draws" class="led-val led-amber cs-num" data-cs="draws">0</span>
+          </div>
+          <div class="led-cell">
+            <span class="led-lbl">LSS</span>
+            <span id="losses" class="led-val led-red cs-num" data-cs="losses">0</span>
+          </div>
+          <div class="led-cell">
+            <span class="led-lbl">ELO</span>
+            <div class="led-val led-amber">
+              <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="led-chg cs-num" data-cs="rating-change"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ratio-led">
+          <div id="bar-win" class="bar-seg bar-win" data-cs="ratio-win"></div>
+          <div id="bar-draw" class="bar-seg bar-draw" data-cs="ratio-draw"></div>
+          <div id="bar-loss" class="bar-seg bar-loss" data-cs="ratio-loss"></div>
+        </div>
+
+        <div class="meta-strip" data-cs-group>
+          <span class="led-amber" data-cs-section="streak" data-cs="streak">NO STREAK</span>
+          <span data-cs-section="winrate">WR <span class="led-green cs-num" data-cs="winrate">0%</span></span>
+          <span data-cs-section="accuracy">AC <span class="led-amber cs-num" data-cs="accuracy">--</span></span>
+          <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+        </div>
+
+        <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+        <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+        <div class="goal-led" data-cs-section="goal">
+          <div class="goal-top">
+            <span class="led-amber" data-cs="goal-title">SCORE TARGET</span>
+            <span class="led-green cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-remaining"></span></span>
+          </div>
+          <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+        </div>
+
+        <div class="foot" data-cs-section="updated">
+          <span>DOT-MATRIX ARENA</span>
+          <span id="updated" class="led-amber cs-num" data-cs="updated">--:--:--</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

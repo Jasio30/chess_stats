@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Blueprint Schematic</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .blueprint {
+      --cs-win: #6ee7b7;
+      --cs-draw: #d8ecff;
+      --cs-loss: #fca5a5;
+      --cs-rating: #ffffff;
+
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      background-color: #0d3a74;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+        linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 64px 64px, 64px 64px, 16px 16px, 16px 16px;
+      color: #ffffff;
+      border: 2px solid #d6ecff;
+      outline: 1px dashed rgba(214, 236, 255, 0.65);
+      outline-offset: -7px;
+      padding: 15px 18px;
+      min-width: 404px;
+      max-width: 468px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      box-shadow: 0 12px 30px rgba(3, 18, 42, 0.65);
+    }
+
+    /* Corner registration crosshairs */
+    .crosshair {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      pointer-events: none;
+    }
+    .crosshair::before,
+    .crosshair::after {
+      content: "";
+      position: absolute;
+      background: #ffffff;
+    }
+    .crosshair::before { left: 50%; top: 0; bottom: 0; width: 1px; }
+    .crosshair::after { top: 50%; left: 0; right: 0; height: 1px; }
+    .ch-tl { top: 3px; left: 3px; }
+    .ch-tr { top: 3px; right: 3px; }
+    .ch-bl { bottom: 3px; left: 3px; }
+    .ch-br { bottom: 3px; right: 3px; }
+
+    .dwg-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9px;
+      letter-spacing: 1.4px;
+      color: #a9d4ff;
+      text-transform: uppercase;
+      border-bottom: 1px dashed rgba(186, 224, 255, 0.5);
+      padding-bottom: 4px;
+    }
+
+    .hdr-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .hdr-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .title-tag {
+      border: 1px solid #ffffff;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+    }
+    .player-name {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .tc-callout {
+      border: 1px dashed #d6ecff;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #d6ecff;
+      letter-spacing: 1px;
+    }
+
+    .callout-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.35fr;
+      gap: 8px;
+    }
+    .node-box {
+      border: 1px dashed rgba(214, 236, 255, 0.65);
+      background: rgba(7, 37, 79, 0.55);
+      padding: 7px 6px;
+      text-align: center;
+      position: relative;
+    }
+    .node-lbl {
+      display: block;
+      font-size: 8.5px;
+      letter-spacing: 1px;
+      color: #a9d4ff;
+      text-transform: uppercase;
+    }
+    .node-val {
+      font-size: 23px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+    .v-w { color: #6ee7b7; }
+    .v-d { color: #ffffff; }
+    .v-l { color: #fca5a5; }
+    .v-r { color: #ffffff; }
+    .chg {
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 3px;
+    }
+
+    .ratio-bar {
+      height: 6px;
+      width: 100%;
+      border: 1px dashed rgba(214, 236, 255, 0.7);
+      background: rgba(7, 37, 79, 0.7);
+      display: flex;
+      overflow: hidden;
+    }
+    .bar-seg { height: 100%; transition: width 0.5s ease; }
+    .bar-win { background: #6ee7b7; }
+    .bar-draw { background: #a9d4ff; }
+    .bar-loss { background: #fca5a5; }
+
+    .meta-callout {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 10.5px;
+      color: #d6ecff;
+      border-top: 1px dashed rgba(186, 224, 255, 0.45);
+      border-bottom: 1px dashed rgba(186, 224, 255, 0.45);
+      padding: 6px 0;
+    }
+    .streak-node {
+      border-left: 2px solid #ffffff;
+      padding-left: 6px;
+      font-weight: 700;
+    }
+
+    .goal-dwg {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 10px;
+      color: #d6ecff;
+    }
+    .goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+    }
+
+    .dwg-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9px;
+      color: #a9d4ff;
+      letter-spacing: 0.9px;
+    }
+
+    .blueprint .cs-dot {
+      border-radius: 0;
+      border: 1px solid #d6ecff;
+      box-shadow: none;
+    }
+    .blueprint .cs-dot-win { background: rgba(110, 231, 183, 0.25); color: #6ee7b7; border-color: #6ee7b7; }
+    .blueprint .cs-dot-draw { background: rgba(214, 236, 255, 0.2); color: #ffffff; }
+    .blueprint .cs-dot-loss { background: rgba(252, 165, 165, 0.25); color: #fca5a5; border-color: #fca5a5; }
+
+    .blueprint .cs-tc-pill,
+    .blueprint .cs-acc-pill {
+      background: rgba(7, 37, 79, 0.65);
+      border: 1px dashed rgba(214, 236, 255, 0.55);
+      border-radius: 0;
+      color: #ffffff;
+    }
+    .blueprint .cs-tc-pill.is-active,
+    .blueprint .cs-acc-pill.is-active {
+      border: 1px solid #ffffff;
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow: none;
+    }
+    .blueprint .cs-tc-live-dot {
+      background: #6ee7b7;
+      box-shadow: none;
+    }
+    .blueprint .cs-goal-track {
+      background: rgba(7, 37, 79, 0.7);
+      border: 1px dashed rgba(214, 236, 255, 0.65);
+      border-radius: 0;
+      height: 7px;
+    }
+    .blueprint .cs-goal-fill {
+      background: repeating-linear-gradient(
+        -45deg,
+        #ffffff,
+        #ffffff 4px,
+        #a9d4ff 4px,
+        #a9d4ff 8px
+      );
+      border-radius: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="blueprint" data-cs-root>
+      <span class="crosshair ch-tl"></span>
+      <span class="crosshair ch-tr"></span>
+      <span class="crosshair ch-bl"></span>
+      <span class="crosshair ch-br"></span>
+
+      <div class="dwg-top">
+        <span>DWG NO. 64-SQ // TELEMETRY</span>
+        <span>SCALE 1:1</span>
+      </div>
+
+      <div class="hdr-row" data-cs-section="header">
+        <div class="hdr-left">
+          <span class="title-tag cs-hidden" data-cs="account-title"></span>
+          <span class="player-name" data-cs="account-name">ARCHITECT</span>
+        </div>
+        <span class="tc-callout" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="callout-grid">
+        <div class="node-box">
+          <span class="node-lbl">WINS [A1]</span>
+          <span id="wins" class="node-val v-w cs-num" data-cs="wins">0</span>
+        </div>
+        <div class="node-box">
+          <span class="node-lbl">DRW [B1]</span>
+          <span id="draws" class="node-val v-d cs-num" data-cs="draws">0</span>
+        </div>
+        <div class="node-box">
+          <span class="node-lbl">LSS [C1]</span>
+          <span id="losses" class="node-val v-l cs-num" data-cs="losses">0</span>
+        </div>
+        <div class="node-box">
+          <span class="node-lbl">ELO [D1]</span>
+          <div class="node-val v-r">
+            <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="chg cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ratio-bar">
+        <div id="bar-win" class="bar-seg bar-win" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="bar-seg bar-draw" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="bar-seg bar-loss" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="meta-callout" data-cs-group>
+        <span class="streak-node" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR:<strong class="cs-num" data-cs="winrate">0%</strong></span>
+        <span data-cs-section="accuracy">AC:<strong class="cs-num" data-cs="accuracy">--</strong></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="goal-dwg" data-cs-section="goal">
+        <div class="goal-top">
+          <span data-cs="goal-title">SPEC TARGET</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-remaining"></span></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="dwg-foot" data-cs-section="updated">
+        <span>REV.4 // BLUEPRINT</span>
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

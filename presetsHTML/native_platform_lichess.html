@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Native Lichess</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .lichess-card {
+      --bg-outer: #161512;
+      --bg-inner: #211f1c;
+      --bg-well: #1a1815;
+      --border-main: #2f2c28;
+      --text-main: #e8e6e3;
+      --text-muted: #9b968e;
+      --accent: #d59120;
+      --accent-soft: rgba(213, 145, 32, 0.16);
+      --accent-border: rgba(213, 145, 32, 0.5);
+      --title-fg: #161512;
+      --cs-win: #629924;
+      --cs-draw: #a6a29a;
+      --cs-loss: #cc4444;
+      --cs-rating: #d59120;
+      --radius-card: 5px;
+      --radius-inner: 3px;
+
+      font-family: 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-outer);
+      color: var(--text-main);
+      border: 1px solid var(--border-main);
+      border-top: 2px solid var(--accent);
+      border-radius: var(--radius-card);
+      padding: 13px 16px;
+      min-width: 368px;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--border-main);
+    }
+    .player-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .player-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .title-tag {
+      background: var(--accent);
+      color: var(--title-fg);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 3px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .acc-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .sub-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .tc-tag {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+    }
+    .header-rating {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .rtg-lbl {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .rtg-val-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 1px;
+    }
+    .rtg-num {
+      font-size: 25px;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .rtg-chg {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 3px;
+      background: var(--bg-inner);
+      border: 1px solid var(--border-main);
+    }
+
+    .wdl-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .wdl-cell {
+      background: var(--bg-inner);
+      border: 1px solid var(--border-main);
+      border-radius: var(--radius-inner);
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .wdl-k {
+      display: block;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .wdl-v {
+      font-size: 23px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+    .v-w { color: var(--cs-win); }
+    .v-d { color: var(--cs-draw); }
+    .v-l { color: var(--cs-loss); }
+
+    .ratio-bar {
+      height: 5px;
+      width: 100%;
+      background: var(--bg-well);
+      border-radius: 3px;
+      overflow: hidden;
+      display: flex;
+    }
+    .bar-seg { height: 100%; transition: width 0.6s ease; }
+    .bar-win { background: var(--cs-win); }
+    .bar-draw { background: #747068; }
+    .bar-loss { background: var(--cs-loss); }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+    }
+    .streak-chip {
+      background: var(--bg-inner);
+      border: 1px solid var(--border-main);
+      padding: 2px 8px;
+      border-radius: var(--radius-inner);
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .goal-box {
+      background: var(--bg-inner);
+      border: 1px solid var(--border-main);
+      border-radius: var(--radius-inner);
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11px;
+    }
+    .goal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      gap: 8px;
+    }
+
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+    .live-square {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      background: var(--accent);
+      border-radius: 2px;
+      margin-right: 6px;
+    }
+
+    .lichess-card .cs-dot-win {
+      background: var(--cs-win);
+      color: #161512;
+      box-shadow: none;
+    }
+    .lichess-card .cs-dot-draw {
+      background: #8b867e;
+      color: #161512;
+    }
+    .lichess-card .cs-dot-loss {
+      background: var(--cs-loss);
+      color: #ffffff;
+      box-shadow: none;
+    }
+    .lichess-card .cs-tc-pill,
+    .lichess-card .cs-acc-pill {
+      background: var(--bg-inner);
+      border-color: var(--border-main);
+      color: var(--text-main);
+      border-radius: var(--radius-inner);
+    }
+    .lichess-card .cs-tc-pill.is-active,
+    .lichess-card .cs-acc-pill.is-active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .lichess-card.cs-mode-separate .cs-tc-pill.is-active {
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .lichess-card .cs-tc-live-dot {
+      background: var(--accent);
+      box-shadow: none;
+    }
+    .lichess-card .cs-goal-track {
+      background: var(--bg-well);
+      border-radius: 3px;
+      height: 6px;
+    }
+    .lichess-card .cs-goal-fill {
+      background: var(--accent);
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="lichess-card" data-cs-root>
+      <div class="header" data-cs-section="header">
+        <div class="player-block">
+          <div class="player-row">
+            <span class="title-tag cs-hidden" data-cs="account-title"></span>
+            <span class="acc-name" data-cs="account-name">Session</span>
+          </div>
+          <div class="sub-line">
+            <span class="tc-tag" data-cs="active-tc">BLITZ</span>
+            <span data-cs-section="winrate">WR <strong class="cs-num" style="color:var(--text-main);" data-cs="winrate">0%</strong></span>
+            <span data-cs-section="accuracy">ACC <strong class="cs-num" style="color:var(--text-main);" data-cs="accuracy">--</strong></span>
+          </div>
+        </div>
+        <div class="header-rating">
+          <div class="rtg-lbl">Rating</div>
+          <div class="rtg-val-row">
+            <span id="rating" class="rtg-num cs-num" data-cs="rating">----</span>
+            <span id="rating-change" class="rtg-chg cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="wdl-row">
+        <div class="wdl-cell"><span class="wdl-k">Wins</span><span id="wins" class="wdl-v v-w cs-num" data-cs="wins">0</span></div>
+        <div class="wdl-cell"><span class="wdl-k">Draws</span><span id="draws" class="wdl-v v-d cs-num" data-cs="draws">0</span></div>
+        <div class="wdl-cell"><span class="wdl-k">Losses</span><span id="losses" class="wdl-v v-l cs-num" data-cs="losses">0</span></div>
+      </div>
+
+      <div class="ratio-bar">
+        <div id="bar-win" class="bar-seg bar-win" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="bar-seg bar-draw" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="bar-seg bar-loss" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="meta-row" data-cs-group>
+        <span class="streak-chip" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="goal-box" data-cs-section="goal">
+        <div class="goal-top">
+          <span data-cs="goal-title">Road to 2000</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span style="color:var(--text-muted);" data-cs="goal-remaining"></span></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="foot" data-cs-section="updated">
+        <span><span class="live-square"></span>LICHESS MATCH</span>
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
