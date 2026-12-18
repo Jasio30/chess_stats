@@ -49,7 +49,8 @@ body {
   padding: 24px;
 }
 
-.cs-hidden {
+.cs-hidden,
+.cs-sep-hidden {
   display: none !important;
 }
 
@@ -157,24 +158,117 @@ body {
 /* Enhanced side-by-side cards when Tracking Mode is Separate Breakdown */
 .cs-mode-separate .cs-tc-row {
   gap: 8px;
+  align-items: stretch;
 }
 
 .cs-mode-separate .cs-tc-pill {
-  padding: 6px 11px;
+  min-width: 112px;
+  flex: 1 1 112px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  padding: 9px 11px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.22);
   font-size: 12px;
 }
 
 .cs-mode-separate .cs-tc-pill.is-active {
-  background: rgba(77, 166, 255, 0.22);
-  border-color: rgba(77, 166, 255, 0.85);
-  box-shadow: 0 0 10px rgba(77, 166, 255, 0.25);
+  box-shadow: 0 0 0 1px rgba(77, 166, 255, 0.55), 0 0 12px rgba(77, 166, 255, 0.2);
 }
 
 .cs-mode-separate .cs-tc-rtg {
-  font-size: 13px;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.cs-tc-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.cs-tc-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+}
+
+.cs-tc-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--cs-win);
+  box-shadow: 0 0 7px var(--cs-win);
+  flex-shrink: 0;
+}
+
+.cs-tc-card-rtg {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.cs-tc-card-wdl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-tc-card .cs-tc-record {
+  opacity: 1;
+  font-size: 10.5px;
+}
+
+.cs-tc-w {
+  color: var(--cs-win);
+  font-weight: 800;
+}
+
+.cs-tc-d {
+  opacity: 0.78;
+}
+
+.cs-tc-l {
+  color: var(--cs-loss);
+  font-weight: 800;
+}
+
+.cs-tc-wr {
+  opacity: 0.8;
+  font-size: 10px;
+}
+
+.cs-tc-ratio {
+  display: flex;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(128, 128, 128, 0.25);
+  overflow: hidden;
+}
+
+.cs-tc-bar-w {
+  background: var(--cs-win);
+  height: 100%;
+}
+
+.cs-tc-bar-d {
+  background: rgba(160, 174, 192, 0.85);
+  height: 100%;
+}
+
+.cs-tc-bar-l {
+  background: var(--cs-loss);
+  height: 100%;
 }
 
 /* Accounts breakdown pills */

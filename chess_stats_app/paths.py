@@ -55,23 +55,13 @@ def get_prefs_path() -> str:
     return os.path.join(get_docs_dir(), "user_prefs.json")
 
 
-def get_legacy_html_path() -> str:
-    """Return legacy stats.html export path."""
-    return os.path.join(get_docs_dir(), "stats.html")
-
-
-def get_legacy_summary_path() -> str:
-    """Return legacy summary_stats.json path."""
-    return os.path.join(get_docs_dir(), "summary_stats.json")
-
-
 def get_full_stats_path() -> str:
     """Return full session stats JSON snapshot path."""
     return os.path.join(get_docs_dir(), "full_stats.json")
 
 
 def get_version_path() -> str:
-    """Return version.json path for legacy/live reload signals."""
+    """Return version.json path for live reload signals."""
     return os.path.join(get_docs_dir(), "version.json")
 
 

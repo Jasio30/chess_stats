@@ -162,7 +162,7 @@ class DisplayConfig:
     show_header: bool = True
     show_streak: bool = True
     show_form: bool = True
-    show_tc_breakdown: bool = True
+    show_tc_breakdown: bool = False
     show_goal: bool = True
     show_accuracy: bool = True
     show_winrate: bool = True
@@ -304,7 +304,7 @@ class AppConfig:
             show_header=bool(display_raw.get("show_header", True)),
             show_streak=bool(display_raw.get("show_streak", True)),
             show_form=bool(display_raw.get("show_form", True)),
-            show_tc_breakdown=bool(display_raw.get("show_tc_breakdown", True)),
+            show_tc_breakdown=bool(display_raw.get("show_tc_breakdown", False)),
             show_goal=bool(display_raw.get("show_goal", True)),
             show_accuracy=bool(display_raw.get("show_accuracy", True)),
             show_winrate=bool(display_raw.get("show_winrate", True)),

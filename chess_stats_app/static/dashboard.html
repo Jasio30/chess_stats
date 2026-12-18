@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChessStatsOBS — Web Studio</title>
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="/static/dashboard.css" />
+  <script src="/static/dashboard.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation Rail -->
+    <aside class="sidebar">
+      <div class="brand-block">
+        <div class="brand-top">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21H5l1.5-4h11L19 21Z" />
+              <path d="M8 17c0-3 1.5-5 1.5-7.5C9.5 7 7.5 6 7 4.5 9 3 12 2.5 14.5 4c2 1.2 3 3.4 2.5 6-.3 1.5-1.5 2.5-1.5 4v3" />
+              <circle cx="11.5" cy="6.5" r="0.8" fill="currentColor" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">ChessStatsOBS</span>
+            <span class="version-badge" id="brand-version">v4.0</span>
+          </div>
+        </div>
+        <div class="status-pill is-idle" id="status-pill">
+          <span class="status-dot"></span>
+          <span id="status-pill-text">CONNECTING...</span>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Main Navigation">
+        <button type="button" class="nav-btn is-active" data-view="studio">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          </span>
+          <span class="nav-label">Studio</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-view="gallery">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+          </span>
+          <span class="nav-label">Style Gallery</span>
+          <span class="nav-pill" id="nav-preset-count">29</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-view="monitor">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </span>
+          <span class="nav-label">Live Monitor</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-view="settings">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </span>
+          <span class="nav-label">Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-meta-card">
+          <div class="meta-row">
+            <span class="meta-key">Tracking</span>
+            <span class="meta-val accent-blue" id="sidebar-accounts-pill">No active accounts</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-key">Next Check</span>
+            <span class="meta-val mono" id="sidebar-next-check">--</span>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-blue btn-full" id="btn-sidebar-refresh">
+          Check Chess.com Now
+        </button>
+        <button type="button" class="btn btn-ghost btn-full" id="btn-sidebar-copy">
+          Copy OBS URL
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <div class="disconnect-banner hidden" id="disconnect-banner" role="alert">
+        <span class="disconnect-dot"></span>
+        <span id="disconnect-text">Connection to local server lost. Attempting to reconnect...</span>
+      </div>
+
+      <!-- VIEW 1: STUDIO -->
+      <section class="view-panel" id="view-studio">
+        <header class="page-header">
+          <div>
+            <h1>Streamer Overlay Studio</h1>
+            <p class="page-subtitle">Configure accounts, session start, tracking filters, styles, and OBS Browser Sources in one place.</p>
+          </div>
+          <div class="header-badges">
+            <span class="chip-badge" id="studio-active-summary">Loading...</span>
+          </div>
+        </header>
+
+        <div class="studio-split">
+          <!-- Left Controls Column -->
+          <div class="studio-controls">
+            <!-- 1. Tracked Accounts -->
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Tracked Chess.com Accounts</h2>
+                  <p class="card-sub">Single source of truth across Studio, Monitor, and OBS overlays.</p>
+                </div>
+              </div>
+
+              <form class="inline-form" id="add-account-form">
+                <div class="field grow">
+                  <label for="input-acc-user">Chess.com Username</label>
+                  <input type="text" id="input-acc-user" placeholder="e.g. Hikaru" autocomplete="off" />
+                </div>
+                <div class="field">
+                  <label for="input-acc-label">Label (optional)</label>
+                  <input type="text" id="input-acc-label" placeholder="e.g. Main" autocomplete="off" />
+                </div>
+                <button type="submit" class="btn btn-primary align-end" id="btn-add-account">
+                  Add Account
+                </button>
+              </form>
+
+              <div class="accounts-list" id="accounts-list"></div>
+              <p class="empty-hint hidden" id="accounts-empty-hint">
+                Add and enable at least one Chess.com username above to begin tracking live session games.
+              </p>
+            </article>
+
+            <!-- 2. Session Start Date & Time -->
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Session Start Date &amp; Time</h2>
+                  <p class="card-sub">Only games completed at or after this local timestamp count toward session W-D-L.</p>
+                </div>
+              </div>
+
+              <div class="session-time-row">
+                <div class="field grow">
+                  <label for="input-start-dt">Local Start Date &amp; Time</label>
+                  <input type="datetime-local" id="input-start-dt" step="60" />
+                </div>
+                <button type="button" class="btn btn-secondary align-end" id="btn-apply-start">
+                  Apply Date
+                </button>
+              </div>
+
+              <div class="quick-pills" aria-label="Quick start shortcuts">
+                <button type="button" class="pill-btn" data-quick-start="now">Start Now</button>
+                <button type="button" class="pill-btn" data-quick-start="today">Today 00:00</button>
+                <button type="button" class="pill-btn" data-quick-start="7d">Last 7 Days</button>
+                <button type="button" class="pill-btn" data-quick-start="month">This Month</button>
+              </div>
+            </article>
+
+            <!-- 3. Time Controls & Display Mode -->
+            <article class="card">
+              <div class="card-header row-between">
+                <div>
+                  <h2>Time Controls &amp; Display Mode</h2>
+                  <p class="card-sub">Ratings and deltas stay strictly isolated per time control.</p>
+                </div>
+                <div class="preset-mini-group">
+                  <button type="button" class="mini-btn" data-tc-preset="bullet,blitz,rapid">All Live</button>
+                  <button type="button" class="mini-btn" data-tc-preset="blitz">Only Blitz</button>
+                  <button type="button" class="mini-btn" data-tc-preset="bullet">Only Bullet</button>
+                  <button type="button" class="mini-btn" data-tc-preset="rapid">Only Rapid</button>
+                </div>
+              </div>
+
+              <div class="control-row">
+                <span class="row-label">Track</span>
+                <div class="pill-toggle-group" id="tc-toggle-group">
+                  <button type="button" class="tc-pill-btn" data-tc="bullet">⚡ Bullet</button>
+                  <button type="button" class="tc-pill-btn" data-tc="blitz">🔥 Blitz</button>
+                  <button type="button" class="tc-pill-btn" data-tc="rapid">⏱ Rapid</button>
+                  <button type="button" class="tc-pill-btn" data-tc="daily">☀ Daily</button>
+                </div>
+              </div>
+
+              <div class="control-row">
+                <span class="row-label">Multi-Mode</span>
+                <div class="segmented-group" id="multi-mode-group">
+                  <button type="button" class="seg-btn" data-mode="auto">Auto-Switch</button>
+                  <button type="button" class="seg-btn" data-mode="combined">Combined Total</button>
+                  <button type="button" class="seg-btn" data-mode="separate">Separate Breakdown</button>
+                </div>
+              </div>
+              <p class="hint-text" id="mode-hint"></p>
+
+              <div class="filter-footer">
+                <div class="switch-group">
+                  <label class="switch-label">
+                    <input type="checkbox" id="chk-rated-only" />
+                    <span class="switch-ui"></span>
+                    <span>Rated games only</span>
+                  </label>
+                  <label class="switch-label">
+                    <input type="checkbox" id="chk-standard-only" />
+                    <span class="switch-ui"></span>
+                    <span>Standard chess only</span>
+                  </label>
+                </div>
+                <span class="summary-chip" id="filter-summary">Blitz · Rated · Standard</span>
+              </div>
+            </article>
+
+            <!-- 4. Overlay Appearance & Sections -->
+            <article class="card">
+              <div class="card-header row-between">
+                <div>
+                  <h2>Overlay Appearance &amp; Sections</h2>
+                  <p class="card-sub">Changes hot-reload your OBS Browser Source automatically.</p>
+                </div>
+                <button type="button" class="btn btn-secondary" id="btn-goto-gallery">
+                  Browse Style Gallery
+                </button>
+              </div>
+
+              <div class="active-style-box">
+                <div class="active-style-info">
+                  <div class="active-style-top">
+                    <strong id="studio-preset-name">Default Glass Dashboard</strong>
+                    <span class="cat-pill" id="studio-preset-cat">Classic</span>
+                  </div>
+                  <p id="studio-preset-desc" class="card-sub"></p>
+                </div>
+                <div class="field style-select-wrap">
+                  <label for="studio-preset-select">Quick Switch Style</label>
+                  <select id="studio-preset-select"></select>
+                </div>
+              </div>
+
+              <div class="scale-row">
+                <div class="scale-label-row">
+                  <label for="input-scale">Overlay Scale</label>
+                  <span class="scale-badge mono" id="scale-value-badge">1.50x</span>
+                </div>
+                <input type="range" id="input-scale" min="0.5" max="3.0" step="0.05" value="1.5" />
+              </div>
+
+              <div class="sections-block">
+                <span class="block-label">Visible Widget Sections</span>
+                <div class="section-chips" id="section-toggles">
+                  <label class="chip-toggle"><input type="checkbox" data-display-key="show_header" /><span>Header</span></label>
+                  <label class="chip-toggle"><input type="checkbox" data-display-key="show_streak" /><span>Streak</span></label>
+                  <label class="chip-toggle"><input type="checkbox" data-display-key="show_form" /><span>Recent Form</span></label>
+                  <label class="chip-toggle"><input type="checkbox" data-display-key="show_tc_breakdown" /><span>TC Breakdown</span></label>
+                  <label class="chip-toggle"><input type="checkbox" data-display-key="show_winrate" /><span>Win Rate</span></label>
+                  <label class="chip-toggle"><input type="checkbox" data-display-key="show_accuracy" /><span>Accuracy</span></label>
+                  <label class="chip-toggle"><input type="checkbox" data-display-key="show_goal" /><span>Goal Bar</span></label>
+                  <label class="chip-toggle"><input type="checkbox" data-display-key="show_updated" /><span>Sync Clock</span></label>
+                </div>
+              </div>
+            </article>
+
+            <!-- 5. Road-to-Elo Goal Tracker -->
+            <article class="card">
+              <div class="card-header row-between">
+                <div>
+                  <h2>Road-to-Elo Goal Tracker</h2>
+                  <p class="card-sub">Track a rating milestone with live progress inside your overlay.</p>
+                </div>
+                <label class="switch-label">
+                  <input type="checkbox" id="chk-goal-enabled" />
+                  <span class="switch-ui"></span>
+                  <span>Enable Goal</span>
+                </label>
+              </div>
+
+              <div class="goal-grid">
+                <div class="field span-2">
+                  <label for="input-goal-title">Goal Title</label>
+                  <input type="text" id="input-goal-title" placeholder="Road to 2000" />
+                </div>
+                <div class="field">
+                  <label for="select-goal-tc">Time Control</label>
+                  <select id="select-goal-tc">
+                    <option value="bullet">Bullet</option>
+                    <option value="blitz">Blitz</option>
+                    <option value="rapid">Rapid</option>
+                    <option value="daily">Daily</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="select-goal-account">Account</label>
+                  <select id="select-goal-account">
+                    <option value="">Auto (Active Account)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="input-goal-start">Start Elo (optional)</label>
+                  <input type="number" id="input-goal-start" min="0" max="4000" placeholder="0 (from start)" />
+                </div>
+                <div class="field">
+                  <label for="input-goal-target">Target Elo</label>
+                  <input type="number" id="input-goal-target" min="100" max="4000" value="2000" />
+                </div>
+              </div>
+
+              <div class="goal-footer">
+                <div class="goal-mini-preview hidden" id="studio-goal-preview">
+                  <div class="goal-mini-top">
+                    <span id="studio-goal-preview-text">1842 / 2000</span>
+                    <span class="mono" id="studio-goal-preview-pct">92%</span>
+                  </div>
+                  <div class="goal-mini-track">
+                    <div class="goal-mini-fill" id="studio-goal-preview-fill"></div>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-primary" id="btn-save-goal">Save Goal</button>
+              </div>
+            </article>
+          </div>
+
+          <!-- Right Sticky Preview & OBS URL Column -->
+          <aside class="studio-preview-dock">
+            <article class="card preview-card">
+              <div class="preview-toolbar">
+                <div class="preview-title-wrap">
+                  <h2>Live OBS Preview</h2>
+                  <span class="live-dot-badge" id="preview-mode-badge">LIVE</span>
+                </div>
+                <div class="preview-controls">
+                  <select id="studio-preview-bg" title="Preview Backdrop">
+                    <option value="bg-checker">Checker</option>
+                    <option value="bg-dark">Dark</option>
+                    <option value="bg-board">Board</option>
+                    <option value="bg-light">Light</option>
+                  </select>
+                  <select id="studio-preview-data" title="Preview Data">
+                    <option value="live">Live Data</option>
+                    <option value="mock">Showcase Mock</option>
+                  </select>
+                  <button type="button" class="mini-btn is-active" id="studio-preview-fit" title="Toggle Fit vs Actual Scale">
+                    Fit
+                  </button>
+                  <a class="mini-btn" id="studio-preview-open" href="/overlay" target="_blank" rel="noopener">
+                    Open
+                  </a>
+                </div>
+              </div>
+
+              <div class="studio-preview-stage bg-checker" id="studio-preview-stage">
+                <iframe id="studio-preview-frame" title="Live OBS Overlay Preview"></iframe>
+              </div>
+            </article>
+
+            <article class="card url-card">
+              <div class="card-header">
+                <div>
+                  <h2>OBS Browser Source URL</h2>
+                  <p class="card-sub">Paste into OBS Studio → Add Source → Browser. Auto-updates on every edit.</p>
+                </div>
+              </div>
+
+              <div class="url-copy-row">
+                <input type="text" class="mono url-input" id="obs-url-input" readonly />
+                <button type="button" class="btn btn-primary" id="btn-copy-obs-url">Copy OBS URL</button>
+                <a class="btn btn-secondary" id="btn-open-obs-url" href="/overlay" target="_blank" rel="noopener">Open</a>
+              </div>
+
+              <label class="switch-label custom-url-toggle">
+                <input type="checkbox" id="chk-custom-url" />
+                <span class="switch-ui"></span>
+                <span>Build a custom URL for an extra OBS source (override Account / TC / Style)</span>
+              </label>
+
+              <div class="custom-url-panel hidden" id="custom-url-panel">
+                <div class="field">
+                  <label for="url-custom-account">Account</label>
+                  <select id="url-custom-account">
+                    <option value="">All Enabled</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="url-custom-tc">Time Control</label>
+                  <select id="url-custom-tc">
+                    <option value="">Session Default</option>
+                    <option value="bullet">Bullet</option>
+                    <option value="blitz">Blitz</option>
+                    <option value="rapid">Rapid</option>
+                    <option value="daily">Daily</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="url-custom-style">Style</label>
+                  <select id="url-custom-style">
+                    <option value="">Use Active</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="url-custom-mode">Mode</label>
+                  <select id="url-custom-mode">
+                    <option value="">Session Default</option>
+                    <option value="auto">Auto-Switch</option>
+                    <option value="combined">Combined</option>
+                    <option value="separate">Separate</option>
+                    <option value="single">Single TC</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="url-custom-scale">Scale Override</label>
+                  <input type="number" id="url-custom-scale" min="0.5" max="3.0" step="0.05" placeholder="Default" />
+                </div>
+              </div>
+            </article>
+          </aside>
+        </div>
+      </section>
+
+      <!-- VIEW 2: STYLE GALLERY -->
+      <section class="view-panel hidden" id="view-gallery">
+        <div class="gallery-topbar">
+          <div class="gallery-top-row">
+            <div class="gallery-title-wrap">
+              <h1>Style Gallery</h1>
+              <span class="chip-badge" id="gallery-count">Loading...</span>
+            </div>
+            <div class="gallery-controls">
+              <input type="search" id="gallery-search" placeholder="Search 29+ styles..." />
+              <select id="gallery-bg" title="Preview Background">
+                <option value="bg-checker">BG: OBS Checkerboard</option>
+                <option value="bg-dark">BG: Dark Stream</option>
+                <option value="bg-board">BG: Chessboard</option>
+                <option value="bg-light">BG: Light Canvas</option>
+              </select>
+              <select id="gallery-data-mode" title="Data Source">
+                <option value="mock">Data: Showcase Mock</option>
+                <option value="live">Data: Live Tracked</option>
+              </select>
+              <select id="gallery-tc-filter" title="OBS URL Time Control Filter">
+                <option value="">TC: Session Default</option>
+                <option value="bullet">TC: Bullet Only</option>
+                <option value="blitz">TC: Blitz Only</option>
+                <option value="rapid">TC: Rapid Only</option>
+                <option value="daily">TC: Daily Only</option>
+              </select>
+              <select id="gallery-acc-filter" title="OBS URL Account Filter">
+                <option value="">Account: All Enabled</option>
+              </select>
+              <button type="button" class="btn btn-secondary" id="btn-gallery-reload">Reload</button>
+              <button type="button" class="btn btn-ghost" id="btn-gallery-custom-folder">Custom Folder</button>
+            </div>
+          </div>
+          <div class="gallery-cats" id="gallery-cats"></div>
+        </div>
+
+        <div class="gallery-grid" id="gallery-grid"></div>
+      </section>
+
+      <!-- VIEW 3: LIVE MONITOR -->
+      <section class="view-panel hidden" id="view-monitor">
+        <header class="page-header">
+          <div>
+            <h1>Live Session Monitor</h1>
+            <p class="page-subtitle">Real-time session telemetry, breakdown by time control &amp; account, and Chess.com API health.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-blue" id="btn-monitor-refresh">Check Chess.com Now</button>
+          </div>
+        </header>
+
+        <div class="alert-banner hidden" id="monitor-error-banner" role="alert"></div>
+
+        <!-- KPI Grid -->
+        <div class="kpi-grid">
+          <article class="card kpi-card">
+            <span class="kpi-label" id="mon-record-label">Session Record</span>
+            <div class="kpi-main mono" id="mon-record">0W - 0D - 0L</div>
+            <div class="kpi-sub" id="mon-winrate">Win Rate: 0% · 0 Games</div>
+            <div class="ratio-track">
+              <div class="ratio-win" id="mon-bar-win"></div>
+              <div class="ratio-draw" id="mon-bar-draw"></div>
+              <div class="ratio-loss" id="mon-bar-loss"></div>
+            </div>
+          </article>
+
+          <article class="card kpi-card">
+            <span class="kpi-label">Live Rating</span>
+            <div class="kpi-main-row">
+              <span class="kpi-main mono" id="mon-rating">----</span>
+              <span class="delta-pill" id="mon-rating-delta">+0</span>
+            </div>
+            <div class="kpi-sub" id="mon-active-context">No active session</div>
+          </article>
+
+          <article class="card kpi-card">
+            <span class="kpi-label">Peak &amp; Performance</span>
+            <div class="kpi-main mono" id="mon-peak">----</div>
+            <div class="kpi-sub" id="mon-perf">Low: ---- · TPR: ----</div>
+          </article>
+
+          <article class="card kpi-card">
+            <span class="kpi-label">Accuracy &amp; Streak</span>
+            <div class="kpi-main mono" id="mon-accuracy">--</div>
+            <div class="kpi-sub" id="mon-streak">No Streak · Best 0W</div>
+          </article>
+        </div>
+
+        <!-- Recent Form -->
+        <article class="card">
+          <div class="card-header row-between">
+            <div>
+              <h2>Recent 10-Game Form</h2>
+              <p class="card-sub">Most recent finished games matching active session filters.</p>
+            </div>
+            <span class="chip-badge" id="mon-session-mode">Combined</span>
+          </div>
+          <div class="form-strip" id="monitor-form-strip"></div>
+        </article>
+
+        <!-- Per-TC and Per-Account Grids -->
+        <div class="monitor-two-col">
+          <article class="card" id="monitor-tc-card">
+            <div class="card-header">
+              <h2>Per Time Control</h2>
+            </div>
+            <div class="breakdown-grid" id="monitor-tc-grid"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h2>Per Account</h2>
+            </div>
+            <div class="breakdown-grid" id="monitor-accounts-grid"></div>
+          </article>
+        </div>
+
+        <!-- Goal Progress Card -->
+        <article class="card hidden" id="monitor-goal-card">
+          <div class="card-header row-between">
+            <div>
+              <h2 id="mon-goal-title">Road to 2000</h2>
+              <p class="card-sub" id="mon-goal-sub">Tracking live rating milestone</p>
+            </div>
+            <span class="chip-badge mono" id="mon-goal-pct">0%</span>
+          </div>
+          <div class="mon-goal-bar">
+            <div class="mon-goal-fill" id="mon-goal-fill"></div>
+          </div>
+        </article>
+
+        <!-- API Pulls & TOS Compliance -->
+        <article class="card">
+          <div class="card-header row-between">
+            <div>
+              <h2>API Pulls &amp; Chess.com TOS Compliance</h2>
+              <p class="card-sub">
+                Chess.com PubAPI uses unlimited serial requests (1 at a time, ≥0.35s apart). Conditional ETag/304 &amp; disk caching avoid redundant bandwidth.
+              </p>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-tile">
+              <span class="metric-key">Total API Pulls</span>
+              <span class="metric-val mono" id="mon-m-pulls">0 (0 fresh · 0 unchanged 304)</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-key">Pulls (Last 60s)</span>
+              <span class="metric-val mono" id="mon-m-rpm">0 / min</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-key">Local Cache Saved</span>
+              <span class="metric-val mono" id="mon-m-local">0 calls skipped</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-key">Rate Limits (429)</span>
+              <span class="metric-val mono" id="mon-m-429">0 (Clear)</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-key">Last Sync</span>
+              <span class="metric-val mono" id="mon-m-sync">Pending</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-key">Next Auto-Check</span>
+              <span class="metric-val mono" id="mon-m-next">--</span>
+            </div>
+          </div>
+
+          <div class="tos-pills">
+            <span class="tos-pill is-ok">✓ Serial Requests</span>
+            <span class="tos-pill is-ok">✓ ETag / 304 Cache</span>
+            <span class="tos-pill is-ok">✓ 429 Backoff</span>
+            <span class="tos-pill is-warn" id="monitor-contact-pill">⚠ Contact Recommended</span>
+          </div>
+
+          <details class="tos-details" id="tos-details">
+            <summary class="tos-summary">
+              <span class="tos-summary-title">How ChessStatsOBS Complies with Chess.com Published-Data API Terms</span>
+              <span class="tos-summary-right">
+                <span class="tos-score-pill is-warn" id="tos-compliance-score">6 / 7 · Contact Recommended</span>
+                <svg class="tos-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </span>
+            </summary>
+            <div class="tos-details-body">
+              <div class="tos-profile-box">
+                <div class="tos-profile-grid">
+                  <div class="tos-profile-item">
+                    <span class="tos-profile-key">Active User-Agent</span>
+                    <code class="tos-profile-val" id="tos-live-ua">ChessStatsOBS/4.0.0</code>
+                  </div>
+                  <div class="tos-profile-item">
+                    <span class="tos-profile-key">Min Request Gap</span>
+                    <span class="tos-profile-val mono" id="tos-live-gap">≥ 0.35s (strictly serial)</span>
+                  </div>
+                  <div class="tos-profile-item">
+                    <span class="tos-profile-key">Poll Interval</span>
+                    <span class="tos-profile-val mono" id="tos-live-poll">15s (min 10s)</span>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-secondary" id="btn-tos-goto-settings">Configure Contact in Settings</button>
+              </div>
+
+              <div class="tos-rules-list" id="tos-rules-list"></div>
+
+              <div class="tos-doc-footer">
+                <span class="card-sub">All Chess.com API requests follow the official Published-Data API rules.</span>
+                <a class="tos-doc-link" href="https://www.chess.com/news/view/published-data-api" target="_blank" rel="noopener">Read Chess.com PubAPI Docs ↗</a>
+              </div>
+            </div>
+          </details>
+        </article>
+      </section>
+
+      <!-- VIEW 4: SETTINGS -->
+      <section class="view-panel hidden" id="view-settings">
+        <header class="page-header">
+          <div>
+            <h1>Settings &amp; Maintenance</h1>
+            <p class="page-subtitle">Configure Chess.com API compliance, local HTTP server port, data directories, and lifecycle.</p>
+          </div>
+        </header>
+
+        <div class="settings-grid">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>Chess.com API &amp; Server</h2>
+                <p class="card-sub">Identify your client in the User-Agent header per Chess.com Published-Data API guidelines.</p>
+              </div>
+            </div>
+
+            <form class="settings-form" id="settings-form">
+              <div class="field">
+                <label for="input-api-contact">User-Agent Contact (Email or Chess.com username)</label>
+                <input type="text" id="input-api-contact" placeholder="e.g. you@example.com or ChessUsername" />
+              </div>
+
+              <div class="settings-two-col">
+                <div class="field">
+                  <label for="input-poll-interval">Poll Interval (seconds, min 10)</label>
+                  <input type="number" id="input-poll-interval" min="10" max="300" value="15" />
+                </div>
+                <div class="field">
+                  <label for="input-port">HTTP Server Port (1024–65535)</label>
+                  <input type="number" id="input-port" min="1024" max="65535" value="8001" />
+                </div>
+              </div>
+
+              <p class="warn-note hidden" id="port-restart-note">
+                Configured port differs from the active server port. Restart the terminal launcher for the new port to take effect.
+              </p>
+
+              <label class="switch-label">
+                <input type="checkbox" id="chk-auto-open" />
+                <span class="switch-ui"></span>
+                <span>Auto-open Web Studio in browser on startup</span>
+              </label>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="btn-save-settings">Save Settings</button>
+              </div>
+            </form>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>Endpoints &amp; Local Folders</h2>
+                <p class="card-sub">All preferences, disk caches, exported JSON files, and custom HTML themes live locally.</p>
+              </div>
+            </div>
+
+            <div class="endpoint-list">
+              <div class="endpoint-row">
+                <span class="endpoint-label">Web Studio</span>
+                <code class="endpoint-val" id="set-studio-url">-</code>
+                <button type="button" class="mini-btn" data-copy-target="set-studio-url">Copy</button>
+              </div>
+              <div class="endpoint-row">
+                <span class="endpoint-label">OBS Overlay</span>
+                <code class="endpoint-val" id="set-overlay-url">-</code>
+                <button type="button" class="mini-btn" data-copy-target="set-overlay-url">Copy</button>
+              </div>
+              <div class="endpoint-row">
+                <span class="endpoint-label">Data Folder</span>
+                <code class="endpoint-val" id="set-data-dir">-</code>
+                <button type="button" class="mini-btn" id="btn-set-open-data">Open</button>
+              </div>
+              <div class="endpoint-row">
+                <span class="endpoint-label">Custom Presets</span>
+                <code class="endpoint-val" id="set-custom-dir">-</code>
+                <button type="button" class="mini-btn" id="btn-set-open-custom">Open</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="card span-all">
+            <div class="card-header">
+              <div>
+                <h2>Maintenance &amp; Server Control</h2>
+                <p class="card-sub">Manage local API cache, reset preferences, or gracefully shut down the background server.</p>
+              </div>
+            </div>
+
+            <div class="maintenance-actions">
+              <button type="button" class="btn btn-blue" id="btn-set-refresh">Check Chess.com Now</button>
+              <button type="button" class="btn btn-secondary" id="btn-clear-cache">Clear API Cache</button>
+              <button type="button" class="btn btn-secondary" id="btn-open-data-folder">Open Data Folder</button>
+              <button type="button" class="btn btn-secondary" id="btn-open-custom-folder">Open Custom Presets</button>
+              <button type="button" class="btn btn-danger-outline" id="btn-reset-settings">Reset Settings to Defaults</button>
+              <button type="button" class="btn btn-danger" id="btn-stop-server">Stop Server</button>
+            </div>
+          </article>
+        </div>
+
+        <footer class="disclaimer-footer">
+          Independent open-source tool. Not affiliated with or endorsed by Chess.com. Uses strict serial requests, User-Agent identification, ETag/304 caching &amp; 429 backoff.
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <!-- Custom Confirmation Modal -->
+  <div class="modal-backdrop hidden" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h3 id="modal-title">Confirm Action</h3>
+      <p id="modal-message"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="modal-cancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="modal-confirm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -145,7 +145,39 @@
     });
   }
 
-  function renderTcBreakdown(container, timeControls, activeTc) {
+  function getPrimaryHeadlineBlocks(rootEl) {
+    if (!rootEl) return [];
+    const anchors = Array.from(
+      rootEl.querySelectorAll(
+        '[data-cs="wins"], [data-cs="draws"], [data-cs="losses"], [data-cs="rating"], [data-cs="ratio-win"], #wins, #draws, #losses, #rating, #bar-win'
+      )
+    );
+    const seen = new Set();
+    const blocks = [];
+    anchors.forEach(function (anchor) {
+      let cur = anchor;
+      let candidate = null;
+      while (cur && cur !== rootEl) {
+        if (
+          cur.hasAttribute("data-cs-section") ||
+          cur.querySelector(
+            '[data-cs-section="header"], [data-cs-section="tc"], [data-cs-section="goal"], [data-cs-section="accounts"]'
+          )
+        ) {
+          break;
+        }
+        candidate = cur;
+        cur = cur.parentElement;
+      }
+      if (candidate && !seen.has(candidate)) {
+        seen.add(candidate);
+        blocks.push(candidate);
+      }
+    });
+    return blocks;
+  }
+
+  function renderTcBreakdown(container, timeControls, activeTc, isSeparate) {
     clearNode(container);
     const entries = Object.entries(timeControls || {});
     if (!entries.length) return;
@@ -153,6 +185,106 @@
     entries.forEach(function (pair) {
       const tc = pair[0];
       const info = pair[1] || {};
+      const wins = Number(info.wins || 0);
+      const draws = Number(info.draws || 0);
+      const losses = Number(info.losses || 0);
+      const total = wins + draws + losses;
+
+      if (isSeparate) {
+        const card = document.createElement("div");
+        card.className = "cs-tc-pill cs-tc-card" + (tc === activeTc ? " is-active" : "");
+
+        const head = document.createElement("div");
+        head.className = "cs-tc-card-head";
+
+        const titleWrap = document.createElement("span");
+        titleWrap.className = "cs-tc-card-title";
+        const icon = document.createElement("span");
+        icon.textContent = TC_ICONS[tc] || "•";
+        titleWrap.appendChild(icon);
+        const name = document.createElement("span");
+        name.className = "cs-tc-name";
+        name.textContent = TC_LABELS[tc] || tc.toUpperCase();
+        titleWrap.appendChild(name);
+        head.appendChild(titleWrap);
+
+        if (tc === activeTc) {
+          const liveDot = document.createElement("span");
+          liveDot.className = "cs-tc-live-dot";
+          liveDot.title = "Most recently active time control";
+          head.appendChild(liveDot);
+        }
+        card.appendChild(head);
+
+        const rtgRow = document.createElement("div");
+        rtgRow.className = "cs-tc-card-rtg";
+        const rtg = document.createElement("span");
+        rtg.className = "cs-tc-rtg";
+        rtg.textContent = info.rating > 0 ? String(info.rating) : "----";
+        rtgRow.appendChild(rtg);
+
+        const chg = Number(info.rating_change || 0);
+        if (info.rating > 0) {
+          const dEl = document.createElement("span");
+          dEl.className = "cs-tc-delta " + deltaClass(chg);
+          dEl.textContent = formatDelta(chg);
+          rtgRow.appendChild(dEl);
+        }
+        card.appendChild(rtgRow);
+
+        const wdlRow = document.createElement("div");
+        wdlRow.className = "cs-tc-card-wdl";
+
+        const recWrap = document.createElement("span");
+        recWrap.className = "cs-tc-record";
+        const wEl = document.createElement("span");
+        wEl.className = "cs-tc-w";
+        wEl.textContent = wins + "W";
+        const dSep1 = document.createTextNode(" ");
+        const dEl = document.createElement("span");
+        dEl.className = "cs-tc-d";
+        dEl.textContent = draws + "D";
+        const dSep2 = document.createTextNode(" ");
+        const lEl = document.createElement("span");
+        lEl.className = "cs-tc-l";
+        lEl.textContent = losses + "L";
+        recWrap.appendChild(wEl);
+        recWrap.appendChild(dSep1);
+        recWrap.appendChild(dEl);
+        recWrap.appendChild(dSep2);
+        recWrap.appendChild(lEl);
+        wdlRow.appendChild(recWrap);
+
+        if (total > 0) {
+          const wrVal = info.win_rate !== undefined ? Number(info.win_rate) : (wins / total) * 100;
+          const wrEl = document.createElement("span");
+          wrEl.className = "cs-tc-wr";
+          wrEl.textContent = wrVal.toFixed(0) + "%";
+          wdlRow.appendChild(wrEl);
+        }
+        card.appendChild(wdlRow);
+
+        const ratio = document.createElement("div");
+        ratio.className = "cs-tc-ratio";
+        const denom = total > 0 ? total : 1;
+        const barW = document.createElement("span");
+        barW.className = "cs-tc-bar-w";
+        barW.style.width = (total > 0 ? (wins / denom) * 100 : 0) + "%";
+        const barD = document.createElement("span");
+        barD.className = "cs-tc-bar-d";
+        barD.style.width = (total > 0 ? (draws / denom) * 100 : 0) + "%";
+        const barL = document.createElement("span");
+        barL.className = "cs-tc-bar-l";
+        barL.style.width = (total > 0 ? (losses / denom) * 100 : 0) + "%";
+        ratio.appendChild(barW);
+        ratio.appendChild(barD);
+        ratio.appendChild(barL);
+        card.appendChild(ratio);
+
+        container.appendChild(card);
+        return;
+      }
+
       const pill = document.createElement("div");
       pill.className = "cs-tc-pill" + (tc === activeTc ? " is-active" : "");
 
@@ -180,8 +312,7 @@
 
       const rec = document.createElement("span");
       rec.className = "cs-tc-record";
-      rec.textContent =
-        (info.wins || 0) + "-" + (info.draws || 0) + "-" + (info.losses || 0);
+      rec.textContent = wins + "-" + draws + "-" + losses;
       pill.appendChild(rec);
 
       container.appendChild(pill);
@@ -269,6 +400,7 @@
     const goalEnabled = Boolean(data && data.goal && data.goal.enabled);
     const hasMultiAcc = Array.isArray(data && data.accounts) && data.accounts.length > 1;
     const tcCount = Object.keys((data && data.time_controls) || {}).length;
+    const isSeparate = mode === "separate" && tcCount >= 2;
 
     const map = {
       header: sectionOverrides.header !== null ? sectionOverrides.header : disp.show_header !== false,
@@ -277,15 +409,19 @@
       tc:
         (sectionOverrides.tc !== null
           ? sectionOverrides.tc
-          : mode === "separate" || disp.show_tc_breakdown !== false) &&
+          : isSeparate || disp.show_tc_breakdown === true) &&
         tcCount > 0,
       goal:
         (sectionOverrides.goal !== null ? sectionOverrides.goal : disp.show_goal !== false) &&
         goalEnabled,
       accuracy:
-        sectionOverrides.accuracy !== null ? sectionOverrides.accuracy : disp.show_accuracy !== false,
+        sectionOverrides.accuracy !== null
+          ? sectionOverrides.accuracy
+          : !isSeparate && disp.show_accuracy !== false,
       winrate:
-        sectionOverrides.winrate !== null ? sectionOverrides.winrate : disp.show_winrate !== false,
+        sectionOverrides.winrate !== null
+          ? sectionOverrides.winrate
+          : !isSeparate && disp.show_winrate !== false,
       updated:
         sectionOverrides.updated !== null ? sectionOverrides.updated : disp.show_updated !== false,
       accounts: hasMultiAcc,
@@ -357,10 +493,19 @@
   function renderSnapshot(data) {
     if (!data || !data.primary) return;
 
+    const mode = (data.session && data.session.tracking_mode) || "combined";
+    const tcCount = Object.keys((data && data.time_controls) || {}).length;
+    const isSeparate = mode === "separate" && tcCount >= 2;
+    const isCombinedMulti = mode === "combined" && tcCount >= 2;
+
     const rootEl = document.querySelector("[data-cs-root]");
     if (rootEl) {
-      const mode = (data.session && data.session.tracking_mode) || "";
-      rootEl.classList.toggle("cs-mode-separate", mode === "separate");
+      rootEl.classList.toggle("cs-mode-separate", isSeparate);
+      rootEl.classList.toggle("cs-mode-combined", isCombinedMulti);
+      rootEl.classList.toggle("cs-mode-auto", mode === "auto");
+      getPrimaryHeadlineBlocks(rootEl).forEach(function (block) {
+        block.classList.toggle("cs-sep-hidden", isSeparate);
+      });
     }
 
     applyScale(data);
@@ -423,7 +568,13 @@
       el.classList.toggle("cs-hidden", !accountTitle);
     });
     queryElements('[data-cs="active-tc"]').forEach(function (el) {
-      el.textContent = TC_LABELS[p.active_tc] || String(p.active_tc || "SESSION").toUpperCase();
+      if (isSeparate) {
+        el.textContent = "SEPARATE";
+      } else if (isCombinedMulti) {
+        el.textContent = "ALL · " + (TC_LABELS[p.active_tc] || "SESSION");
+      } else {
+        el.textContent = TC_LABELS[p.active_tc] || String(p.active_tc || "SESSION").toUpperCase();
+      }
     });
     queryElements('[data-cs="mode-badge"]').forEach(function (el) {
       el.textContent = String(p.tracking_mode || "combined").toUpperCase();
@@ -470,7 +621,7 @@
       renderForm(el, p.recent_form);
     });
     queryElements('[data-cs="tc-breakdown"]').forEach(function (el) {
-      renderTcBreakdown(el, data.time_controls, p.active_tc);
+      renderTcBreakdown(el, data.time_controls, p.active_tc, isSeparate);
     });
     queryElements('[data-cs="accounts-breakdown"]').forEach(function (el) {
       renderAccountsBreakdown(el, accounts, p.active_account);

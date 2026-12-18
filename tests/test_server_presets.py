@@ -87,20 +87,30 @@ class TestServerAndPresets(unittest.TestCase):
             self.assertIn("data-cs-root", body, p.slug)
 
     def test_server_endpoints_and_preset_hot_swap(self) -> None:
-        for path in ("/overlay", "/stats.html", "/gallery", "/static/overlay_base.css", "/static/overlay_core.js"):
-            st, _, _ = self._get(path)
+        for path in (
+            "/",
+            "/overlay",
+            "/gallery",
+            "/static/dashboard.css",
+            "/static/dashboard.js",
+            "/static/overlay_base.css",
+            "/static/overlay_core.js",
+        ):
+            st, body, _ = self._get(path)
             self.assertEqual(st, 200, path)
+            if path == "/":
+                self.assertIn("ChessStatsOBS", body)
+
+        for removed_path in ("/stats.html", "/summary_stats.json", "/version.json"):
+            with self.assertRaises(HTTPError) as ctx:
+                self._get(removed_path)
+            self.assertEqual(ctx.exception.code, 404, removed_path)
 
         st, mock_raw, _ = self._get("/api/stats?mock=1&tc=blitz")
         self.assertEqual(st, 200)
         mock_data = json.loads(mock_raw)
         self.assertTrue(mock_data["mock"])
         self.assertEqual(mock_data["primary"]["active_tc"], "blitz")
-
-        _, summary_raw, _ = self._get("/summary_stats.json")
-        summary = json.loads(summary_raw)
-        self.assertIsInstance(summary, list)
-        self.assertEqual(len(summary), 5)
 
         _, ver1_raw, _ = self._get("/api/version")
         ver1 = json.loads(ver1_raw)["version"]
@@ -124,7 +134,7 @@ class TestServerAndPresets(unittest.TestCase):
         self.assertEqual(presets_json["active_preset"], "grandmaster_broadcast")
 
     def test_directory_traversal_rejected(self) -> None:
-        for bad_path in ("/static/../../README.md", "/../../chess_stats.pyw", "/user_prefs.json"):
+        for bad_path in ("/static/../../README.md", "/../../chess_stats.py", "/user_prefs.json"):
             with self.assertRaises(HTTPError) as ctx:
                 self._get(bad_path)
             self.assertEqual(ctx.exception.code, 404)
@@ -137,6 +147,7 @@ class TestServerAndPresets(unittest.TestCase):
             r"body\s*\{[^}]*overflow:\s*visible\s*!important",
         )
         self.assertIn(".cs-mode-separate .cs-tc-pill", css_text)
+        self.assertIn(".cs-sep-hidden", css_text)
         padding_match = re.search(r"\.cs-stage\s*\{[^}]*padding:\s*(\d+)px", css_text)
         self.assertIsNotNone(padding_match)
         self.assertGreaterEqual(int(padding_match.group(1)), 20)
@@ -147,10 +158,17 @@ class TestServerAndPresets(unittest.TestCase):
         self.assertIn("isFitMode", js_text)
         self.assertIn("[data-cs-group]", js_text)
         self.assertIn("cs-mode-separate", js_text)
+        self.assertIn("cs-sep-hidden", js_text)
+        self.assertIn("cs-tc-card", js_text)
+        self.assertIn("getPrimaryHeadlineBlocks", js_text)
 
         st_gal, gal_text, _ = self._get("/gallery")
         self.assertEqual(st_gal, 200)
-        self.assertIn('params.set("fit", "1")', gal_text)
+        self.assertIn("/static/dashboard.js", gal_text)
+
+        st_dash_js, dash_js, _ = self._get("/static/dashboard.js")
+        self.assertEqual(st_dash_js, 200)
+        self.assertIn('params.set("fit", "1")', dash_js)
 
 
 if __name__ == "__main__":

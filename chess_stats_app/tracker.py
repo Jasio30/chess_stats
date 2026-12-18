@@ -18,7 +18,6 @@ from chess_stats_app.models import ApiHealthStatus, GameRecord, OfficialRatings
 from chess_stats_app.paths import (
     atomic_write_json,
     get_full_stats_path,
-    get_legacy_summary_path,
     get_version_path,
 )
 from chess_stats_app.stats_engine import (
@@ -187,19 +186,9 @@ class TrackerService:
             sliced = filter_snapshot(base, account=account, tc=tc, mode=mode)
             return sanitize_snapshot_for_client(sliced)
 
-    def get_legacy_summary(
-        self,
-        *,
-        account: Optional[str] = None,
-        tc: Optional[str] = None,
-    ) -> list[int]:
-        snap = self.get_snapshot(account=account, tc=tc)
-        return list(snap.get("legacy", [0, 0, 0, 0, 0]))
-
     def _write_outputs(self, snapshot: dict[str, Any]) -> None:
         clean = sanitize_snapshot_for_client(snapshot)
         try:
-            atomic_write_json(get_legacy_summary_path(), clean.get("legacy", [0, 0, 0, 0, 0]), indent=None)
             atomic_write_json(get_full_stats_path(), clean, indent=2)
         except OSError:
             pass

@@ -709,14 +709,6 @@ def build_session_snapshot(
         "show_updated": cfg.display.show_updated,
     }
 
-    legacy = [
-        primary["wins"],
-        primary["draws"],
-        primary["losses"],
-        primary["rating"],
-        primary["rating_change"],
-    ]
-
     return {
         "version": version,
         "mock": False,
@@ -737,7 +729,6 @@ def build_session_snapshot(
         "accounts": clean_accounts,
         "goal": goal_data,
         "health": health.to_dict(),
-        "legacy": legacy,
     }
 
 
@@ -836,13 +827,6 @@ def filter_snapshot(
     snap["time_controls"] = {k: v for k, v in aggregated_tcs.items() if k in selected_tcs}
     snap["all_time_controls"] = aggregated_tcs
     snap["goal"] = goal_data
-    snap["legacy"] = [
-        primary["wins"],
-        primary["draws"],
-        primary["losses"],
-        primary["rating"],
-        primary["rating_change"],
-    ]
     return snap
 
 
