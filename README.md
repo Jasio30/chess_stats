@@ -1,90 +1,90 @@
-# Chess.com Live Stats OBS Overlay (v4.0)
+# ChessStatsOBS
 
-![App Icon](icon.ico)
+A local OBS Browser Source overlay server and Web Studio for tracking live [Chess.com](https://www.chess.com) session statistics.
 
-A modular Python local OBS overlay server and **unified Web Studio** that tracks live Chess.com session statistics—supporting multiple accounts, separate or combined Bullet / Blitz / Rapid / Daily tracking, accurate pre-session rating deltas, win streaks, move accuracy, Road-to-Elo goals, and **29 customizable transparent overlay styles** with an interactive Style Gallery.
+## Features
 
-## What's New in v4.0
+- **Unified Web Studio (`http://127.0.0.1:8001`)**: Configure accounts, session start times, Road-to-Elo goals, overlay layout, and API settings alongside a live OBS preview and API telemetry monitor.
+- **Multi-Account & Time-Control Tracking**: Track one or more accounts across Bullet, Blitz, Rapid, and Daily in `Auto-Switch`, `Combined`, or `Separate` breakdown modes without mixing ratings across time controls or unrated/variant games.
+- **Session Analytics**: Exact pre-session rating baselines (including live rating display before Game 1), rating delta, W-D-L record, win rate, score %, streaks, 10-game form, session peak/low, average accuracy, performance rating (TPR), and goal progress.
+- **29 Built-In Styles + Custom Presets**: Preview with live or mock data and hot-swap transparent overlay themes in the **Style Gallery** (`/gallery`), or add custom `.html` templates.
+- **Multiple OBS Sources**: Run a single local server and customize individual OBS Browser Sources independently via URL query parameters.
 
-- **Unified Web Studio (`http://127.0.0.1:8001`)**: Everything lives in one modern browser UI—Accounts & Session setup, Live OBS Preview, Style Gallery, Live Session Monitor, Road-to-Elo Goal Tracker, and API Compliance Settings—launched from a clean terminal window (with the ChessStatsOBS window icon) offering clickable links and keyboard shortcuts (`[Enter / O]` to open Web Studio, `[V]` for Overlay, `[G]` for Style Gallery, `[R]` to sync, `[Q]` to quit).
-- **Multi-Account Support**: Track one main account or multiple accounts simultaneously (combined total or separate per-account OBS sources).
-- **Time-Control Precision & Distinct Multi-Modes**: Streamlined toggle pills (`Bullet`, `Blitz`, `Rapid`, `Daily`) with 1-click presets (`All Live`, `Only Blitz`, `Only Bullet`, `Only Rapid`) and 3 distinct multi-TC modes (`Auto-Switch` for latest active TC only, `Combined Total` for one merged scoreboard, `Separate Breakdown` replacing the combined counters with side-by-side per-TC rating/W-D-L cards)—ratings and deltas are never mixed across time controls or unrated/variant games.
-- **Exact Pre-Session Rating Baseline**: Uses your actual rating *before* the session began (from prior games or `/stats` baseline) so winning Game 1 (`+8`) displays `+8` immediately instead of `+0`.
-- **Zero-Game Display**: Displays your official live rating from Chess.com even before you play your first game of the session.
-- **Streamer Analytics**: Live Win Rate, Score %, Win/Loss Streaks, Recent 10-Game Form strip, Session Peak/Low, Average Accuracy, Performance Rating (TPR), and **Road-to-Elo Goal** progress bar.
-- **29 Built-In Styles + Interactive Gallery**: Browse, search, test with mock or live data, and hot-swap styles in one click inside **Style Gallery** (`http://127.0.0.1:8001/gallery`) (including the featherweight `Ultra Minimal Plain Text` style; every style supports all 9 live widget sections).
-- **Session Start Date & Time Picker**: Pick the exact session start date and time from the Web Studio date/time picker or quick shortcuts (`Start Now`, `Today 00:00`, `Last 7 Days`, `This Month`).
-- **Live API Pulls & Expandable TOS Compliance Dashboard**: Inspect exact total pulls, 60-second request rate, 304 cache hits, skipped local cache calls, 429 limit status, live auto-check countdown, and an expandable 7-rule Chess.com Published-Data API compliance breakdown inside **Live Monitor**.
-- **Multiple OBS Sources via URL Parameters**: Point different OBS Browser Sources at specific accounts, time controls, or styles without running multiple instances.
-- **Headless & CLI Options**: Run `python chess_stats.py --open`, `--no-open`, `--headless`, or `--port 8001`.
+## Quick Start
 
-## Chess.com API Terms of Service Compliance
+**Requirements:** Python 3.10+ (no Tkinter required)
 
-This project strictly follows the [Chess.com Published-Data API](https://www.chess.com/news/view/published-data-api) guidelines:
-
-1. **Identifiable `User-Agent`**: Configure your contact email or Chess.com username in **Settings** inside Web Studio so every request sends a descriptive `User-Agent` (`ChessStatsOBS/4.0 (https://github.com/Jasio30/chess_stats; contact: ...)`).
-2. **Strict Serial Requests**: All outbound requests to `api.chess.com` are serialized under a single lock with minimum inter-request spacing (never concurrent/parallel scraping).
-3. **HTTP Conditional Caching (`ETag` / `If-None-Match`, `Last-Modified`, `Cache-Control`)**: Unchanged endpoints return `304 Not Modified` from Chess.com; completed historical archive months (>24h past UTC month end) are cached permanently on disk so they are fetched at most once.
-4. **Archive Discovery & Lowercase Normalization**: Uses `/pub/player/{username}/games/archives` with lowercase URL-encoded usernames instead of guessing monthly URLs.
-5. **Rate-Limit Backoff**: Honors `HTTP 429` and `Retry-After` headers with exponential backoff + jitter and pauses polling until safe.
-
-## Prerequisites & Installation
-
-- **Python 3.10+** (no Tkinter required)
-- Install dependencies:
-  ```bash
-  pip install -r requirements.txt
-  ```
-  (`requests>=2.31.0`)
-
-### Run from Source
 ```bash
+pip install -r requirements.txt
 python chess_stats.py
 ```
-Click the Web Studio link (`http://127.0.0.1:8001`) in your terminal—or press `Enter` / `O`—to open the Web Studio in your browser.
 
-Useful CLI flags:
+Open **Web Studio** at `http://127.0.0.1:8001` (or press `Enter` / `O` in the terminal).
+
+### CLI Options
+
 ```bash
-python chess_stats.py --open             # Open Web Studio automatically in browser
-python chess_stats.py --no-open          # Keep terminal open without auto-opening browser
-python chess_stats.py --headless         # Run non-interactively (e.g. stream PC background service)
-python chess_stats.py --port 8001        # Override HTTP port for this session
+python chess_stats.py --open        # Auto-open Web Studio in your browser
+python chess_stats.py --no-open     # Do not auto-open browser on launch
+python chess_stats.py --headless    # Run non-interactively (background service)
+python chess_stats.py --port 8001   # Override HTTP port for this session
 ```
+
+Interactive terminal shortcuts: `Enter`/`O` (Web Studio), `V` (Overlay), `G` (Style Gallery), `R` (Sync now), `Q`/`Ctrl+C` (Quit).
 
 ## OBS Studio Setup
 
-1. Launch `python chess_stats.py` and open **Web Studio** (`http://127.0.0.1:8001`) from the terminal link or press `Enter`.
-2. Add one or more **Chess.com usernames**, set your **Session Start Date & Time**, **Time Controls** (`All Live` or single/multiple toggles), and multi-TC display mode (`Auto-Switch`, `Combined Total`, or `Separate Breakdown`).
-3. Customize scale, visible sections, and **Road-to-Elo Goal** while watching the **Live OBS Preview**, or switch to **Style Gallery** (`http://127.0.0.1:8001/gallery`) to browse all 29 styles live.
-4. In **OBS Studio**, add a **Browser Source** pointing to:
+1. Launch `python chess_stats.py` and configure your account(s), session start time, and style in **Web Studio** (`http://127.0.0.1:8001`).
+2. In **OBS Studio**, add a **Browser Source** pointing to:
    ```text
    http://127.0.0.1:8001/overlay
    ```
 
-### Multiple OBS Browser Sources (URL Parameters)
+### Per-Source URL Overrides
 
-You can create separate OBS Browser Sources from one running app using query parameters (or use the custom URL builder inside **Studio**):
+Override settings per Browser Source with query parameters (or generate links using the URL builder in Web Studio):
 
-- `?tc=blitz` / `?tc=bullet` / `?tc=rapid` — Track a single time control in that source.
-- `?account=username` — Filter to one specific account.
-- `?style=esports_ticker_bar` — Override the visual style for that source independently.
-- `?scale=1.25` — Override zoom scale for that source.
-- `?mode=auto` — Override tracking mode (`combined`, `separate`, `auto`, `single`).
-- `?show_goal=0&show_form=0` — Toggle sections (`show_header`, `show_streak`, `show_form`, `show_tc`, `show_goal`, `show_accuracy`, `show_winrate`, `show_updated`).
+| Parameter | Values / Example | Description |
+| --- | --- | --- |
+| `account` | `hikaru_fan` | Filter to a single Chess.com username |
+| `tc` | `bullet`, `blitz`, `rapid`, `daily` | Track a single time control |
+| `style` | `esports_ticker_bar` | Override the overlay preset slug |
+| `mode` | `combined`, `separate`, `auto`, `single` | Override tracking mode |
+| `scale` | `1.25` | Override overlay zoom scale |
+| `show_*` | `0` or `1` | Toggle sections (`show_header`, `show_streak`, `show_form`, `show_tc`, `show_goal`, `show_accuracy`, `show_winrate`, `show_updated`) |
 
 Example:
+
 ```text
-http://127.0.0.1:8001/overlay?account=hikaru_fan&tc=blitz&style=grandmaster_broadcast&scale=1.4
+http://127.0.0.1:8001/overlay?account=hikaru_fan&tc=blitz&style=grandmaster_broadcast&scale=1.4&show_goal=0
 ```
 
-## Custom Presets & Data Directory
+## Data Directory & Custom Presets
 
-Application preferences (`user_prefs.json`), API disk cache (`api_cache/`), exported JSON (`full_stats.json`), and custom styles (`custom_presets/*.html`) live in `Documents/ChessStats` (overrideable with the `CHESS_STATS_DIR` environment variable). Any `.html` file placed in `Documents/ChessStats/custom_presets/` automatically appears under the **Custom** category in Web Studio and Style Gallery.
+Runtime data is stored in `Documents/ChessStats` (override with the `CHESS_STATS_DIR` environment variable):
 
-## Disclaimer
+- `user_prefs.json` — Saved application settings
+- `api_cache/` — Conditional HTTP and immutable historical archive cache
+- `full_stats.json` — Exported live session statistics JSON
+- `custom_presets/*.html` — Custom overlay templates (automatically listed under **Custom** in Web Studio and Style Gallery)
 
-This project is an independent open-source application and is **not affiliated with, endorsed by, sponsored by, or otherwise associated with Chess.com**. All related product names, logos, and brands are property of their respective owners.
+## Chess.com API Compliance
 
-## License
+Follows the [Chess.com Published-Data API](https://www.chess.com/news/view/published-data-api) guidelines:
 
-This project is open-source and available under the [MIT License](LICENSE).
+- **Identifiable `User-Agent`**: Sends `ChessStatsOBS/4.0.0 (https://github.com/Jasio30/chess_stats; contact: ...)` when a contact email or username is set in **Settings**.
+- **Serial, Rate-Spaced Requests**: All requests to `api.chess.com` are serialized under a single lock with minimum inter-request spacing.
+- **Conditional & Disk Caching**: Uses `ETag`/`If-None-Match`, `Last-Modified`, and `Cache-Control` (`304 Not Modified`), and caches completed past archive months (>24h past UTC month end) permanently on disk.
+- **Archive Discovery & Backoff**: Discovers archives via `/pub/player/{username}/games/archives` with lowercase URL-encoded usernames and honors `HTTP 429` / `Retry-After` with exponential backoff and jitter.
+
+## Testing
+
+```bash
+python -m unittest discover -s tests
+```
+
+## Disclaimer & License
+
+This project is an independent open-source application and is not affiliated with, endorsed by, or associated with Chess.com. All related trademarks are the property of their respective owners.
+
+Licensed under the MIT License.
