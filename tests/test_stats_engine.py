@@ -187,6 +187,16 @@ class TestStatsEngine(unittest.TestCase):
         self.assertEqual(snap["primary"]["last_game_id"], snap2["primary"]["last_game_id"])
         self.assertTrue(str(snap["primary"]["last_game_id"]).endswith(":1767268200"))
 
+        acc = snap["accounts"][0]
+        self.assertEqual(acc["username"], "player")
+        self.assertEqual(acc["display_name"], "Player")
+        self.assertEqual(acc["title"], "GM")
+        self.assertEqual(snap["primary"]["active_account"], "player")
+        self.assertNotIn("hikaru", acc["username"].lower())
+        self.assertNotIn("hikaru", acc["display_name"].lower())
+        for item in snap["primary"]["recent_form"]:
+            self.assertNotIn("hikaru", str(item.get("account", "")).lower())
+
     def test_zero_game_selected_tcs_does_not_leak_to_unchecked_blitz(self) -> None:
         cfg = AppConfig(
             accounts=[AccountConfig("Alice")],
@@ -376,6 +386,7 @@ class TestStatsEngine(unittest.TestCase):
         self.assertEqual(snap["goal"]["target_rating"], 1900)
         self.assertEqual(snap["goal"]["progress_pct"], 71.0)
         self.assertEqual(snap["accounts"][0]["username"], "active_streamer")
+        self.assertEqual(snap["accounts"][0]["title"], "GM")
 
     def test_poll_once_skips_session_baseline_when_session_games_exist(self) -> None:
         now_utc = datetime.now(timezone.utc)

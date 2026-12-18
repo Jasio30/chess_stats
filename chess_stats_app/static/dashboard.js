@@ -1696,6 +1696,17 @@
   }
 
   async function init() {
+    const studioBgEl = $("studio-preview-bg");
+    if (studioBgEl && studioBgEl.value) state.preview.bg = studioBgEl.value;
+    const studioDataEl = $("studio-preview-data");
+    if (studioDataEl) state.preview.mock = studioDataEl.value === "mock";
+    const galleryBgEl = $("gallery-bg");
+    if (galleryBgEl && galleryBgEl.value) state.gallery.bg = galleryBgEl.value;
+    const galleryDataEl = $("gallery-data-mode");
+    if (galleryDataEl) state.gallery.useMock = galleryDataEl.value === "mock";
+    const studioStage = $("studio-preview-stage");
+    if (studioStage) studioStage.className = "studio-preview-stage " + state.preview.bg;
+
     switchView(getInitialView(), false);
     bindEvents();
     await fetchPresets();

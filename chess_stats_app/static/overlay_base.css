@@ -1,5 +1,6 @@
 /* Shared base styles for ChessStatsOBS v4.0 overlays */
 :root {
+  color-scheme: light;
   --cs-scale: 1.5;
   --cs-win: #00fa9a;
   --cs-draw: #b8c2cc;

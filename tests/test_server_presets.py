@@ -295,6 +295,21 @@ class TestServerAndPresets(unittest.TestCase):
         self.assertEqual(st_dash_js, 200)
         self.assertIn('params.set("fit", "1")', dash_js)
 
+    def test_preview_iframe_color_scheme_transparency(self) -> None:
+        st_dash_css, dash_css, _ = self._get("/static/dashboard.css")
+        self.assertEqual(st_dash_css, 200)
+        self.assertRegex(dash_css, r":root\s*\{[^}]*color-scheme:\s*dark\s*;")
+        self.assertRegex(
+            dash_css,
+            r"\.studio-preview-stage\s+iframe\s*,\s*\.stage-wrap\s+iframe\s*\{[^}]*background:\s*transparent\s*;[^}]*color-scheme:\s*light\s*;",
+        )
+
+        st_base_css, base_css, _ = self._get("/static/overlay_base.css")
+        self.assertEqual(st_base_css, 200)
+        self.assertRegex(base_css, r":root\s*\{[^}]*color-scheme:\s*light\s*;")
+        self.assertRegex(base_css, r"html\s*\{[^}]*background:\s*transparent\s*!important")
+        self.assertRegex(base_css, r"body\s*\{[^}]*background:\s*transparent\s*!important")
+
     def test_all_46_presets_have_themed_tc_breakdown_styles(self) -> None:
         presets = self.registry.list_presets()
         self.assertGreaterEqual(len(presets), 46)
