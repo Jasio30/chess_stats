@@ -8,6 +8,11 @@
   <script src="/static/overlay_core.js" defer></script>
   <style>
     .ultra {
+      --cs-win: #5ef2a8;
+      --cs-draw: #f1f5f9;
+      --cs-loss: #ff6b81;
+      --cs-rating: #ffffff;
+
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       color: #ffffff;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92), 0 0 2px rgba(0, 0, 0, 0.95);
@@ -50,15 +55,50 @@
       font-weight: 600;
       color: #dbe4f0;
     }
-    .cs-tc-row, .cs-acc-row { gap: 10px; }
-    .cs-tc-pill, .cs-acc-pill {
+    .ultra .cs-tc-row,
+    .ultra .cs-acc-row { gap: 10px; }
+    .ultra .cs-tc-pill,
+    .ultra .cs-acc-pill {
       background: transparent;
       border: none;
+      border-radius: 0;
       padding: 0;
       font-size: 11.5px;
       color: #e2e8f0;
+      box-shadow: none;
     }
-    .cs-tc-pill.is-active { background: transparent; border: none; color: #ffffff; }
+    .ultra .cs-tc-pill.is-active,
+    .ultra .cs-acc-pill.is-active {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      box-shadow: none;
+    }
+    .ultra.cs-mode-separate .cs-tc-row { gap: 16px; }
+    .ultra.cs-mode-separate .cs-tc-pill {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 2px 0;
+      min-width: 96px;
+      box-shadow: none;
+    }
+    .ultra.cs-mode-separate .cs-tc-pill.is-active {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+    }
+    .ultra .cs-tc-pill.is-active .cs-tc-name { color: #fde047; opacity: 1; }
+    .ultra .cs-tc-rtg { color: #ffffff; }
+    .ultra .cs-tc-live-dot { background: #fde047; box-shadow: 0 0 6px rgba(253, 224, 71, 0.55); }
+    .ultra .cs-tc-ratio {
+      background: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+      height: 4px;
+    }
+    .ultra .cs-tc-bar-w { background: #5ef2a8; }
+    .ultra .cs-tc-bar-d { background: #f1f5f9; }
+    .ultra .cs-tc-bar-l { background: #ff6b81; }
     .goal-line {
       display: flex;
       align-items: center;

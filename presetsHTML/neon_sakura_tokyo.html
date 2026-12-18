@@ -8,6 +8,11 @@
   <script src="/static/overlay_core.js" defer></script>
   <style>
     .tokyo {
+      --cs-win: #5eead4;
+      --cs-draw: #cbd5e1;
+      --cs-loss: #ff77b7;
+      --cs-rating: #67e8f9;
+
       font-family: 'Space Grotesk', sans-serif;
       background: linear-gradient(145deg, rgba(22, 22, 42, 0.92), rgba(14, 15, 28, 0.94));
       border: 1.5px solid rgba(255, 119, 183, 0.55);
@@ -49,6 +54,38 @@
     .meta { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #cbd5e1; }
     .cs-goal-track { background: rgba(255, 119, 183, 0.18); height: 6px; }
     .cs-goal-fill { background: linear-gradient(90deg, #ff77b7, #67e8f9); }
+
+    .tokyo .cs-tc-pill,
+    .tokyo .cs-acc-pill {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 119, 183, 0.28);
+      border-radius: 999px;
+      color: #f1f5f9;
+    }
+    .tokyo .cs-tc-pill.is-active,
+    .tokyo .cs-acc-pill.is-active {
+      background: rgba(255, 119, 183, 0.16);
+      border-color: #ff77b7;
+      box-shadow: 0 0 12px rgba(255, 119, 183, 0.26);
+    }
+    .tokyo.cs-mode-separate .cs-tc-pill {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 119, 183, 0.28);
+      border-radius: 12px;
+      padding: 9px 11px;
+    }
+    .tokyo.cs-mode-separate .cs-tc-pill.is-active {
+      background: rgba(255, 119, 183, 0.15);
+      border-color: #ff77b7;
+      box-shadow: 0 0 0 1px rgba(255, 119, 183, 0.45), 0 0 14px rgba(103, 232, 249, 0.2);
+    }
+    .tokyo .cs-tc-name { color: #ff85c0; opacity: 1; }
+    .tokyo .cs-tc-rtg { color: #67e8f9; }
+    .tokyo .cs-tc-live-dot { background: #ff77b7; box-shadow: 0 0 7px #ff77b7; }
+    .tokyo .cs-tc-ratio { background: rgba(255, 119, 183, 0.16); height: 5px; }
+    .tokyo .cs-tc-bar-w { background: #5eead4; }
+    .tokyo .cs-tc-bar-d { background: #94a3b8; }
+    .tokyo .cs-tc-bar-l { background: #ff77b7; }
   </style>
 </head>
 <body>

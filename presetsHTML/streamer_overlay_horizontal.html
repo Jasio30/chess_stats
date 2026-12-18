@@ -8,6 +8,11 @@
   <script src="/static/overlay_core.js" defer></script>
   <style>
     .stream-bar {
+      --cs-win: #00ffaa;
+      --cs-draw: #ffe047;
+      --cs-loss: #ff4d5e;
+      --cs-rating: #00e5ff;
+
       font-family: 'Kanit', sans-serif;
       background: rgba(12, 12, 18, 0.84);
       backdrop-filter: blur(12px);
@@ -52,6 +57,47 @@
     .mini { font-size: 12px; color: #cbd5e1; font-weight: 600; }
     .goal-mini { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; }
     .cs-goal-track { width: 80px; height: 6px; flex-shrink: 0; }
+
+    .stream-bar .cs-tc-row,
+    .stream-bar .cs-acc-row { flex-wrap: nowrap; }
+    .stream-bar .cs-tc-pill,
+    .stream-bar .cs-acc-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 0, 255, 0.28);
+      border-left: 2.5px solid rgba(255, 0, 255, 0.6);
+      border-radius: 5px;
+      color: #ffffff;
+      font-size: 12px;
+      padding: 3px 9px;
+    }
+    .stream-bar .cs-tc-pill.is-active,
+    .stream-bar .cs-acc-pill.is-active {
+      background: rgba(255, 0, 255, 0.16);
+      border-color: #ff4dff;
+      box-shadow: 0 0 10px rgba(255, 0, 255, 0.28);
+    }
+    .stream-bar.cs-mode-separate .cs-tc-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 0, 255, 0.28);
+      border-left: 3px solid #ff00ff;
+      border-radius: 6px;
+      padding: 5px 10px;
+      gap: 2px;
+      min-width: 114px;
+    }
+    .stream-bar.cs-mode-separate .cs-tc-pill.is-active {
+      background: rgba(255, 0, 255, 0.16);
+      border-color: #ff4dff;
+      box-shadow: 0 0 12px rgba(255, 0, 255, 0.3);
+    }
+    .stream-bar .cs-tc-name { color: #ffd6ff; opacity: 1; }
+    .stream-bar .cs-tc-rtg { color: #00e5ff; }
+    .stream-bar.cs-mode-separate .cs-tc-rtg { font-size: 15px; }
+    .stream-bar .cs-tc-live-dot { background: #ff4dff; box-shadow: 0 0 7px #ff4dff; }
+    .stream-bar .cs-tc-ratio { background: rgba(255, 255, 255, 0.14); height: 4px; }
+    .stream-bar .cs-tc-bar-w { background: #00ffaa; }
+    .stream-bar .cs-tc-bar-d { background: #ffe047; }
+    .stream-bar .cs-tc-bar-l { background: #ff4d5e; }
   </style>
 </head>
 <body>

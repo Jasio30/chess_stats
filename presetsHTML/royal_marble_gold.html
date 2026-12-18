@@ -8,6 +8,11 @@
   <script src="/static/overlay_core.js" defer></script>
   <style>
     .plaque {
+      --cs-win: #7ae582;
+      --cs-draw: #e2d8c3;
+      --cs-loss: #f26a6a;
+      --cs-rating: #f3d678;
+
       font-family: 'Inter', sans-serif;
       background: radial-gradient(circle at top right, rgba(44, 38, 28, 0.96), rgba(14, 14, 18, 0.96));
       border: 1.5px solid rgba(212, 175, 55, 0.65);
@@ -83,6 +88,42 @@
     }
     .cs-goal-track { background: rgba(212, 175, 55, 0.18); height: 5px; }
     .cs-goal-fill { background: linear-gradient(90deg, #b8860b, #f7d774); }
+
+    .plaque .cs-tc-pill,
+    .plaque .cs-acc-pill {
+      background: rgba(212, 175, 55, 0.06);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 8px;
+      color: #f7f2e7;
+    }
+    .plaque .cs-tc-pill.is-active,
+    .plaque .cs-acc-pill.is-active {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(184, 134, 11, 0.12));
+      border-color: #f3d678;
+      box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+    }
+    .plaque.cs-mode-separate .cs-tc-pill {
+      background: rgba(16, 15, 18, 0.72);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .plaque.cs-mode-separate .cs-tc-pill.is-active {
+      background: linear-gradient(145deg, rgba(212, 175, 55, 0.18), rgba(20, 18, 16, 0.88));
+      border-color: #f3d678;
+      box-shadow: 0 0 0 1px rgba(243, 214, 120, 0.4), 0 0 14px rgba(212, 175, 55, 0.18);
+    }
+    .plaque .cs-tc-name { color: #d4af37; opacity: 1; }
+    .plaque .cs-tc-pill.is-active .cs-tc-name { color: #f7d774; }
+    .plaque .cs-tc-rtg {
+      font-family: 'Playfair Display', serif;
+      color: #f3d678;
+    }
+    .plaque .cs-tc-live-dot { background: #f3d678; box-shadow: 0 0 6px rgba(243, 214, 120, 0.6); }
+    .plaque .cs-tc-ratio { background: rgba(212, 175, 55, 0.16); height: 5px; }
+    .plaque .cs-tc-bar-w { background: #7ae582; }
+    .plaque .cs-tc-bar-d { background: #cbbd9f; }
+    .plaque .cs-tc-bar-l { background: #f26a6a; }
   </style>
 </head>
 <body>

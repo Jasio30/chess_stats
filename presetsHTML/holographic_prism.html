@@ -13,6 +13,11 @@
       100% { background-position: 0% 50%; }
     }
     .prism-shell {
+      --cs-win: #34d399;
+      --cs-draw: #cbd5e1;
+      --cs-loss: #fb7185;
+      --cs-rating: #38bdf8;
+
       font-family: 'Space Grotesk', sans-serif;
       padding: 2px;
       border-radius: 18px;
@@ -52,6 +57,41 @@
     .chg { font-size: 13px; font-weight: 700; margin-left: 4px; }
     .meta { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #cbd5e1; }
     .cs-goal-fill { background: linear-gradient(90deg, #38bdf8, #a855f7, #34d399); }
+
+    .prism-shell .cs-tc-pill,
+    .prism-shell .cs-acc-pill {
+      background: linear-gradient(120deg, rgba(56, 189, 248, 0.08), rgba(168, 85, 247, 0.08), rgba(244, 114, 182, 0.08));
+      border: 1px solid rgba(168, 85, 247, 0.32);
+      border-radius: 999px;
+      color: #f8fafc;
+    }
+    .prism-shell .cs-tc-pill.is-active,
+    .prism-shell .cs-acc-pill.is-active {
+      background: linear-gradient(120deg, rgba(56, 189, 248, 0.18), rgba(168, 85, 247, 0.18), rgba(244, 114, 182, 0.18));
+      border-color: #38bdf8;
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.3);
+    }
+    .prism-shell.cs-mode-separate .cs-tc-pill {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.07), rgba(168, 85, 247, 0.08), rgba(244, 114, 182, 0.07));
+      border: 1px solid rgba(168, 85, 247, 0.32);
+      border-radius: 12px;
+      padding: 9px 11px;
+    }
+    .prism-shell.cs-mode-separate .cs-tc-pill.is-active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(168, 85, 247, 0.18), rgba(244, 114, 182, 0.16));
+      border-color: #a855f7;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45), 0 0 16px rgba(168, 85, 247, 0.25);
+    }
+    .prism-shell .cs-tc-name { color: #e9d5ff; opacity: 1; }
+    .prism-shell .cs-tc-rtg { color: #38bdf8; }
+    .prism-shell .cs-tc-live-dot {
+      background: linear-gradient(135deg, #38bdf8, #f472b6);
+      box-shadow: 0 0 8px rgba(244, 114, 182, 0.7);
+    }
+    .prism-shell .cs-tc-ratio { background: rgba(255, 255, 255, 0.12); height: 5px; }
+    .prism-shell .cs-tc-bar-w { background: #34d399; }
+    .prism-shell .cs-tc-bar-d { background: #a855f7; }
+    .prism-shell .cs-tc-bar-l { background: #fb7185; }
   </style>
 </head>
 <body>

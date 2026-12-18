@@ -8,6 +8,11 @@
   <script src="/static/overlay_core.js" defer></script>
   <style>
     .pills-wrap {
+      --cs-win: #34d399;
+      --cs-draw: #cbd5e1;
+      --cs-loss: #fb7185;
+      --cs-rating: #60a5fa;
+
       font-family: 'Inter', sans-serif;
       color: #ffffff;
       display: inline-flex;
@@ -36,12 +41,46 @@
     .r { color: #60a5fa; font-weight: 800; }
     .tc-tag { color: #93c5fd; font-size: 11px; letter-spacing: 0.8px; text-transform: uppercase; }
     .chg { font-size: 12px; }
-    .cs-tc-pill {
+
+    .pills-wrap .cs-tc-pill,
+    .pills-wrap .cs-acc-pill {
       background: rgba(12, 16, 24, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 999px;
       padding: 6px 12px;
       font-size: 12px;
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
     }
+    .pills-wrap .cs-tc-pill.is-active,
+    .pills-wrap .cs-acc-pill.is-active {
+      background: rgba(16, 28, 48, 0.84);
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.35), 0 6px 16px rgba(0, 0, 0, 0.36);
+    }
+    .pills-wrap.cs-mode-separate .cs-tc-pill {
+      background: rgba(12, 16, 24, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 18px;
+      padding: 10px 13px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
+    }
+    .pills-wrap.cs-mode-separate .cs-tc-pill.is-active {
+      background: rgba(16, 28, 48, 0.84);
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.45), 0 6px 18px rgba(0, 0, 0, 0.38);
+    }
+    .pills-wrap .cs-tc-name { color: #93c5fd; opacity: 1; }
+    .pills-wrap .cs-tc-rtg { color: #60a5fa; }
+    .pills-wrap .cs-tc-live-dot { background: #34d399; box-shadow: 0 0 7px #34d399; }
+    .pills-wrap .cs-tc-ratio { background: rgba(255, 255, 255, 0.16); height: 4px; }
+    .pills-wrap .cs-tc-bar-w { background: #34d399; }
+    .pills-wrap .cs-tc-bar-d { background: #cbd5e1; }
+    .pills-wrap .cs-tc-bar-l { background: #fb7185; }
   </style>
 </head>
 <body>

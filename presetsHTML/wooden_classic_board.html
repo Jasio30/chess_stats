@@ -7,6 +7,11 @@
   <script src="/static/overlay_core.js" defer></script>
   <style>
     .board-frame {
+      --cs-win: #2e7d32;
+      --cs-draw: #6d4c41;
+      --cs-loss: #c62828;
+      --cs-rating: #1a237e;
+
       font-family: 'Georgia', serif;
       background: linear-gradient(145deg, #6d4c41, #4e342e);
       border: 4px solid #3e2723;
@@ -35,9 +40,47 @@
     .chg-pos { color: #2e7d32; }
     .chg-neg { color: #c62828; }
     .foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 11px; color: #5d4037; }
-    .inner-stats { --cs-win: #2e7d32; --cs-loss: #c62828; }
-    .cs-tc-pill, .cs-acc-pill { background: #efebe9; border-color: #bcaaa4; color: #3e2723; }
-    .cs-tc-pill.is-active { background: #d7ccc8; border-color: #5d4037; }
+    .board-frame .cs-tc-pill,
+    .board-frame .cs-acc-pill {
+      background: #efebe9;
+      border: 1px solid #bcaaa4;
+      border-radius: 4px;
+      color: #3e2723;
+      box-shadow: none;
+    }
+    .board-frame .cs-tc-pill.is-active,
+    .board-frame .cs-acc-pill.is-active {
+      background: #dfd3c9;
+      border: 1.5px solid #5d4037;
+      box-shadow: none;
+    }
+    .board-frame.cs-mode-separate .cs-tc-pill {
+      background: #efe8df;
+      border: 1px solid #bcaaa4;
+      border-radius: 4px;
+      padding: 9px 11px;
+    }
+    .board-frame.cs-mode-separate .cs-tc-pill.is-active {
+      background: #e4d7cb;
+      border: 1.5px solid #5d4037;
+      box-shadow: inset 0 0 0 1px rgba(93, 64, 55, 0.25);
+    }
+    .board-frame .cs-tc-name {
+      color: #6d4c41;
+      font-style: italic;
+      opacity: 1;
+    }
+    .board-frame .cs-tc-pill.is-active .cs-tc-name { color: #3e2723; }
+    .board-frame .cs-tc-rtg { color: #1a237e; }
+    .board-frame .cs-tc-live-dot { background: #2e7d32; box-shadow: none; }
+    .board-frame .cs-tc-ratio {
+      background: #d7ccc8;
+      border-radius: 2px;
+      height: 5px;
+    }
+    .board-frame .cs-tc-bar-w { background: #2e7d32; }
+    .board-frame .cs-tc-bar-d { background: #8d6e63; }
+    .board-frame .cs-tc-bar-l { background: #c62828; }
     .cs-goal-track { background: #d7ccc8; height: 6px; }
     .cs-goal-fill { background: linear-gradient(90deg, #6d4c41, #2e7d32); }
   </style>

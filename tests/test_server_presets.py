@@ -292,6 +292,57 @@ class TestServerAndPresets(unittest.TestCase):
         self.assertEqual(st_dash_js, 200)
         self.assertIn('params.set("fit", "1")', dash_js)
 
+    def test_all_46_presets_have_themed_tc_breakdown_styles(self) -> None:
+        presets = self.registry.list_presets()
+        self.assertGreaterEqual(len(presets), 46)
+
+        for p in presets:
+            with open(p.path, "r", encoding="utf-8") as handle:
+                html = handle.read()
+
+            style_match = re.search(r"<style[^>]*>(.*?)</style>", html, re.DOTALL | re.IGNORECASE)
+            self.assertIsNotNone(style_match, f"{p.slug} missing <style> block")
+            css = style_match.group(1)
+
+            self.assertEqual(
+                css.count("{"),
+                css.count("}"),
+                f"{p.slug} has unbalanced CSS braces",
+            )
+
+            root_match = re.search(r'class="([^"]+)"[^>]*data-cs-root', html)
+            self.assertIsNotNone(root_match, f"{p.slug} missing class on data-cs-root")
+            root_cls = root_match.group(1).split()[0]
+
+            for suffix in (
+                r"\.cs-tc-pill\b",
+                r"\.cs-tc-pill\.is-active\b",
+                r"\.cs-tc-live-dot\b",
+                r"\.cs-tc-ratio\b",
+            ):
+                pattern = rf"\.{re.escape(root_cls)}[^{{}}]*{suffix}"
+                self.assertRegex(
+                    css,
+                    pattern,
+                    f"{p.slug} missing root-scoped rule matching {pattern}",
+                )
+
+            self.assertNotRegex(
+                css,
+                r"(?:^|[;}])\s*\.cs-tc-pill\b",
+                f"{p.slug} contains unscoped top-level .cs-tc-pill selector",
+            )
+            self.assertNotRegex(
+                css,
+                r"(?:^|[;}])\s*\.cs-tc-row\b",
+                f"{p.slug} contains unscoped top-level .cs-tc-row selector",
+            )
+            self.assertNotRegex(
+                css,
+                r"(?:^|[;}])\s*\.cs-acc-pill\b",
+                f"{p.slug} contains unscoped top-level .cs-acc-pill selector",
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

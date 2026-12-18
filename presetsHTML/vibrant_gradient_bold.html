@@ -7,6 +7,11 @@
   <script src="/static/overlay_core.js" defer></script>
   <style>
     .container {
+      --cs-win: #00ffcc;
+      --cs-draw: #d1d5db;
+      --cs-loss: #ff5e62;
+      --cs-rating: #66ccff;
+
       font-family: 'Segoe UI', system-ui, sans-serif;
       background: linear-gradient(135deg, #667eea 0%, #a855f7 50%, #ec4899 100%);
       padding: 2.5px;
@@ -35,6 +40,39 @@
     .chg-pos { color: #00ffcc; }
     .chg-neg { color: #ff5e62; }
     .foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 8px; font-size: 11px; color: #d1d5db; }
+
+    .container .cs-tc-pill,
+    .container .cs-acc-pill {
+      background: rgba(168, 85, 247, 0.08);
+      border: 1px solid rgba(168, 85, 247, 0.34);
+      border-radius: 10px;
+      color: #ffffff;
+    }
+    .container .cs-tc-pill.is-active,
+    .container .cs-acc-pill.is-active {
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.22), rgba(236, 72, 153, 0.18));
+      border-color: #ec4899;
+      box-shadow: 0 0 12px rgba(236, 72, 153, 0.24);
+    }
+    .container.cs-mode-separate .cs-tc-pill {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(168, 85, 247, 0.34);
+      border-radius: 12px;
+      padding: 9px 11px;
+    }
+    .container.cs-mode-separate .cs-tc-pill.is-active {
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(236, 72, 153, 0.16));
+      border-color: #ec4899;
+      box-shadow: 0 0 0 1px rgba(236, 72, 153, 0.45), 0 0 14px rgba(236, 72, 153, 0.22);
+    }
+    .container .cs-tc-name { color: #c4b5fd; opacity: 1; }
+    .container .cs-tc-pill.is-active .cs-tc-name { color: #f5d0fe; }
+    .container .cs-tc-rtg { color: #66ccff; text-shadow: 0 0 8px rgba(102, 204, 255, 0.28); }
+    .container .cs-tc-live-dot { background: #ec4899; box-shadow: 0 0 8px #ec4899; }
+    .container .cs-tc-ratio { background: rgba(255, 255, 255, 0.12); height: 5px; }
+    .container .cs-tc-bar-w { background: #00ffcc; }
+    .container .cs-tc-bar-d { background: #c4b5fd; }
+    .container .cs-tc-bar-l { background: #ff5e62; }
   </style>
 </head>
 <body>

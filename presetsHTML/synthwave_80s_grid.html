@@ -8,6 +8,11 @@
   <script src="/static/overlay_core.js" defer></script>
   <style>
     .synth-box {
+      --cs-win: #00ffaa;
+      --cs-draw: #ffd1ff;
+      --cs-loss: #ff2e88;
+      --cs-rating: #00ffff;
+
       font-family: 'Varela Round', sans-serif;
       text-transform: uppercase;
       color: #ff66ff;
@@ -41,6 +46,38 @@
     .chg-neg { color: #ff2e88; font-size: 14px; margin-left: 4px; }
     .sub-row { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #ffd1ff; }
     .cs-goal-fill { background: linear-gradient(90deg, #ff0099, #ffcc00, #00ffff); }
+
+    .synth-box .cs-tc-pill,
+    .synth-box .cs-acc-pill {
+      background: rgba(18, 4, 38, 0.76);
+      border: 1.5px solid rgba(0, 255, 255, 0.45);
+      border-radius: 8px;
+      color: #ffd1ff;
+    }
+    .synth-box .cs-tc-pill.is-active,
+    .synth-box .cs-acc-pill.is-active {
+      background: rgba(255, 0, 153, 0.2);
+      border-color: #ff66ff;
+      box-shadow: 0 0 12px rgba(255, 102, 255, 0.35);
+    }
+    .synth-box.cs-mode-separate .cs-tc-pill {
+      background: rgba(16, 3, 34, 0.84);
+      border: 1.5px solid rgba(0, 255, 255, 0.45);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .synth-box.cs-mode-separate .cs-tc-pill.is-active {
+      background: rgba(255, 0, 153, 0.18);
+      border-color: #ff66ff;
+      box-shadow: 0 0 0 1px rgba(255, 102, 255, 0.45), 0 0 14px rgba(0, 255, 255, 0.24);
+    }
+    .synth-box .cs-tc-name { color: #00ffff; opacity: 1; text-shadow: 0 0 6px rgba(0, 255, 255, 0.5); }
+    .synth-box .cs-tc-rtg { color: #ff66ff; text-shadow: 0 0 8px rgba(255, 102, 255, 0.55); }
+    .synth-box .cs-tc-live-dot { background: #00ffff; box-shadow: 0 0 7px #00ffff; }
+    .synth-box .cs-tc-ratio { background: rgba(0, 255, 255, 0.16); height: 5px; }
+    .synth-box .cs-tc-bar-w { background: #00ffaa; }
+    .synth-box .cs-tc-bar-d { background: #ffcc00; }
+    .synth-box .cs-tc-bar-l { background: #ff2e88; }
   </style>
 </head>
 <body>

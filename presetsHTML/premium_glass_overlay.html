@@ -8,6 +8,11 @@
   <script src="/static/overlay_core.js" defer></script>
   <style>
     .glass {
+      --cs-win: #00ffaa;
+      --cs-draw: #ffdd44;
+      --cs-loss: #ff4466;
+      --cs-rating: #4da6ff;
+
       font-family: 'Outfit', sans-serif;
       color: #ffffff;
       background: rgba(15, 20, 32, 0.56);
@@ -55,6 +60,41 @@
       justify-content: space-between;
       letter-spacing: 0.8px;
     }
+
+    .glass .cs-tc-pill,
+    .glass .cs-acc-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .glass .cs-tc-pill.is-active,
+    .glass .cs-acc-pill.is-active {
+      background: rgba(77, 166, 255, 0.16);
+      border-color: rgba(77, 166, 255, 0.65);
+      box-shadow: 0 0 14px rgba(77, 166, 255, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .glass.cs-mode-separate .cs-tc-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 10px 12px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .glass.cs-mode-separate .cs-tc-pill.is-active {
+      background: rgba(77, 166, 255, 0.14);
+      border-color: rgba(77, 166, 255, 0.68);
+      box-shadow: 0 0 0 1px rgba(77, 166, 255, 0.32), 0 0 18px rgba(77, 166, 255, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .glass .cs-tc-name { color: rgba(255, 255, 255, 0.72); opacity: 1; }
+    .glass .cs-tc-pill.is-active .cs-tc-name { color: #93c5fd; }
+    .glass .cs-tc-rtg { color: #4da6ff; text-shadow: 0 0 12px rgba(77, 166, 255, 0.35); }
+    .glass .cs-tc-live-dot { background: #00ffaa; box-shadow: 0 0 8px #00ffaa; }
+    .glass .cs-tc-ratio { background: rgba(255, 255, 255, 0.12); height: 5px; }
+    .glass .cs-tc-bar-w { background: #00ffaa; }
+    .glass .cs-tc-bar-d { background: #ffdd44; }
+    .glass .cs-tc-bar-l { background: #ff4466; }
   </style>
 </head>
 <body>

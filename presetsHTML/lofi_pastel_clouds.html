@@ -8,6 +8,11 @@
   <script src="/static/overlay_core.js" defer></script>
   <style>
     .cloud {
+      --cs-win: #167a73;
+      --cs-draw: #9c8f96;
+      --cs-loss: #b92b5d;
+      --cs-rating: #6794dc;
+
       font-family: 'Nunito', sans-serif;
       background: rgba(253, 250, 246, 0.96);
       border-radius: 36px;
@@ -44,9 +49,42 @@
       color: #8c7b84;
     }
     .tc-tag { background: #f2e8f5; color: #8c63a1; padding: 2px 8px; border-radius: 999px; font-size: 10px; }
-    .cloud { --cs-win: #167a73; --cs-loss: #b92b5d; }
-    .cs-tc-pill, .cs-acc-pill { background: #fff; border-color: #f0dce5; color: #6f5f68; }
-    .cs-tc-pill.is-active { background: #fdf0f5; border-color: #e89bb8; }
+    .cloud .cs-tc-pill,
+    .cloud .cs-acc-pill {
+      background: #ffffff;
+      border: 1.5px solid #f0dce5;
+      border-radius: 999px;
+      color: #6f5f68;
+      box-shadow: none;
+    }
+    .cloud .cs-tc-pill.is-active,
+    .cloud .cs-acc-pill.is-active {
+      background: #fdf0f5;
+      border-color: #e89bb8;
+      box-shadow: 0 2px 8px rgba(232, 155, 184, 0.25);
+    }
+    .cloud.cs-mode-separate .cs-tc-pill {
+      background: #ffffff;
+      border: 1.5px solid #f0dce5;
+      border-radius: 18px;
+      padding: 9px 11px;
+    }
+    .cloud.cs-mode-separate .cs-tc-pill.is-active {
+      background: #fdf0f5;
+      border-color: #e89bb8;
+      box-shadow: 0 3px 10px rgba(232, 155, 184, 0.26);
+    }
+    .cloud .cs-tc-name {
+      color: #8c63a1;
+      text-transform: lowercase;
+      opacity: 1;
+    }
+    .cloud .cs-tc-rtg { color: #6794dc; }
+    .cloud .cs-tc-live-dot { background: #54a8a5; box-shadow: none; }
+    .cloud .cs-tc-ratio { background: #f0e4e8; height: 5px; }
+    .cloud .cs-tc-bar-w { background: #54a8a5; }
+    .cloud .cs-tc-bar-d { background: #e2cfd7; }
+    .cloud .cs-tc-bar-l { background: #d883a0; }
     .cs-goal-track { background: #f0e4e8; height: 6px; }
     .cs-goal-fill { background: linear-gradient(90deg, #a6d8d4, #f4a4c0); }
   </style>

@@ -7,6 +7,11 @@
   <script src="/static/overlay_core.js" defer></script>
   <style>
     .plain {
+      --cs-win: #52e88a;
+      --cs-draw: #dbe4f0;
+      --cs-loss: #ff6b7a;
+      --cs-rating: #ffffff;
+
       font-family: "Segoe UI", Arial, sans-serif;
       color: #ffffff;
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.95);
@@ -33,6 +38,66 @@
     .chg-neg { color: #ff6b7a; }
     .tc-cap { opacity: 0.85; font-size: 15px; vertical-align: middle; margin-right: 4px; }
     .cs-goal-track { min-width: 84px; height: 6px; background: rgba(255, 255, 255, 0.22); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.75); }
+
+    .plain .cs-tc-row,
+    .plain .cs-acc-row { gap: 10px; }
+    .plain .cs-tc-pill,
+    .plain .cs-acc-pill {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: #dbe4f0;
+      box-shadow: none;
+    }
+    .plain .cs-tc-pill + .cs-tc-pill,
+    .plain .cs-acc-pill + .cs-acc-pill {
+      border-left: 1.5px solid rgba(255, 255, 255, 0.35);
+      padding-left: 10px;
+    }
+    .plain .cs-tc-pill.is-active,
+    .plain .cs-acc-pill.is-active {
+      background: transparent;
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      box-shadow: none;
+    }
+    .plain .cs-tc-pill.is-active .cs-tc-name {
+      color: #ffffff;
+      opacity: 1;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .plain.cs-mode-separate .cs-tc-pill {
+      background: transparent;
+      border: none;
+      border-top: 2px solid rgba(255, 255, 255, 0.28);
+      border-radius: 0;
+      padding: 6px 8px 2px 0;
+      min-width: 110px;
+      color: #ffffff;
+      box-shadow: none;
+    }
+    .plain.cs-mode-separate .cs-tc-pill + .cs-tc-pill {
+      border-left: none;
+      padding-left: 0;
+    }
+    .plain.cs-mode-separate .cs-tc-pill.is-active {
+      background: transparent;
+      border-top-color: #ffffff;
+      box-shadow: none;
+    }
+    .plain .cs-tc-live-dot { background: #52e88a; box-shadow: 0 0 6px rgba(82, 232, 138, 0.6); }
+    .plain .cs-tc-ratio {
+      background: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+      height: 4px;
+    }
+    .plain .cs-tc-bar-w { background: #52e88a; }
+    .plain .cs-tc-bar-d { background: #dbe4f0; }
+    .plain .cs-tc-bar-l { background: #ff6b7a; }
   </style>
 </head>
 <body>

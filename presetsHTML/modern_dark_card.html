@@ -7,6 +7,11 @@
   <script src="/static/overlay_core.js" defer></script>
   <style>
     .card {
+      --cs-win: #4ade80;
+      --cs-draw: #facc15;
+      --cs-loss: #f87171;
+      --cs-rating: #60a5fa;
+
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: rgba(24, 24, 28, 0.92);
       color: #f4f4f5;
@@ -55,6 +60,39 @@
       font-size: 11px;
       color: #a1a1aa;
     }
+
+    .card .cs-tc-pill,
+    .card .cs-acc-pill {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid #2e2e36;
+      border-radius: 8px;
+      color: #f4f4f5;
+    }
+    .card .cs-tc-pill.is-active,
+    .card .cs-acc-pill.is-active {
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(96, 165, 250, 0.55);
+      box-shadow: none;
+    }
+    .card.cs-mode-separate .cs-tc-pill {
+      background: #1d1d22;
+      border: 1px solid #2e2e36;
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .card.cs-mode-separate .cs-tc-pill.is-active {
+      background: rgba(59, 130, 246, 0.12);
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.3);
+    }
+    .card .cs-tc-name { color: #a1a1aa; opacity: 1; }
+    .card .cs-tc-pill.is-active .cs-tc-name { color: #93c5fd; }
+    .card .cs-tc-rtg { color: #60a5fa; }
+    .card .cs-tc-live-dot { background: #4ade80; box-shadow: 0 0 6px rgba(74, 222, 128, 0.5); }
+    .card .cs-tc-ratio { background: #27272e; height: 4px; }
+    .card .cs-tc-bar-w { background: #4ade80; }
+    .card .cs-tc-bar-d { background: #facc15; }
+    .card .cs-tc-bar-l { background: #f87171; }
   </style>
 </head>
 <body>

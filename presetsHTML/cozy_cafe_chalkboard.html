@@ -8,6 +8,11 @@
   <script src="/static/overlay_core.js" defer></script>
   <style>
     .wood-border {
+      --cs-win: #86efac;
+      --cs-draw: #d6d3cb;
+      --cs-loss: #fca5a5;
+      --cs-rating: #93c5fd;
+
       background: linear-gradient(135deg, #6f4e37, #4a3222);
       padding: 8px;
       border-radius: 12px;
@@ -57,6 +62,50 @@
     }
     .cs-goal-track { background: rgba(255, 255, 255, 0.14); height: 6px; }
     .cs-goal-fill { background: linear-gradient(90deg, #fde68a, #86efac); }
+
+    .wood-border .cs-tc-pill,
+    .wood-border .cs-acc-pill {
+      background: rgba(244, 241, 234, 0.04);
+      border: 1.5px dashed rgba(244, 241, 234, 0.34);
+      border-radius: 6px;
+      color: #f4f1ea;
+      box-shadow: none;
+    }
+    .wood-border .cs-tc-pill.is-active,
+    .wood-border .cs-acc-pill.is-active {
+      background: rgba(253, 230, 138, 0.12);
+      border: 1.5px dashed #fde68a;
+      box-shadow: none;
+    }
+    .wood-border.cs-mode-separate .cs-tc-pill {
+      background: rgba(0, 0, 0, 0.16);
+      border: 1.5px dashed rgba(244, 241, 234, 0.34);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .wood-border.cs-mode-separate .cs-tc-pill.is-active {
+      background: rgba(253, 230, 138, 0.12);
+      border: 1.5px dashed #fde68a;
+      box-shadow: none;
+    }
+    .wood-border .cs-tc-name {
+      font-family: 'Caveat', cursive;
+      font-size: 15px;
+      text-transform: capitalize;
+      letter-spacing: 0.3px;
+      color: #fde68a;
+      opacity: 1;
+    }
+    .wood-border .cs-tc-rtg { color: #93c5fd; }
+    .wood-border .cs-tc-live-dot { background: #fde68a; box-shadow: none; }
+    .wood-border .cs-tc-ratio {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px dashed rgba(244, 241, 234, 0.28);
+      height: 5px;
+    }
+    .wood-border .cs-tc-bar-w { background: #86efac; }
+    .wood-border .cs-tc-bar-d { background: #d6d3cb; }
+    .wood-border .cs-tc-bar-l { background: #fca5a5; }
   </style>
 </head>
 <body>

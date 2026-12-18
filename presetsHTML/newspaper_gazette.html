@@ -8,6 +8,11 @@
   <script src="/static/overlay_core.js" defer></script>
   <style>
     .gazette {
+      --cs-win: #166534;
+      --cs-draw: #5c5346;
+      --cs-loss: #991b1b;
+      --cs-rating: #1f1b16;
+
       font-family: 'Libre Baskerville', Georgia, serif;
       background: #f4eedc;
       color: #1f1b16;
@@ -63,9 +68,46 @@
     }
     .cs-goal-track { background: #d6ceb9; height: 5px; }
     .cs-goal-fill { background: #2b261f; }
-    .gazette { --cs-win: #166534; --cs-loss: #991b1b; }
-    .cs-tc-pill, .cs-acc-pill { background: #ebe3cd; border-color: #8a7f6d; color: #1f1b16; border-radius: 3px; }
-    .cs-tc-pill.is-active { background: #dfd4b6; border-color: #1f1b16; }
+    .gazette .cs-tc-pill,
+    .gazette .cs-acc-pill {
+      background: #ebe3cd;
+      border: 1px solid #8a7f6d;
+      border-radius: 0;
+      color: #1f1b16;
+      box-shadow: none;
+    }
+    .gazette .cs-tc-pill.is-active,
+    .gazette .cs-acc-pill.is-active {
+      background: #dfd4b6;
+      border: 1.5px solid #1f1b16;
+      box-shadow: none;
+    }
+    .gazette.cs-mode-separate .cs-tc-pill {
+      background: #efe8d4;
+      border: 1px solid #8a7f6d;
+      border-top: 2px solid #2b261f;
+      border-radius: 0;
+      padding: 8px 10px;
+    }
+    .gazette.cs-mode-separate .cs-tc-pill.is-active {
+      background: #dfd4b6;
+      border: 1.5px solid #1f1b16;
+      border-top: 3px double #1f1b16;
+      box-shadow: none;
+    }
+    .gazette .cs-tc-name { color: #5c5346; opacity: 1; }
+    .gazette .cs-tc-pill.is-active .cs-tc-name { color: #1f1b16; }
+    .gazette .cs-tc-rtg { color: #1f1b16; }
+    .gazette .cs-tc-live-dot { background: #1f1b16; border-radius: 0; box-shadow: none; }
+    .gazette .cs-tc-ratio {
+      background: #d6ceb9;
+      border: 1px solid #8a7f6d;
+      border-radius: 0;
+      height: 5px;
+    }
+    .gazette .cs-tc-bar-w { background: #166534; }
+    .gazette .cs-tc-bar-d { background: #8a7f6d; }
+    .gazette .cs-tc-bar-l { background: #991b1b; }
   </style>
 </head>
 <body>
