@@ -1,3 +1,5 @@
+<img src="icon.ico" alt="ChessStatsOBS" width="80" />
+
 # ChessStatsOBS
 
 A local OBS Browser Source overlay server and Web Studio for tracking live [Chess.com](https://www.chess.com) session statistics.
@@ -12,7 +14,7 @@ A local OBS Browser Source overlay server and Web Studio for tracking live [Ches
 
 ## Quick Start
 
-**Requirements:** Python 3.10+ (no Tkinter required)
+**Requirements:** Python 3.10+
 
 ```bash
 pip install -r requirements.txt
