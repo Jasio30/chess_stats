@@ -167,6 +167,7 @@ class DisplayConfig:
     show_accuracy: bool = True
     show_winrate: bool = True
     show_updated: bool = True
+    show_flash: bool = True
 
     def normalized(self) -> "DisplayConfig":
         return DisplayConfig(
@@ -180,6 +181,7 @@ class DisplayConfig:
             show_accuracy=bool(self.show_accuracy),
             show_winrate=bool(self.show_winrate),
             show_updated=bool(self.show_updated),
+            show_flash=bool(self.show_flash),
         )
 
 
@@ -309,6 +311,7 @@ class AppConfig:
             show_accuracy=bool(display_raw.get("show_accuracy", True)),
             show_winrate=bool(display_raw.get("show_winrate", True)),
             show_updated=bool(display_raw.get("show_updated", True)),
+            show_flash=bool(display_raw.get("show_flash", True)),
         )
 
         api_raw = raw.get("api") or {}

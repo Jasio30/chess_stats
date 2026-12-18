@@ -30,6 +30,7 @@
     accuracy: parseBoolParam("show_accuracy"),
     winrate: parseBoolParam("show_winrate"),
     updated: parseBoolParam("show_updated"),
+    flash: parseBoolParam("show_flash"),
   };
 
   let currentVersion = null;
@@ -498,11 +499,16 @@
     const isSeparate = mode === "separate" && tcCount >= 2;
     const isCombinedMulti = mode === "combined" && tcCount >= 2;
 
+    const disp = (data && data.display) || {};
+    const flashEnabled =
+      sectionOverrides.flash !== null ? sectionOverrides.flash : disp.show_flash !== false;
+
     const rootEl = document.querySelector("[data-cs-root]");
     if (rootEl) {
       rootEl.classList.toggle("cs-mode-separate", isSeparate);
       rootEl.classList.toggle("cs-mode-combined", isCombinedMulti);
       rootEl.classList.toggle("cs-mode-auto", mode === "auto");
+      rootEl.classList.toggle("cs-no-flash", !flashEnabled);
       getPrimaryHeadlineBlocks(rootEl).forEach(function (block) {
         block.classList.toggle("cs-sep-hidden", isSeparate);
       });
@@ -653,8 +659,8 @@
       el.textContent = data.mock ? "PREVIEW DATA" : new Date().toLocaleTimeString();
     });
 
-    // Flash on newly completed game
-    if (initialized && p.last_game_id && p.last_game_id !== lastGameId) {
+    // Flash on newly completed live game (never on mock polls or when disabled)
+    if (!data.mock && flashEnabled && initialized && p.last_game_id && p.last_game_id !== lastGameId) {
       triggerFlash(p.last_outcome);
     }
     if (p.last_game_id) {

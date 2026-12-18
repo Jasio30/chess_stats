@@ -341,3 +341,9 @@ body {
 .cs-flash-draw {
   animation: csFlashDraw 1.1s ease-out;
 }
+
+.cs-no-flash.cs-flash-win,
+.cs-no-flash.cs-flash-loss,
+.cs-no-flash.cs-flash-draw {
+  animation: none !important;
+}

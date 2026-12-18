@@ -270,6 +270,7 @@ class TestServerAndPresets(unittest.TestCase):
         )
         self.assertIn(".cs-mode-separate .cs-tc-pill", css_text)
         self.assertIn(".cs-sep-hidden", css_text)
+        self.assertIn(".cs-no-flash", css_text)
         padding_match = re.search(r"\.cs-stage\s*\{[^}]*padding:\s*(\d+)px", css_text)
         self.assertIsNotNone(padding_match)
         self.assertGreaterEqual(int(padding_match.group(1)), 20)
@@ -283,6 +284,8 @@ class TestServerAndPresets(unittest.TestCase):
         self.assertIn("cs-sep-hidden", js_text)
         self.assertIn("cs-tc-card", js_text)
         self.assertIn("getPrimaryHeadlineBlocks", js_text)
+        self.assertIn("show_flash", js_text)
+        self.assertIn("cs-no-flash", js_text)
 
         st_gal, gal_text, _ = self._get("/gallery")
         self.assertEqual(st_gal, 200)

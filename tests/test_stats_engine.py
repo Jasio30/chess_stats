@@ -178,10 +178,14 @@ class TestStatsEngine(unittest.TestCase):
 
     def test_mock_snapshot_generation(self) -> None:
         snap = build_mock_snapshot(AppConfig())
+        snap2 = build_mock_snapshot(AppConfig())
         self.assertTrue(snap["mock"])
+        self.assertTrue(snap["display"]["show_flash"])
         self.assertGreater(snap["primary"]["total_games"], 0)
         self.assertTrue(snap["goal"]["enabled"])
         self.assertIn("blitz", snap["time_controls"])
+        self.assertEqual(snap["primary"]["last_game_id"], snap2["primary"]["last_game_id"])
+        self.assertTrue(str(snap["primary"]["last_game_id"]).endswith(":1767268200"))
 
     def test_zero_game_selected_tcs_does_not_leak_to_unchecked_blitz(self) -> None:
         cfg = AppConfig(

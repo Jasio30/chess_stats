@@ -38,6 +38,7 @@ DRAW_RESULTS: frozenset[str] = frozenset(
         "draw",
     }
 )
+_MOCK_ANCHOR_TS: int = 1767268800
 
 
 def classify_result(result_code: str) -> Optional[str]:
@@ -707,6 +708,7 @@ def build_session_snapshot(
         "show_accuracy": cfg.display.show_accuracy,
         "show_winrate": cfg.display.show_winrate,
         "show_updated": cfg.display.show_updated,
+        "show_flash": cfg.display.show_flash,
     }
 
     return {
@@ -841,25 +843,25 @@ def sanitize_snapshot_for_client(snapshot: dict[str, Any]) -> dict[str, Any]:
 def build_mock_snapshot(config: Optional[AppConfig] = None) -> dict[str, Any]:
     """Generate rich realistic showcase stats for Style Gallery and preview mode."""
     cfg = (config or AppConfig()).normalized()
-    now_ts = int(datetime.now(timezone.utc).timestamp())
+    anchor_ts = _MOCK_ANCHOR_TS
 
     mock_games = [
-        GameRecord("https://chess.com/g/1", "hikaru_fan", now_ts - 5400, "rapid", "chess", True, "white", "win", "win", 1918, "opp1", 1905, 91.2),
-        GameRecord("https://chess.com/g/2", "hikaru_fan", now_ts - 4800, "rapid", "chess", True, "black", "resigned", "loss", 1910, "opp2", 1924, 82.5),
-        GameRecord("https://chess.com/g/3", "hikaru_fan", now_ts - 4200, "bullet", "chess", True, "white", "win", "win", 1788, "opp3", 1775, 86.4),
-        GameRecord("https://chess.com/g/4", "hikaru_fan", now_ts - 3900, "bullet", "chess", True, "black", "win", "win", 1795, "opp4", 1790, 89.1),
-        GameRecord("https://chess.com/g/5", "hikaru_fan", now_ts - 3600, "blitz", "chess", True, "white", "win", "win", 1821, "opp5", 1810, 90.3),
-        GameRecord("https://chess.com/g/6", "hikaru_fan", now_ts - 3200, "blitz", "chess", True, "black", "agreed", "draw", 1821, "opp6", 1825, 88.0),
-        GameRecord("https://chess.com/g/7", "hikaru_fan", now_ts - 2800, "blitz", "chess", True, "white", "checkmated", "loss", 1813, "opp7", 1802, 79.4),
-        GameRecord("https://chess.com/g/8", "hikaru_fan", now_ts - 2400, "blitz", "chess", True, "black", "win", "win", 1822, "opp8", 1835, 92.6),
-        GameRecord("https://chess.com/g/9", "hikaru_fan", now_ts - 1800, "blitz", "chess", True, "white", "win", "win", 1830, "opp9", 1828, 89.7),
-        GameRecord("https://chess.com/g/10", "hikaru_fan", now_ts - 1200, "blitz", "chess", True, "black", "win", "win", 1836, "opp10", 1819, 91.5),
-        GameRecord("https://chess.com/g/11", "hikaru_fan", now_ts - 600, "blitz", "chess", True, "white", "win", "win", 1842, "opp11", 1845, 93.1),
+        GameRecord("https://chess.com/g/1", "hikaru_fan", anchor_ts - 5400, "rapid", "chess", True, "white", "win", "win", 1918, "opp1", 1905, 91.2),
+        GameRecord("https://chess.com/g/2", "hikaru_fan", anchor_ts - 4800, "rapid", "chess", True, "black", "resigned", "loss", 1910, "opp2", 1924, 82.5),
+        GameRecord("https://chess.com/g/3", "hikaru_fan", anchor_ts - 4200, "bullet", "chess", True, "white", "win", "win", 1788, "opp3", 1775, 86.4),
+        GameRecord("https://chess.com/g/4", "hikaru_fan", anchor_ts - 3900, "bullet", "chess", True, "black", "win", "win", 1795, "opp4", 1790, 89.1),
+        GameRecord("https://chess.com/g/5", "hikaru_fan", anchor_ts - 3600, "blitz", "chess", True, "white", "win", "win", 1821, "opp5", 1810, 90.3),
+        GameRecord("https://chess.com/g/6", "hikaru_fan", anchor_ts - 3200, "blitz", "chess", True, "black", "agreed", "draw", 1821, "opp6", 1825, 88.0),
+        GameRecord("https://chess.com/g/7", "hikaru_fan", anchor_ts - 2800, "blitz", "chess", True, "white", "checkmated", "loss", 1813, "opp7", 1802, 79.4),
+        GameRecord("https://chess.com/g/8", "hikaru_fan", anchor_ts - 2400, "blitz", "chess", True, "black", "win", "win", 1822, "opp8", 1835, 92.6),
+        GameRecord("https://chess.com/g/9", "hikaru_fan", anchor_ts - 1800, "blitz", "chess", True, "white", "win", "win", 1830, "opp9", 1828, 89.7),
+        GameRecord("https://chess.com/g/10", "hikaru_fan", anchor_ts - 1200, "blitz", "chess", True, "black", "win", "win", 1836, "opp10", 1819, 91.5),
+        GameRecord("https://chess.com/g/11", "hikaru_fan", anchor_ts - 600, "blitz", "chess", True, "white", "win", "win", 1842, "opp11", 1845, 93.1),
     ]
     before_games = [
-        GameRecord("https://chess.com/g/b1", "hikaru_fan", now_ts - 90000, "blitz", "chess", True, "white", "win", "win", 1814, "opp0", 1801, 88.0),
-        GameRecord("https://chess.com/g/b2", "hikaru_fan", now_ts - 90000, "bullet", "chess", True, "white", "win", "win", 1781, "opp0", 1770, 85.0),
-        GameRecord("https://chess.com/g/b3", "hikaru_fan", now_ts - 90000, "rapid", "chess", True, "white", "win", "win", 1916, "opp0", 1900, 90.0),
+        GameRecord("https://chess.com/g/b1", "hikaru_fan", anchor_ts - 90000, "blitz", "chess", True, "white", "win", "win", 1814, "opp0", 1801, 88.0),
+        GameRecord("https://chess.com/g/b2", "hikaru_fan", anchor_ts - 90000, "bullet", "chess", True, "white", "win", "win", 1781, "opp0", 1770, 85.0),
+        GameRecord("https://chess.com/g/b3", "hikaru_fan", anchor_ts - 90000, "rapid", "chess", True, "white", "win", "win", 1916, "opp0", 1900, 90.0),
     ]
 
     from chess_stats_app.config import AccountConfig, GoalConfig
@@ -873,7 +875,7 @@ def build_mock_snapshot(config: Optional[AppConfig] = None) -> dict[str, Any]:
         mock_cfg.accounts = [mock_acc]
     else:
         mock_cfg.accounts = [AccountConfig(username="hikaru_fan", label="Main Account", enabled=True)]
-    mock_cfg.start_datetime = datetime.fromtimestamp(now_ts - 7200).strftime("%Y-%m-%d %H:%M")
+    mock_cfg.start_datetime = datetime.fromtimestamp(anchor_ts - 7200).strftime("%Y-%m-%d %H:%M")
     mock_cfg.goal = GoalConfig(
         enabled=True,
         title="Road to 1900",

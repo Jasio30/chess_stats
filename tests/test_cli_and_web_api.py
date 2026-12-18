@@ -84,6 +84,7 @@ class TestWebStudioApi(unittest.TestCase):
                 self.assertNotIn("set-legacy-url", html)
                 self.assertNotIn("Legacy Overlay", html)
                 self.assertIn('id="tos-details"', html)
+                self.assertIn('data-display-key="show_flash"', html)
 
         st_ico, raw_ico, _ = self._request("/favicon.ico")
         self.assertIn(st_ico, (200, 204))
@@ -113,19 +114,25 @@ class TestWebStudioApi(unittest.TestCase):
         initial_ver = self.tracker.get_version()
 
         # Partial display update
-        st, raw, _ = self._request("/api/config", method="POST", body={"display": {"scale": 1.85, "show_form": False}})
+        st, raw, _ = self._request(
+            "/api/config",
+            method="POST",
+            body={"display": {"scale": 1.85, "show_form": False, "show_flash": False}},
+        )
         self.assertEqual(st, 200)
         res = json.loads(raw.decode("utf-8"))
         self.assertTrue(res["ok"])
         self.assertGreater(res["version"], initial_ver)
         self.assertEqual(res["config"]["display"]["scale"], 1.85)
         self.assertFalse(res["config"]["display"]["show_form"])
+        self.assertFalse(res["config"]["display"]["show_flash"])
         self.assertTrue(res["port_restart_required"])  # 8001 != ephemeral port 0
 
         # Verify persisted to user_prefs.json
         on_disk = load_config(get_prefs_path())
         self.assertEqual(on_disk.display.scale, 1.85)
         self.assertFalse(on_disk.display.show_form)
+        self.assertFalse(on_disk.display.show_flash)
 
         # Invalid start_datetime returns 400
         with self.assertRaises(HTTPError) as err_ctx:

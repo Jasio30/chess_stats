@@ -307,7 +307,7 @@
         ].join("|");
         if (prevKey !== null && prevKey !== key) {
           var root = document.getElementById("eink-root");
-          if (root) {
+          if (root && !(data && data.mock) && !root.classList.contains("cs-no-flash")) {
             root.classList.remove("eink-refresh");
             void root.offsetWidth;
             root.classList.add("eink-refresh");
