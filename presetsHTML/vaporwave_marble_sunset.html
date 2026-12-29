@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Vaporwave Mallsoft</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700&family=Space+Mono:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .vapor-card {
+      --cs-win: #05ffa1;
+      --cs-draw: #fffb96;
+      --cs-loss: #ff71ce;
+      --cs-rating: #01cdfe;
+
+      font-family: 'Space Mono', monospace;
+      background:
+        repeating-linear-gradient(90deg, rgba(1, 205, 254, 0.08) 0 1px, transparent 1px 22px),
+        repeating-linear-gradient(0deg, rgba(255, 113, 206, 0.08) 0 1px, transparent 1px 22px),
+        linear-gradient(155deg, #2b124c 0%, #4d1b6e 56%, #69277a 100%);
+      color: #fff8ff;
+      border: 2px solid #ff71ce;
+      box-shadow: 5px 5px 0 #01cdfe, 0 14px 36px rgba(18, 6, 36, 0.72);
+      min-width: 404px;
+      max-width: 468px;
+      display: inline-flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .vapor-titlebar {
+      background: linear-gradient(90deg, #ff71ce 0%, #b967ff 55%, #01cdfe 100%);
+      color: #1f0a38;
+      padding: 4px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      border-bottom: 2px solid #1f0a38;
+    }
+    .vapor-ident {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .vapor-title-badge {
+      background: #1f0a38;
+      color: #05ffa1;
+      font-size: 9px;
+      padding: 0 5px;
+    }
+    .vapor-tc {
+      background: #1f0a38;
+      color: #fffb96;
+      padding: 1px 6px;
+      font-size: 9.5px;
+    }
+    .vapor-body {
+      padding: 12px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .vapor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.4fr;
+      gap: 7px;
+    }
+    .vapor-tile {
+      background: rgba(20, 8, 38, 0.62);
+      border: 1.5px solid #01cdfe;
+      padding: 7px 5px;
+      text-align: center;
+    }
+    .vapor-tile.is-elo {
+      border-color: #ff71ce;
+      background: rgba(255, 113, 206, 0.14);
+    }
+    .vapor-lbl {
+      display: block;
+      font-size: 8.5px;
+      color: #e9d5ff;
+      letter-spacing: 0.9px;
+    }
+    .vapor-val {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+    .vapor-w { color: #05ffa1; text-shadow: 0 0 8px rgba(5, 255, 161, 0.55); }
+    .vapor-d { color: #fffb96; }
+    .vapor-l { color: #ff71ce; text-shadow: 0 0 8px rgba(255, 113, 206, 0.55); }
+    .vapor-r { color: #01cdfe; text-shadow: 0 0 8px rgba(1, 205, 254, 0.6); }
+    .vapor-chg {
+      font-family: 'Space Mono', monospace;
+      font-size: 10.5px;
+      margin-left: 2px;
+    }
+    .vapor-chg:empty { display: none; }
+
+    .vapor-ratio {
+      height: 6px;
+      width: 100%;
+      background: rgba(18, 6, 36, 0.78);
+      border: 1px solid #b967ff;
+      display: flex;
+      overflow: hidden;
+    }
+    .vapor-seg { height: 100%; transition: width 0.5s ease; }
+    .vapor-bw { background: #05ffa1; }
+    .vapor-bd { background: #fffb96; }
+    .vapor-bl { background: #ff71ce; }
+
+    .vapor-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 7px;
+      font-size: 10px;
+      color: #f3e8ff;
+    }
+    .vapor-streak {
+      background: rgba(5, 255, 161, 0.16);
+      border: 1px solid #05ffa1;
+      color: #05ffa1;
+      padding: 1px 7px;
+    }
+    .vapor-goal {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10px;
+    }
+    .vapor-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .vapor-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-size: 9px;
+      color: #e9d5ff;
+      border-top: 1px solid rgba(1, 205, 254, 0.35);
+      padding-top: 5px;
+    }
+
+    .vapor-card .cs-dot { border-radius: 2px; border: 1px solid #1f0a38; box-shadow: none; }
+    .vapor-card .cs-dot-win { background: #05ffa1; color: #1f0a38; }
+    .vapor-card .cs-dot-draw { background: #fffb96; color: #1f0a38; }
+    .vapor-card .cs-dot-loss { background: #ff71ce; color: #1f0a38; }
+
+    .vapor-card .cs-tc-pill,
+    .vapor-card .cs-acc-pill {
+      background: rgba(20, 8, 38, 0.68);
+      border: 1px solid #b967ff;
+      border-radius: 2px;
+      color: #fff8ff;
+    }
+    .vapor-card .cs-tc-pill.is-active,
+    .vapor-card .cs-acc-pill.is-active {
+      border-color: #01cdfe;
+      background: rgba(1, 205, 254, 0.18);
+      box-shadow: 0 0 8px rgba(1, 205, 254, 0.35);
+    }
+    .vapor-card .cs-tc-rtg { font-family: 'Orbitron', sans-serif; color: #01cdfe; }
+    .vapor-card .cs-tc-live-dot { background: #05ffa1; box-shadow: 0 0 6px #05ffa1; }
+    .vapor-card .cs-tc-ratio { background: rgba(18, 6, 36, 0.8); border-radius: 0; height: 4px; }
+    .vapor-card .cs-tc-bar-w { background: #05ffa1; }
+    .vapor-card .cs-tc-bar-d { background: #fffb96; }
+    .vapor-card .cs-tc-bar-l { background: #ff71ce; }
+    .vapor-card .cs-goal-track {
+      background: rgba(18, 6, 36, 0.8);
+      border: 1px solid #01cdfe;
+      border-radius: 0;
+      height: 7px;
+    }
+    .vapor-card .cs-goal-fill {
+      background: linear-gradient(90deg, #ff71ce, #b967ff, #01cdfe, #05ffa1);
+      border-radius: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="vapor-card" data-cs-root>
+      <div class="vapor-titlebar" data-cs-section="header">
+        <div class="vapor-ident">
+          <span class="vapor-title-badge cs-hidden" data-cs="account-title"></span>
+          <span data-cs="account-name">チェス // STAT</span>
+        </div>
+        <span class="vapor-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="vapor-body">
+        <div class="vapor-grid">
+          <div class="vapor-tile">
+            <span class="vapor-lbl">WIN</span>
+            <div id="wins" class="vapor-val vapor-w cs-num" data-cs="wins">0</div>
+          </div>
+          <div class="vapor-tile">
+            <span class="vapor-lbl">DRW</span>
+            <div id="draws" class="vapor-val vapor-d cs-num" data-cs="draws">0</div>
+          </div>
+          <div class="vapor-tile">
+            <span class="vapor-lbl">LSS</span>
+            <div id="losses" class="vapor-val vapor-l cs-num" data-cs="losses">0</div>
+          </div>
+          <div class="vapor-tile is-elo">
+            <span class="vapor-lbl">ELO</span>
+            <div class="vapor-val vapor-r">
+              <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="vapor-chg cs-num" data-cs="rating-change"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="vapor-ratio">
+          <div id="bar-win" class="vapor-seg vapor-bw" data-cs="ratio-win"></div>
+          <div id="bar-draw" class="vapor-seg vapor-bd" data-cs="ratio-draw"></div>
+          <div id="bar-loss" class="vapor-seg vapor-bl" data-cs="ratio-loss"></div>
+        </div>
+
+        <div class="vapor-meta" data-cs-group>
+          <span class="vapor-streak" data-cs-section="streak" data-cs="streak">No Streak</span>
+          <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+          <span data-cs-section="accuracy">AC <span class="cs-num" data-cs="accuracy">--</span></span>
+          <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+        </div>
+
+        <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+        <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+        <div class="vapor-goal" data-cs-section="goal">
+          <div class="vapor-goal-top">
+            <span data-cs="goal-title">AESTHETIC</span>
+            <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-pct">0%</span></span>
+          </div>
+          <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+        </div>
+
+        <div class="vapor-foot" data-cs-section="updated">
+          <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

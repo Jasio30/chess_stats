@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Velvet Chess Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .velvet-card {
+      --cs-win: #6ee7b7;
+      --cs-draw: #e8dcc0;
+      --cs-loss: #f87171;
+      --cs-rating: #e7c677;
+
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(216, 180, 100, 0.14) 0%, transparent 58%),
+        linear-gradient(165deg, #103224 0%, #0a2218 58%, #071711 100%);
+      color: #f3ead3;
+      border: 2px solid #d8b464;
+      border-radius: 16px;
+      padding: 4px;
+      min-width: 396px;
+      max-width: 458px;
+      display: inline-block;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+    }
+    .velvet-inner {
+      border: 1px solid rgba(216, 180, 100, 0.45);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .velvet-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid rgba(216, 180, 100, 0.34);
+    }
+    .velvet-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .velvet-crown {
+      width: 24px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+    .velvet-title-badge {
+      background: linear-gradient(135deg, #ecd08b, #b98b34);
+      color: #091d14;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.6px;
+    }
+    .velvet-name {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: #f6e7be;
+      letter-spacing: 0.4px;
+    }
+    .velvet-tc {
+      background: rgba(216, 180, 100, 0.14);
+      border: 1px solid rgba(216, 180, 100, 0.62);
+      color: #f0d38d;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .velvet-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.4fr;
+      gap: 8px;
+    }
+    .velvet-tile {
+      background: rgba(5, 18, 12, 0.6);
+      border: 1px solid rgba(216, 180, 100, 0.35);
+      border-radius: 10px;
+      padding: 7px 6px;
+      text-align: center;
+    }
+    .velvet-tile.is-elo {
+      background: rgba(216, 180, 100, 0.1);
+      border-color: rgba(216, 180, 100, 0.62);
+    }
+    .velvet-lbl {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #c7b88d;
+    }
+    .velvet-val {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 27px;
+      font-weight: 700;
+      line-height: 1.05;
+      margin-top: 2px;
+    }
+    .velvet-w { color: #6ee7b7; }
+    .velvet-d { color: #f3ead3; }
+    .velvet-l { color: #f87171; }
+    .velvet-r { color: #f5db95; }
+    .velvet-chg {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      margin-left: 3px;
+    }
+    .velvet-chg:empty { display: none; }
+
+    .velvet-ratio {
+      height: 5px;
+      width: 100%;
+      background: rgba(216, 180, 100, 0.16);
+      border: 1px solid rgba(216, 180, 100, 0.32);
+      border-radius: 999px;
+      display: flex;
+      overflow: hidden;
+    }
+    .velvet-seg { height: 100%; transition: width 0.55s ease; }
+    .velvet-bw { background: #6ee7b7; }
+    .velvet-bd { background: #d8c89e; }
+    .velvet-bl { background: #ef4444; }
+
+    .velvet-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #e4d5ad;
+    }
+    .velvet-streak {
+      background: rgba(216, 180, 100, 0.12);
+      border: 1px solid rgba(216, 180, 100, 0.45);
+      color: #f5db95;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .velvet-goal {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: rgba(5, 18, 12, 0.5);
+      border: 1px solid rgba(216, 180, 100, 0.32);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #e8dab6;
+    }
+    .velvet-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .velvet-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-size: 9.5px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #b7a474;
+      border-top: 1px solid rgba(216, 180, 100, 0.24);
+      padding-top: 6px;
+    }
+
+    .velvet-card .cs-dot { border: 1px solid rgba(216, 180, 100, 0.45); box-shadow: none; }
+    .velvet-card .cs-dot-win { background: #6ee7b7; color: #052216; }
+    .velvet-card .cs-dot-draw { background: #e8dcc0; color: #16221b; }
+    .velvet-card .cs-dot-loss { background: #f87171; color: #2a0707; }
+
+    .velvet-card .cs-tc-pill,
+    .velvet-card .cs-acc-pill {
+      background: rgba(5, 18, 12, 0.65);
+      border: 1px solid rgba(216, 180, 100, 0.35);
+      border-radius: 8px;
+      color: #f3ead3;
+    }
+    .velvet-card .cs-tc-pill.is-active,
+    .velvet-card .cs-acc-pill.is-active {
+      border-color: #f0d38d;
+      background: rgba(216, 180, 100, 0.16);
+      box-shadow: none;
+    }
+    .velvet-card.cs-mode-separate .cs-tc-pill {
+      padding: 9px 10px;
+      border-radius: 10px;
+    }
+    .velvet-card.cs-mode-separate .cs-tc-pill.is-active {
+      border-color: #f0d38d;
+      box-shadow: 0 0 0 1px rgba(240, 211, 141, 0.35);
+    }
+    .velvet-card .cs-tc-name { color: #d8c28b; opacity: 1; }
+    .velvet-card .cs-tc-rtg { color: #f5db95; font-family: 'Cormorant Garamond', Georgia, serif; }
+    .velvet-card .cs-tc-live-dot { background: #f0d38d; box-shadow: 0 0 6px rgba(240, 211, 141, 0.6); }
+    .velvet-card .cs-tc-ratio { background: rgba(216, 180, 100, 0.15); height: 4px; }
+    .velvet-card .cs-tc-bar-w { background: #6ee7b7; }
+    .velvet-card .cs-tc-bar-d { background: #d8c89e; }
+    .velvet-card .cs-tc-bar-l { background: #ef4444; }
+    .velvet-card .cs-goal-track {
+      background: rgba(216, 180, 100, 0.16);
+      height: 6px;
+    }
+    .velvet-card .cs-goal-fill {
+      background: linear-gradient(90deg, #b58932, #f5db95);
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="velvet-card" data-cs-root>
+      <div class="velvet-inner">
+        <div class="velvet-hdr" data-cs-section="header">
+          <div class="velvet-brand">
+            <svg class="velvet-crown" viewBox="0 0 28 22" fill="none" aria-hidden="true">
+              <path d="M3 18L1.5 6.5L8.5 11.5L14 3L19.5 11.5L26.5 6.5L25 18H3Z" fill="url(#vcGold)" stroke="#f6e7be" stroke-width="1"/>
+              <rect x="3" y="18.5" width="22" height="2.4" rx="1" fill="#d8b464"/>
+              <defs>
+                <linearGradient id="vcGold" x1="2" y1="3" x2="26" y2="18" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#f6e7be"/>
+                  <stop offset="1" stop-color="#b98b34"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <span class="velvet-title-badge cs-hidden" data-cs="account-title"></span>
+            <span class="velvet-name" data-cs="account-name">Velvet Parlor</span>
+          </div>
+          <span class="velvet-tc" data-cs="active-tc">BLITZ</span>
+        </div>
+
+        <div class="velvet-stats">
+          <div class="velvet-tile">
+            <span class="velvet-lbl">Wins</span>
+            <div id="wins" class="velvet-val velvet-w cs-num" data-cs="wins">0</div>
+          </div>
+          <div class="velvet-tile">
+            <span class="velvet-lbl">Draws</span>
+            <div id="draws" class="velvet-val velvet-d cs-num" data-cs="draws">0</div>
+          </div>
+          <div class="velvet-tile">
+            <span class="velvet-lbl">Losses</span>
+            <div id="losses" class="velvet-val velvet-l cs-num" data-cs="losses">0</div>
+          </div>
+          <div class="velvet-tile is-elo">
+            <span class="velvet-lbl">Rating</span>
+            <div class="velvet-val velvet-r">
+              <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="velvet-chg cs-num" data-cs="rating-change"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="velvet-ratio">
+          <div id="bar-win" class="velvet-seg velvet-bw" data-cs="ratio-win"></div>
+          <div id="bar-draw" class="velvet-seg velvet-bd" data-cs="ratio-draw"></div>
+          <div id="bar-loss" class="velvet-seg velvet-bl" data-cs="ratio-loss"></div>
+        </div>
+
+        <div class="velvet-meta" data-cs-group>
+          <span class="velvet-streak" data-cs-section="streak" data-cs="streak">No Streak</span>
+          <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+          <span data-cs-section="accuracy">ACC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+          <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+        </div>
+
+        <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+        <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+        <div class="velvet-goal" data-cs-section="goal">
+          <div class="velvet-goal-top">
+            <span data-cs="goal-title">Club Milestone</span>
+            <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-remaining"></span></span>
+          </div>
+          <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+        </div>
+
+        <div class="velvet-foot" data-cs-section="updated">
+          <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

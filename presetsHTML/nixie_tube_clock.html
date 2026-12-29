@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Nixie Tube Display</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .nixie-base {
+      --cs-win: #ff9d42;
+      --cs-draw: #d8b58a;
+      --cs-loss: #ff5533;
+      --cs-rating: #ff7a18;
+
+      font-family: 'Share Tech Mono', monospace;
+      background:
+        repeating-linear-gradient(90deg, rgba(255, 195, 125, 0.03) 0 2px, transparent 2px 7px),
+        linear-gradient(180deg, #352319 0%, #1d120c 100%);
+      color: #f4dcc0;
+      border: 2px solid #9f7139;
+      border-bottom: 5px solid #6d4a22;
+      border-radius: 14px;
+      padding: 13px 16px;
+      min-width: 404px;
+      max-width: 468px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 210, 145, 0.25);
+    }
+    .nixie-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid rgba(196, 144, 78, 0.4);
+    }
+    .nixie-ident {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .nixie-title-badge {
+      background: #c4904e;
+      color: #1b110b;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+    .nixie-name {
+      font-size: 16px;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: #ffe3bc;
+    }
+    .nixie-tc {
+      background: #140d09;
+      border: 1px solid #a8773c;
+      color: #ff9d42;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 10px;
+      letter-spacing: 1px;
+    }
+    .nixie-tubes {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.42fr;
+      gap: 8px;
+    }
+    .nixie-tube {
+      background:
+        radial-gradient(rgba(255, 130, 35, 0.14) 1px, transparent 1.5px) 0 0 / 5px 5px,
+        linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, #140c08 26%, #0c0705 100%);
+      border: 1.5px solid #6b4f34;
+      border-top-color: #c29b70;
+      border-radius: 18px 18px 6px 6px;
+      padding: 8px 5px 6px;
+      text-align: center;
+      box-shadow: inset 0 0 14px rgba(255, 110, 20, 0.22), 0 4px 10px rgba(0, 0, 0, 0.55);
+    }
+    .nixie-lbl {
+      display: block;
+      font-size: 8.5px;
+      color: #c9a377;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .nixie-val {
+      font-family: 'Orbitron', monospace;
+      font-size: 21px;
+      font-weight: 700;
+      color: #ff8c24;
+      text-shadow: 0 0 8px rgba(255, 122, 24, 0.9), 0 0 18px rgba(255, 78, 0, 0.6);
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+    .nixie-l { color: #ff5533; text-shadow: 0 0 8px rgba(255, 85, 51, 0.9); }
+    .nixie-chg {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10.5px;
+      margin-left: 2px;
+    }
+    .nixie-chg:empty { display: none; }
+
+    .nixie-ratio {
+      height: 5px;
+      width: 100%;
+      background: #120b07;
+      border: 1px solid #7d592f;
+      border-radius: 999px;
+      display: flex;
+      overflow: hidden;
+    }
+    .nixie-seg { height: 100%; transition: width 0.5s ease; }
+    .nixie-bw { background: #ff9d42; box-shadow: 0 0 8px #ff7a18; }
+    .nixie-bd { background: #c9a377; }
+    .nixie-bl { background: #ff5533; }
+
+    .nixie-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 7px;
+      font-size: 10.5px;
+      color: #e8cfa9;
+    }
+    .nixie-streak {
+      background: #140d09;
+      border: 1px solid #a8773c;
+      color: #ffb86c;
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+    .nixie-goal {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10px;
+      color: #e8cfa9;
+    }
+    .nixie-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .nixie-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-size: 9.5px;
+      color: #b99367;
+      border-top: 1px solid rgba(196, 144, 78, 0.3);
+      padding-top: 5px;
+    }
+
+    .nixie-base .cs-dot { border: 1px solid #8a6235; box-shadow: 0 0 6px rgba(255, 122, 24, 0.35); }
+    .nixie-base .cs-dot-win { background: #ff9d42; color: #1b110b; }
+    .nixie-base .cs-dot-draw { background: #6b4f34; color: #ffe3bc; }
+    .nixie-base .cs-dot-loss { background: #ff5533; color: #1f0602; }
+
+    .nixie-base .cs-tc-pill,
+    .nixie-base .cs-acc-pill {
+      background: #140d09;
+      border: 1px solid #7d592f;
+      border-radius: 6px;
+      color: #f4dcc0;
+    }
+    .nixie-base .cs-tc-pill.is-active,
+    .nixie-base .cs-acc-pill.is-active {
+      border-color: #ff9d42;
+      background: rgba(255, 122, 24, 0.14);
+      box-shadow: 0 0 10px rgba(255, 122, 24, 0.2);
+    }
+    .nixie-base .cs-tc-rtg { color: #ff9d42; text-shadow: 0 0 6px rgba(255, 122, 24, 0.65); }
+    .nixie-base .cs-tc-live-dot { background: #ff8c24; box-shadow: 0 0 7px #ff7a18; }
+    .nixie-base .cs-tc-ratio { background: #140d09; border: 1px solid #593d20; height: 4px; }
+    .nixie-base .cs-tc-bar-w { background: #ff9d42; }
+    .nixie-base .cs-tc-bar-d { background: #c9a377; }
+    .nixie-base .cs-tc-bar-l { background: #ff5533; }
+    .nixie-base .cs-goal-track {
+      background: #120b07;
+      border: 1px solid #7d592f;
+      height: 6px;
+    }
+    .nixie-base .cs-goal-fill {
+      background: linear-gradient(90deg, #e85d04, #ff9d42);
+      box-shadow: 0 0 8px rgba(255, 122, 24, 0.55);
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="nixie-base" data-cs-root>
+      <div class="nixie-hdr" data-cs-section="header">
+        <div class="nixie-ident">
+          <span class="nixie-title-badge cs-hidden" data-cs="account-title"></span>
+          <span class="nixie-name" data-cs="account-name">IN-18 Nixie</span>
+        </div>
+        <span class="nixie-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="nixie-tubes">
+        <div class="nixie-tube">
+          <span class="nixie-lbl">Wins</span>
+          <div id="wins" class="nixie-val cs-num" data-cs="wins">0</div>
+        </div>
+        <div class="nixie-tube">
+          <span class="nixie-lbl">Draws</span>
+          <div id="draws" class="nixie-val cs-num" data-cs="draws">0</div>
+        </div>
+        <div class="nixie-tube">
+          <span class="nixie-lbl">Losses</span>
+          <div id="losses" class="nixie-val nixie-l cs-num" data-cs="losses">0</div>
+        </div>
+        <div class="nixie-tube">
+          <span class="nixie-lbl">Rating</span>
+          <div class="nixie-val">
+            <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="nixie-chg cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="nixie-ratio">
+        <div id="bar-win" class="nixie-seg nixie-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="nixie-seg nixie-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="nixie-seg nixie-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="nixie-meta" data-cs-group>
+        <span class="nixie-streak" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+        <span data-cs-section="accuracy">AC <span class="cs-num" data-cs="accuracy">--</span></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="nixie-goal" data-cs-section="goal">
+        <div class="nixie-goal-top">
+          <span data-cs="goal-title">Filament Goal</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-pct">0%</span></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="nixie-foot" data-cs-section="updated">
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

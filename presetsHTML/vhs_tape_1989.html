@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>VHS Tape 1989</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .vhs-bar {
+      --cs-win: #7ef9a0;
+      --cs-draw: #ffffff;
+      --cs-loss: #ff5e7e;
+      --cs-rating: #fff07c;
+
+      font-family: 'VT323', monospace;
+      background:
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px),
+        rgba(10, 12, 22, 0.84);
+      color: #f8fafc;
+      border: 1.5px solid rgba(255, 255, 255, 0.42);
+      border-radius: 4px;
+      padding: 10px 16px;
+      min-width: 530px;
+      max-width: 650px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 6px;
+      text-shadow: -1.5px 0 rgba(255, 45, 85, 0.55), 1.5px 0 rgba(0, 230, 255, 0.55);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72);
+    }
+    .vhs-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .vhs-ident {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      font-size: 24px;
+      line-height: 1;
+    }
+    .vhs-play {
+      color: #7ef9a0;
+      font-size: 22px;
+      letter-spacing: 1px;
+    }
+    .vhs-title-badge {
+      background: #ffffff;
+      color: #0a0c16;
+      font-size: 16px;
+      padding: 0 5px;
+      text-shadow: none;
+    }
+    .vhs-sp {
+      border: 1.5px solid #ffffff;
+      padding: 0 5px;
+      font-size: 18px;
+      color: #fff07c;
+    }
+    .vhs-scores {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 26px;
+      line-height: 1;
+    }
+    .vhs-w { color: #7ef9a0; }
+    .vhs-d { color: #ffffff; }
+    .vhs-l { color: #ff5e7e; }
+    .vhs-r { color: #fff07c; }
+    .vhs-chg { font-size: 21px; margin-left: 3px; }
+    .vhs-chg:empty { display: none; }
+
+    .vhs-ratio {
+      height: 5px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.16);
+      display: flex;
+      overflow: hidden;
+    }
+    .vhs-seg { height: 100%; transition: width 0.35s linear; }
+    .vhs-bw { background: #7ef9a0; }
+    .vhs-bd { background: #ffffff; }
+    .vhs-bl { background: #ff5e7e; }
+
+    .vhs-lower {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      line-height: 1;
+      color: #e2e8f0;
+    }
+    .vhs-goal {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 17px;
+    }
+    .vhs-bar .cs-goal-track {
+      width: 86px;
+      flex-shrink: 0;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      border-radius: 0;
+    }
+    .vhs-bar .cs-goal-fill {
+      background: #fff07c;
+      border-radius: 0;
+    }
+
+    .vhs-bar .cs-dot { border-radius: 0; border: 1px solid #ffffff; box-shadow: none; text-shadow: none; font-family: monospace; }
+    .vhs-bar .cs-dot-win { background: #7ef9a0; color: #0a0c16; }
+    .vhs-bar .cs-dot-draw { background: #ffffff; color: #0a0c16; }
+    .vhs-bar .cs-dot-loss { background: #ff5e7e; color: #ffffff; }
+
+    .vhs-bar .cs-tc-pill,
+    .vhs-bar .cs-acc-pill {
+      font-family: 'VT323', monospace;
+      font-size: 16px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 2px;
+      color: #f8fafc;
+      text-shadow: none;
+    }
+    .vhs-bar .cs-tc-pill.is-active,
+    .vhs-bar .cs-acc-pill.is-active {
+      border-color: #7ef9a0;
+      background: rgba(126, 249, 160, 0.16);
+      box-shadow: none;
+    }
+    .vhs-bar .cs-tc-rtg { color: #fff07c; }
+    .vhs-bar .cs-tc-live-dot { background: #ff5e7e; border-radius: 0; box-shadow: none; }
+    .vhs-bar .cs-tc-ratio { background: rgba(255, 255, 255, 0.2); border-radius: 0; height: 4px; }
+    .vhs-bar .cs-tc-bar-w { background: #7ef9a0; }
+    .vhs-bar .cs-tc-bar-d { background: #ffffff; }
+    .vhs-bar .cs-tc-bar-l { background: #ff5e7e; }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="vhs-bar" data-cs-root>
+      <div class="vhs-top">
+        <div class="vhs-ident" data-cs-section="header">
+          <span class="vhs-play">▶ PLAY</span>
+          <span class="vhs-title-badge cs-hidden" data-cs="account-title"></span>
+          <span data-cs="account-name">TAPE-1989</span>
+          <span class="vhs-sp" data-cs="active-tc">BLITZ</span>
+        </div>
+        <div class="vhs-scores cs-num">
+          <span class="vhs-w"><span id="wins" data-cs="wins">0</span>W</span>
+          <span class="vhs-d"><span id="draws" data-cs="draws">0</span>D</span>
+          <span class="vhs-l"><span id="losses" data-cs="losses">0</span>L</span>
+          <span style="opacity:0.4;">|</span>
+          <span class="vhs-r"><span id="rating" data-cs="rating">----</span><span id="rating-change" class="vhs-chg" data-cs="rating-change"></span></span>
+        </div>
+      </div>
+
+      <div class="vhs-ratio">
+        <div id="bar-win" class="vhs-seg vhs-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="vhs-seg vhs-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="vhs-seg vhs-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="vhs-lower" data-cs-group>
+        <span data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+        <span data-cs-section="accuracy">AC <span class="cs-num" data-cs="accuracy">--</span></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+        <div class="vhs-goal" data-cs-section="goal">
+          <span data-cs="goal-title">TRK</span>
+          <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+          <span class="cs-num" data-cs="goal-numbers">---- / 2000</span>
+        </div>
+        <span id="updated" class="cs-num" data-cs-section="updated" data-cs="updated">00:00:00</span>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+    </div>
+  </div>
+</body>
+</html>

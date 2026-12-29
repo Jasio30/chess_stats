@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tactile Synth Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@700&family=Inter:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .op1-deck {
+      --cs-win: #38e88c;
+      --cs-draw: #e5e7eb;
+      --cs-loss: #ff5b3b;
+      --cs-rating: #35c5ff;
+
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: linear-gradient(180deg, #eceef1 0%, #dfe2e7 100%);
+      color: #202329;
+      border: 1.5px solid #b9bec7;
+      border-radius: 16px;
+      padding: 13px 15px;
+      min-width: 404px;
+      max-width: 468px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.36), inset 0 2px 0 #ffffff;
+    }
+    .op1-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .op1-ident {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .op1-title-badge {
+      background: #202329;
+      color: #ffffff;
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .op1-name {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      color: #202329;
+    }
+    .op1-knobs {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .op1-knob {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(0, 0, 0, 0.18);
+      box-shadow: inset 0 -2px 2px rgba(0, 0, 0, 0.22), 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+    .op1-knob.k1 { background: #35c5ff; }
+    .op1-knob.k2 { background: #38e88c; }
+    .op1-knob.k3 { background: #f8fafc; }
+    .op1-knob.k4 { background: #ff5b3b; }
+    .op1-tc {
+      font-family: 'Space Mono', monospace;
+      font-size: 9.5px;
+      background: #d3d7de;
+      color: #202329;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .op1-oled {
+      background: #0a0b0e;
+      color: #f3f4f6;
+      border: 2px solid #2a2e36;
+      border-radius: 9px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.8);
+    }
+    .op1-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.4fr;
+      gap: 8px;
+      align-items: center;
+    }
+    .op1-cell {
+      border-left: 2px solid #2c313c;
+      padding-left: 7px;
+    }
+    .op1-cell.is-w { border-left-color: #38e88c; }
+    .op1-cell.is-d { border-left-color: #e5e7eb; }
+    .op1-cell.is-l { border-left-color: #ff5b3b; }
+    .op1-cell.is-r { border-left-color: #35c5ff; }
+    .op1-lbl {
+      display: block;
+      font-family: 'Space Mono', monospace;
+      font-size: 8.5px;
+      color: #8b92a0;
+      text-transform: uppercase;
+    }
+    .op1-val {
+      font-family: 'Space Mono', monospace;
+      font-size: 21px;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+    .op1-w { color: #38e88c; }
+    .op1-d { color: #f3f4f6; }
+    .op1-l { color: #ff5b3b; }
+    .op1-r { color: #35c5ff; }
+    .op1-chg {
+      font-size: 10.5px;
+      margin-left: 2px;
+    }
+    .op1-chg:empty { display: none; }
+
+    .op1-ratio {
+      height: 5px;
+      width: 100%;
+      background: #1b1e25;
+      border-radius: 999px;
+      display: flex;
+      overflow: hidden;
+    }
+    .op1-seg { height: 100%; transition: width 0.5s ease; }
+    .op1-bw { background: #38e88c; }
+    .op1-bd { background: #e5e7eb; }
+    .op1-bl { background: #ff5b3b; }
+
+    .op1-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 7px;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      color: #d1d5db;
+    }
+    .op1-streak {
+      color: #35c5ff;
+      border: 1px solid rgba(53, 197, 255, 0.45);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+    .op1-goal {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: 'Space Mono', monospace;
+      font-size: 9.5px;
+      color: #cbd5e1;
+    }
+    .op1-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .op1-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      color: #6b7280;
+    }
+
+    .op1-deck .cs-dot { border-radius: 999px; box-shadow: none; }
+    .op1-deck .cs-dot-win { background: #38e88c; color: #052214; }
+    .op1-deck .cs-dot-draw { background: #e5e7eb; color: #0a0b0e; }
+    .op1-deck .cs-dot-loss { background: #ff5b3b; color: #260903; }
+
+    .op1-deck .cs-tc-pill,
+    .op1-deck .cs-acc-pill {
+      font-family: 'Space Mono', monospace;
+      background: #13151b;
+      border: 1px solid #2b303c;
+      border-radius: 6px;
+      color: #f3f4f6;
+    }
+    .op1-deck .cs-tc-pill.is-active,
+    .op1-deck .cs-acc-pill.is-active {
+      border-color: #35c5ff;
+      background: rgba(53, 197, 255, 0.14);
+      box-shadow: none;
+    }
+    .op1-deck .cs-tc-rtg { color: #35c5ff; }
+    .op1-deck .cs-tc-live-dot { background: #38e88c; box-shadow: 0 0 6px #38e88c; }
+    .op1-deck .cs-tc-ratio { background: #1e222b; height: 4px; }
+    .op1-deck .cs-tc-bar-w { background: #38e88c; }
+    .op1-deck .cs-tc-bar-d { background: #e5e7eb; }
+    .op1-deck .cs-tc-bar-l { background: #ff5b3b; }
+    .op1-deck .cs-goal-track {
+      background: #1c1f26;
+      height: 5px;
+    }
+    .op1-deck .cs-goal-fill {
+      background: linear-gradient(90deg, #35c5ff, #38e88c);
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="op1-deck" data-cs-root>
+      <div class="op1-top" data-cs-section="header">
+        <div class="op1-ident">
+          <span class="op1-title-badge cs-hidden" data-cs="account-title"></span>
+          <span class="op1-name" data-cs="account-name">OP-64 Synth</span>
+        </div>
+        <div class="op1-knobs" aria-hidden="true">
+          <span class="op1-knob k1"></span>
+          <span class="op1-knob k2"></span>
+          <span class="op1-knob k3"></span>
+          <span class="op1-knob k4"></span>
+        </div>
+        <span class="op1-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="op1-oled">
+        <div class="op1-grid">
+          <div class="op1-cell is-w">
+            <span class="op1-lbl">WIN</span>
+            <div id="wins" class="op1-val op1-w cs-num" data-cs="wins">0</div>
+          </div>
+          <div class="op1-cell is-d">
+            <span class="op1-lbl">DRW</span>
+            <div id="draws" class="op1-val op1-d cs-num" data-cs="draws">0</div>
+          </div>
+          <div class="op1-cell is-l">
+            <span class="op1-lbl">LSS</span>
+            <div id="losses" class="op1-val op1-l cs-num" data-cs="losses">0</div>
+          </div>
+          <div class="op1-cell is-r">
+            <span class="op1-lbl">ELO</span>
+            <div class="op1-val op1-r">
+              <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="op1-chg cs-num" data-cs="rating-change"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="op1-ratio">
+          <div id="bar-win" class="op1-seg op1-bw" data-cs="ratio-win"></div>
+          <div id="bar-draw" class="op1-seg op1-bd" data-cs="ratio-draw"></div>
+          <div id="bar-loss" class="op1-seg op1-bl" data-cs="ratio-loss"></div>
+        </div>
+
+        <div class="op1-meta" data-cs-group>
+          <span class="op1-streak" data-cs-section="streak" data-cs="streak">No Streak</span>
+          <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+          <span data-cs-section="accuracy">AC <span class="cs-num" data-cs="accuracy">--</span></span>
+          <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+        </div>
+
+        <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+        <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+        <div class="op1-goal" data-cs-section="goal">
+          <div class="op1-goal-top">
+            <span data-cs="goal-title">SYNTH TARGET</span>
+            <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-pct">0%</span></span>
+          </div>
+          <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="op1-foot" data-cs-section="updated">
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

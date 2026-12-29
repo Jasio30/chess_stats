@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mechanical Keycap Deck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Inter:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .keycap-case {
+      --cs-win: #10b981;
+      --cs-draw: #d6d3d1;
+      --cs-loss: #ef4444;
+      --cs-rating: #14b8a6;
+
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: #1d2026;
+      color: #e7e5e4;
+      border: 2px solid #0e1014;
+      border-bottom: 5px solid #0e1014;
+      border-radius: 14px;
+      padding: 12px 14px 14px;
+      min-width: 408px;
+      max-width: 472px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .keycap-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 0 3px;
+    }
+    .keycap-ident {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .keycap-mod {
+      background: #2f343e;
+      color: #f5f0e6;
+      border: 1px solid #121418;
+      box-shadow: 0 3px 0 #14171c, inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      border-radius: 5px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+    }
+    .keycap-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      color: #f5f0e6;
+    }
+    .keycap-tc {
+      background: #0d9488;
+      color: #f0fdfa;
+      border: 1px solid #0f766e;
+      box-shadow: 0 3px 0 #0b5a54, inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      border-radius: 5px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+    }
+    .keycap-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.45fr;
+      gap: 7px;
+    }
+    .cap {
+      background: linear-gradient(180deg, #faf5eb 0%, #eae0ce 100%);
+      color: #1f2329;
+      border: 1px solid #b8ab96;
+      border-bottom: 5px solid #c3b6a0;
+      border-radius: 7px;
+      padding: 6px 5px 5px;
+      text-align: center;
+      box-shadow: 0 2px 0 #0b0d10, inset 0 1px 0 #ffffff;
+    }
+    .cap.is-enter {
+      background: linear-gradient(180deg, #14b8a6 0%, #0d9488 100%);
+      color: #f0fdfa;
+      border-color: #0f766e;
+      border-bottom-color: #0a5852;
+      box-shadow: 0 2px 0 #0b0d10, inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+    .cap-lbl {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      opacity: 0.72;
+    }
+    .cap-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .cap-w { color: #047857; }
+    .cap-d { color: #3f3d39; }
+    .cap-l { color: #b91c1c; }
+    .cap-r { color: #ffffff; }
+    .cap-chg {
+      font-size: 10px;
+      font-weight: 700;
+      margin-left: 3px;
+      background: #14171c;
+      padding: 0 4px;
+      border-radius: 3px;
+    }
+    .cap-chg:empty { display: none; }
+
+    .keycap-ratio {
+      height: 6px;
+      width: 100%;
+      background: #111317;
+      border: 1px solid #353b47;
+      border-radius: 999px;
+      display: flex;
+      overflow: hidden;
+    }
+    .keycap-seg { height: 100%; transition: width 0.5s ease; }
+    .keycap-bw { background: #10b981; }
+    .keycap-bd { background: #a8a29e; }
+    .keycap-bl { background: #ef4444; }
+
+    .keycap-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 7px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: #d6d3d1;
+    }
+    .keycap-goal {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: #e7e5e4;
+    }
+    .keycap-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .keycap-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: #9ca3af;
+      border-top: 1px solid #2c313b;
+      padding-top: 5px;
+    }
+
+    .keycap-case .cs-dot { border-radius: 3px; border: 1px solid #0e1014; box-shadow: 0 1px 0 #0e1014; }
+    .keycap-case .cs-dot-win { background: #10b981; color: #052216; }
+    .keycap-case .cs-dot-draw { background: #eae0ce; color: #1f2329; }
+    .keycap-case .cs-dot-loss { background: #ef4444; color: #ffffff; }
+
+    .keycap-case .cs-tc-pill,
+    .keycap-case .cs-acc-pill {
+      font-family: 'JetBrains Mono', monospace;
+      background: #2b303a;
+      border: 1px solid #14171c;
+      border-bottom: 3px solid #15181e;
+      border-radius: 5px;
+      color: #f5f0e6;
+    }
+    .keycap-case .cs-tc-pill.is-active,
+    .keycap-case .cs-acc-pill.is-active {
+      border-color: #14b8a6;
+      border-bottom-color: #0f766e;
+      background: rgba(20, 184, 166, 0.16);
+      box-shadow: none;
+    }
+    .keycap-case .cs-tc-rtg { color: #5eead4; }
+    .keycap-case .cs-tc-live-dot { background: #14b8a6; box-shadow: 0 0 6px #14b8a6; }
+    .keycap-case .cs-tc-ratio { background: #121418; height: 4px; }
+    .keycap-case .cs-tc-bar-w { background: #10b981; }
+    .keycap-case .cs-tc-bar-d { background: #a8a29e; }
+    .keycap-case .cs-tc-bar-l { background: #ef4444; }
+    .keycap-case .cs-goal-track {
+      background: #111317;
+      border: 1px solid #353b47;
+      height: 6px;
+    }
+    .keycap-case .cs-goal-fill {
+      background: linear-gradient(90deg, #0d9488, #5eead4);
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="keycap-case" data-cs-root>
+      <div class="keycap-hdr" data-cs-section="header">
+        <div class="keycap-ident">
+          <span class="keycap-mod cs-hidden" data-cs="account-title"></span>
+          <span class="keycap-name" data-cs="account-name">GMK CHESS</span>
+        </div>
+        <span class="keycap-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="keycap-row">
+        <div class="cap">
+          <span class="cap-lbl">W</span>
+          <div id="wins" class="cap-val cap-w cs-num" data-cs="wins">0</div>
+        </div>
+        <div class="cap">
+          <span class="cap-lbl">D</span>
+          <div id="draws" class="cap-val cap-d cs-num" data-cs="draws">0</div>
+        </div>
+        <div class="cap">
+          <span class="cap-lbl">L</span>
+          <div id="losses" class="cap-val cap-l cs-num" data-cs="losses">0</div>
+        </div>
+        <div class="cap is-enter">
+          <span class="cap-lbl">ELO ↵</span>
+          <div class="cap-val cap-r">
+            <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="cap-chg cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="keycap-ratio">
+        <div id="bar-win" class="keycap-seg keycap-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="keycap-seg keycap-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="keycap-seg keycap-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="keycap-meta" data-cs-group>
+        <span class="keycap-mod" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+        <span data-cs-section="accuracy">AC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="keycap-goal" data-cs-section="goal">
+        <div class="keycap-goal-top">
+          <span data-cs="goal-title">Spacebar Goal</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-pct">0%</span></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="keycap-foot" data-cs-section="updated">
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

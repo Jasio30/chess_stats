@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Swiss Mono Pill</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .smono-pill {
+      --cs-win: #22c55e;
+      --cs-draw: #cbd5e1;
+      --cs-loss: #f43f5e;
+      --cs-rating: #f8fafc;
+
+      font-family: 'JetBrains Mono', monospace;
+      background: rgba(11, 13, 18, 0.92);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 9px 15px;
+      min-width: 520px;
+      max-width: 646px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.52);
+    }
+    .smono-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .smono-ident {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .smono-title-badge {
+      background: #f8fafc;
+      color: #0b0d12;
+      font-size: 9.5px;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .smono-tc {
+      color: #94a3b8;
+      font-size: 10.5px;
+      letter-spacing: 0.8px;
+    }
+    .smono-scores {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+    }
+    .smono-dot-k {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 3px;
+      vertical-align: middle;
+    }
+    .smono-dot-k.w { background: #22c55e; }
+    .smono-dot-k.d { background: #94a3b8; }
+    .smono-dot-k.l { background: #f43f5e; }
+    .smono-chg { font-size: 11.5px; margin-left: 3px; }
+    .smono-chg:empty { display: none; }
+
+    .smono-ratio {
+      height: 3px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      display: flex;
+      overflow: hidden;
+    }
+    .smono-seg { height: 100%; transition: width 0.5s ease; }
+    .smono-bw { background: #22c55e; }
+    .smono-bd { background: #94a3b8; }
+    .smono-bl { background: #f43f5e; }
+
+    .smono-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 9px;
+      font-size: 10.5px;
+      color: #cbd5e1;
+    }
+    .smono-goal {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .smono-pill .cs-goal-track {
+      width: 84px;
+      flex-shrink: 0;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .smono-pill .cs-goal-fill {
+      background: #f8fafc;
+    }
+
+    .smono-pill .cs-dot { width: 9px; height: 9px; font-size: 6px; box-shadow: none; }
+    .smono-pill .cs-dot-win { background: #22c55e; color: #052210; }
+    .smono-pill .cs-dot-draw { background: #94a3b8; color: #0b0d12; }
+    .smono-pill .cs-dot-loss { background: #f43f5e; color: #2b050d; }
+
+    .smono-pill .cs-tc-pill,
+    .smono-pill .cs-acc-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      color: #f8fafc;
+    }
+    .smono-pill .cs-tc-pill.is-active,
+    .smono-pill .cs-acc-pill.is-active {
+      border-color: #f8fafc;
+      background: rgba(255, 255, 255, 0.12);
+      box-shadow: none;
+    }
+    .smono-pill .cs-tc-live-dot { background: #22c55e; box-shadow: none; }
+    .smono-pill .cs-tc-ratio { background: rgba(255, 255, 255, 0.12); height: 3px; }
+    .smono-pill .cs-tc-bar-w { background: #22c55e; }
+    .smono-pill .cs-tc-bar-d { background: #94a3b8; }
+    .smono-pill .cs-tc-bar-l { background: #f43f5e; }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="smono-pill" data-cs-root>
+      <div class="smono-top">
+        <div class="smono-ident" data-cs-section="header">
+          <span class="smono-title-badge cs-hidden" data-cs="account-title"></span>
+          <span data-cs="account-name">session</span>
+          <span class="smono-tc" data-cs="active-tc">BLITZ</span>
+        </div>
+        <div class="smono-scores cs-num">
+          <span><span class="smono-dot-k w"></span><span id="wins" data-cs="wins">0</span></span>
+          <span><span class="smono-dot-k d"></span><span id="draws" data-cs="draws">0</span></span>
+          <span><span class="smono-dot-k l"></span><span id="losses" data-cs="losses">0</span></span>
+          <span style="opacity:0.3;">|</span>
+          <span><span id="rating" data-cs="rating">----</span><span id="rating-change" class="smono-chg" data-cs="rating-change"></span></span>
+        </div>
+      </div>
+
+      <div class="smono-ratio">
+        <div id="bar-win" class="smono-seg smono-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="smono-seg smono-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="smono-seg smono-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="smono-meta" data-cs-group>
+        <span data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+        <span data-cs-section="accuracy">AC <span class="cs-num" data-cs="accuracy">--</span></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+        <div class="smono-goal" data-cs-section="goal">
+          <span data-cs="goal-title">Goal</span>
+          <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+          <span class="cs-num" data-cs="goal-numbers">---- / 2000</span>
+        </div>
+        <span id="updated" class="cs-num" data-cs-section="updated" data-cs="updated" style="opacity:0.65;">--:--</span>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+    </div>
+  </div>
+</body>
+</html>

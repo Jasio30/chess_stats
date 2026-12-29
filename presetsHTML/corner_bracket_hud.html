@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Corner Reticle Transparent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .reticle-hud {
+      --cs-win: #4ade80;
+      --cs-draw: #f1f5f9;
+      --cs-loss: #fb7185;
+      --cs-rating: #67e8f9;
+
+      font-family: 'Chakra Petch', sans-serif;
+      color: #ffffff;
+      background:
+        linear-gradient(#67e8f9, #67e8f9) top left / 14px 2px no-repeat,
+        linear-gradient(#67e8f9, #67e8f9) top left / 2px 14px no-repeat,
+        linear-gradient(#67e8f9, #67e8f9) top right / 14px 2px no-repeat,
+        linear-gradient(#67e8f9, #67e8f9) top right / 2px 14px no-repeat,
+        linear-gradient(#67e8f9, #67e8f9) bottom left / 14px 2px no-repeat,
+        linear-gradient(#67e8f9, #67e8f9) bottom left / 2px 14px no-repeat,
+        linear-gradient(#67e8f9, #67e8f9) bottom right / 14px 2px no-repeat,
+        linear-gradient(#67e8f9, #67e8f9) bottom right / 2px 14px no-repeat;
+      padding: 12px 18px;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.92), 0 0 2px rgba(0, 0, 0, 0.96);
+      display: inline-flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 392px;
+      max-width: 520px;
+    }
+    .reticle-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+    .reticle-ident { display: flex; align-items: center; gap: 6px; }
+    .reticle-title-badge { color: #fde047; }
+    .reticle-tc { color: #67e8f9; }
+    .reticle-core {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      font-size: 27px;
+      font-weight: 700;
+      line-height: 1.05;
+    }
+    .reticle-w { color: #4ade80; }
+    .reticle-d { color: #f1f5f9; }
+    .reticle-l { color: #fb7185; }
+    .reticle-r { color: #67e8f9; }
+    .reticle-chg { font-size: 15px; margin-left: 4px; }
+    .reticle-chg:empty { display: none; }
+
+    .reticle-ratio {
+      height: 3px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.24);
+      display: flex;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+    }
+    .reticle-seg { height: 100%; transition: width 0.5s ease; }
+    .reticle-bw { background: #4ade80; }
+    .reticle-bd { background: #f1f5f9; }
+    .reticle-bl { background: #fb7185; }
+
+    .reticle-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .reticle-goal {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .reticle-hud .cs-goal-track {
+      width: 96px;
+      flex-shrink: 0;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.25);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+    }
+    .reticle-hud .cs-goal-fill {
+      background: #67e8f9;
+    }
+    .reticle-foot { font-size: 10px; opacity: 0.85; }
+
+    .reticle-hud .cs-dot { border-radius: 0; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.7); text-shadow: none; }
+    .reticle-hud .cs-dot-win { background: #4ade80; color: #052210; }
+    .reticle-hud .cs-dot-draw { background: #f1f5f9; color: #0f172a; }
+    .reticle-hud .cs-dot-loss { background: #fb7185; color: #2b0610; }
+
+    .reticle-hud .cs-tc-pill,
+    .reticle-hud .cs-acc-pill {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 0;
+      color: #ffffff;
+      box-shadow: none;
+    }
+    .reticle-hud .cs-tc-pill.is-active,
+    .reticle-hud .cs-acc-pill.is-active {
+      border-color: #67e8f9;
+      color: #cffafe;
+      box-shadow: none;
+    }
+    .reticle-hud .cs-tc-rtg { color: #67e8f9; }
+    .reticle-hud .cs-tc-live-dot { background: #67e8f9; border-radius: 0; box-shadow: 0 0 6px #67e8f9; }
+    .reticle-hud .cs-tc-ratio { background: rgba(255, 255, 255, 0.22); border-radius: 0; height: 3px; }
+    .reticle-hud .cs-tc-bar-w { background: #4ade80; }
+    .reticle-hud .cs-tc-bar-d { background: #f1f5f9; }
+    .reticle-hud .cs-tc-bar-l { background: #fb7185; }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="reticle-hud" data-cs-root>
+      <div class="reticle-hdr" data-cs-section="header">
+        <span class="reticle-ident">
+          <span class="reticle-title-badge cs-hidden" data-cs="account-title"></span>
+          <span data-cs="account-name">Session</span>
+        </span>
+        <span class="reticle-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="reticle-core cs-num">
+        <span><span class="reticle-w"><span id="wins" data-cs="wins">0</span>W</span> <span class="reticle-d"><span id="draws" data-cs="draws">0</span>D</span> <span class="reticle-l"><span id="losses" data-cs="losses">0</span>L</span></span>
+        <span><span id="rating" class="reticle-r" data-cs="rating">----</span><span id="rating-change" class="reticle-chg" data-cs="rating-change"></span></span>
+      </div>
+
+      <div class="reticle-ratio">
+        <div id="bar-win" class="reticle-seg reticle-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="reticle-seg reticle-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="reticle-seg reticle-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="reticle-meta" data-cs-group>
+        <span data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+        <span data-cs-section="accuracy">ACC <span class="cs-num" data-cs="accuracy">--</span></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="reticle-goal" data-cs-section="goal">
+        <span data-cs="goal-title">Goal</span>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+        <span class="cs-num" data-cs="goal-numbers">---- / 2000</span>
+      </div>
+
+      <div class="reticle-foot" data-cs-section="updated">
+        Synced <span id="updated" class="cs-num" data-cs="updated">--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

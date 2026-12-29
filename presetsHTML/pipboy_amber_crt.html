@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Amber Phosphor CRT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .amber-crt {
+      --cs-win: #ffd166;
+      --cs-draw: #d99b26;
+      --cs-loss: #ff7043;
+      --cs-rating: #ffb000;
+
+      font-family: 'Share Tech Mono', monospace;
+      background:
+        repeating-linear-gradient(0deg, rgba(255, 176, 0, 0.05) 0 1px, transparent 1px 3px),
+        radial-gradient(circle at 50% 45%, #1d1203 0%, #110b02 72%, #090501 100%);
+      color: #ffb000;
+      border: 2px solid #b37700;
+      border-radius: 14px;
+      padding: 14px 18px;
+      min-width: 400px;
+      max-width: 462px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 9px;
+      text-shadow: 0 0 8px rgba(255, 176, 0, 0.5);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.78), inset 0 0 26px rgba(255, 176, 0, 0.12);
+    }
+    .amber-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1.5px solid rgba(255, 176, 0, 0.5);
+      padding-bottom: 6px;
+    }
+    .amber-ident {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .amber-title-badge {
+      background: #ffb000;
+      color: #110b02;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      text-shadow: none;
+    }
+    .amber-name {
+      font-family: 'VT323', monospace;
+      font-size: 27px;
+      letter-spacing: 1px;
+      color: #ffd166;
+      line-height: 1;
+    }
+    .amber-tc {
+      border: 1px solid #ffb000;
+      padding: 2px 7px;
+      font-size: 10.5px;
+      letter-spacing: 1px;
+    }
+    .amber-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.4fr;
+      gap: 7px;
+    }
+    .amber-cell {
+      border: 1px solid rgba(255, 176, 0, 0.45);
+      background: rgba(255, 176, 0, 0.05);
+      padding: 6px 5px;
+      text-align: center;
+    }
+    .amber-lbl {
+      display: block;
+      font-size: 9px;
+      color: #d99b26;
+      letter-spacing: 0.9px;
+    }
+    .amber-val {
+      font-family: 'VT323', monospace;
+      font-size: 32px;
+      line-height: 0.95;
+      color: #ffd166;
+      margin-top: 2px;
+    }
+    .amber-l { color: #ff7043; text-shadow: 0 0 8px rgba(255, 112, 67, 0.55); }
+    .amber-chg {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      margin-left: 3px;
+    }
+    .amber-chg:empty { display: none; }
+
+    .amber-ratio {
+      height: 6px;
+      width: 100%;
+      background: #1c1204;
+      border: 1px solid rgba(255, 176, 0, 0.5);
+      display: flex;
+      overflow: hidden;
+    }
+    .amber-seg { height: 100%; transition: width 0.45s ease; }
+    .amber-bw { background: #ffd166; box-shadow: 0 0 8px rgba(255, 209, 102, 0.6); }
+    .amber-bd { background: #b37700; }
+    .amber-bl { background: #ff7043; }
+
+    .amber-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      color: #ffb000;
+    }
+    .amber-streak {
+      background: rgba(255, 176, 0, 0.14);
+      border: 1px solid #ffb000;
+      padding: 1px 7px;
+    }
+    .amber-goal {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10.5px;
+    }
+    .amber-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .amber-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-size: 10px;
+      color: #d99b26;
+      border-top: 1px dashed rgba(255, 176, 0, 0.4);
+      padding-top: 5px;
+    }
+
+    .amber-crt .cs-dot { border-radius: 1px; border: 1px solid #ffb000; box-shadow: 0 0 6px rgba(255, 176, 0, 0.4); text-shadow: none; }
+    .amber-crt .cs-dot-win { background: #ffd166; color: #110b02; }
+    .amber-crt .cs-dot-draw { background: #5c3d00; color: #ffd166; }
+    .amber-crt .cs-dot-loss { background: #ff7043; color: #1c0802; border-color: #ff7043; }
+
+    .amber-crt .cs-tc-pill,
+    .amber-crt .cs-acc-pill {
+      background: rgba(255, 176, 0, 0.05);
+      border: 1px solid rgba(255, 176, 0, 0.48);
+      border-radius: 2px;
+      color: #ffd166;
+    }
+    .amber-crt .cs-tc-pill.is-active,
+    .amber-crt .cs-acc-pill.is-active {
+      border-color: #ffd166;
+      background: rgba(255, 176, 0, 0.16);
+      box-shadow: 0 0 8px rgba(255, 176, 0, 0.25);
+    }
+    .amber-crt .cs-tc-live-dot { background: #ffd166; box-shadow: 0 0 6px #ffd166; }
+    .amber-crt .cs-tc-ratio { background: #261804; border: 1px solid rgba(255, 176, 0, 0.35); border-radius: 0; height: 4px; }
+    .amber-crt .cs-tc-bar-w { background: #ffd166; }
+    .amber-crt .cs-tc-bar-d { background: #b37700; }
+    .amber-crt .cs-tc-bar-l { background: #ff7043; }
+    .amber-crt .cs-goal-track {
+      background: #1c1204;
+      border: 1px solid #ffb000;
+      border-radius: 0;
+      height: 7px;
+    }
+    .amber-crt .cs-goal-fill {
+      background: #ffb000;
+      border-radius: 0;
+      box-shadow: 0 0 8px rgba(255, 176, 0, 0.7);
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="amber-crt" data-cs-root>
+      <div class="amber-hdr" data-cs-section="header">
+        <div class="amber-ident">
+          <span class="amber-title-badge cs-hidden" data-cs="account-title"></span>
+          <span class="amber-name" data-cs="account-name">TERM-84</span>
+        </div>
+        <span class="amber-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="amber-grid">
+        <div class="amber-cell">
+          <span class="amber-lbl">[WINS]</span>
+          <div id="wins" class="amber-val cs-num" data-cs="wins">0</div>
+        </div>
+        <div class="amber-cell">
+          <span class="amber-lbl">[DRAW]</span>
+          <div id="draws" class="amber-val cs-num" data-cs="draws">0</div>
+        </div>
+        <div class="amber-cell">
+          <span class="amber-lbl">[LOSS]</span>
+          <div id="losses" class="amber-val amber-l cs-num" data-cs="losses">0</div>
+        </div>
+        <div class="amber-cell">
+          <span class="amber-lbl">[RATING]</span>
+          <div class="amber-val">
+            <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="amber-chg cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="amber-ratio">
+        <div id="bar-win" class="amber-seg amber-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="amber-seg amber-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="amber-seg amber-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="amber-meta" data-cs-group>
+        <span class="amber-streak" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR:<span class="cs-num" data-cs="winrate">0%</span></span>
+        <span data-cs-section="accuracy">AC:<span class="cs-num" data-cs="accuracy">--</span></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="amber-goal" data-cs-section="goal">
+        <div class="amber-goal-top">
+          <span data-cs="goal-title">TARGET.DAT</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> [<span data-cs="goal-pct">0%</span>]</span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="amber-foot" data-cs-section="updated">
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

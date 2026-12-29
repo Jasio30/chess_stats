@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tactical Arena Esports</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .val-shadow {
+      display: inline-block;
+      filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.72));
+    }
+    .val-bar {
+      --cs-win: #2de0a5;
+      --cs-draw: #ece8e1;
+      --cs-loss: #ff4655;
+      --cs-rating: #ece8e1;
+
+      font-family: 'Chakra Petch', 'Rajdhani', sans-serif;
+      background: linear-gradient(100deg, #0f1923 0%, #16222f 100%);
+      color: #ece8e1;
+      border-top: 2px solid #ff4655;
+      border-bottom: 1px solid rgba(236, 232, 225, 0.25);
+      clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+      padding: 11px 18px;
+      min-width: 530px;
+      max-width: 646px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .val-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .val-ident {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .val-title-badge {
+      background: #ff4655;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      letter-spacing: 0.6px;
+      clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+    }
+    .val-name {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #ece8e1;
+    }
+    .val-tc {
+      background: rgba(255, 70, 85, 0.16);
+      border: 1px solid #ff4655;
+      color: #ff6b78;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      padding: 2px 8px;
+    }
+    .val-scores {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .val-feed {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .val-cell {
+      background: rgba(236, 232, 225, 0.06);
+      border-bottom: 2px solid transparent;
+      padding: 3px 9px;
+      text-align: center;
+      min-width: 42px;
+    }
+    .val-cell.is-w { border-bottom-color: #2de0a5; }
+    .val-cell.is-d { border-bottom-color: #ece8e1; }
+    .val-cell.is-l { border-bottom-color: #ff4655; }
+    .val-k { display: block; font-size: 9px; color: #9aa7b4; letter-spacing: 1px; }
+    .val-v { font-size: 20px; font-weight: 700; line-height: 1.1; }
+    .val-elo {
+      background: #ff4655;
+      color: #ffffff;
+      padding: 4px 12px;
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .val-elo-num { font-size: 23px; font-weight: 700; line-height: 1; }
+    .val-chg {
+      font-size: 12px;
+      font-weight: 700;
+      background: #0f1923;
+      padding: 1px 4px;
+    }
+    .val-chg:empty { display: none; }
+
+    .val-ratio {
+      height: 5px;
+      width: 100%;
+      background: rgba(236, 232, 225, 0.14);
+      display: flex;
+      overflow: hidden;
+    }
+    .val-seg { height: 100%; transition: width 0.5s ease; }
+    .val-bw { background: #2de0a5; }
+    .val-bd { background: #ece8e1; }
+    .val-bl { background: #ff4655; }
+
+    .val-lower {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      border-top: 1px solid rgba(236, 232, 225, 0.14);
+      padding-top: 5px;
+    }
+    .val-goal {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+    }
+    .val-bar .cs-goal-track {
+      width: 84px;
+      flex-shrink: 0;
+      height: 6px;
+      background: rgba(236, 232, 225, 0.15);
+      border-radius: 0;
+    }
+    .val-bar .cs-goal-fill {
+      background: linear-gradient(90deg, #ff4655, #ff8f99);
+      border-radius: 0;
+    }
+
+    .val-bar .cs-dot { border-radius: 0; box-shadow: none; transform: skewX(-10deg); }
+    .val-bar .cs-dot-win { background: #2de0a5; color: #0b1917; }
+    .val-bar .cs-dot-draw { background: #ece8e1; color: #0f1923; }
+    .val-bar .cs-dot-loss { background: #ff4655; color: #ffffff; }
+
+    .val-bar .cs-tc-pill,
+    .val-bar .cs-acc-pill {
+      background: rgba(236, 232, 225, 0.06);
+      border: 1px solid rgba(236, 232, 225, 0.2);
+      border-left: 3px solid #ff4655;
+      border-radius: 0;
+      color: #ece8e1;
+    }
+    .val-bar .cs-tc-pill.is-active,
+    .val-bar .cs-acc-pill.is-active {
+      border-color: #ff4655;
+      background: rgba(255, 70, 85, 0.18);
+      box-shadow: none;
+    }
+    .val-bar .cs-tc-name { color: #ff8f99; opacity: 1; }
+    .val-bar .cs-tc-rtg { color: #ece8e1; }
+    .val-bar .cs-tc-live-dot { background: #2de0a5; border-radius: 0; box-shadow: none; }
+    .val-bar .cs-tc-ratio { background: rgba(236, 232, 225, 0.15); border-radius: 0; height: 4px; }
+    .val-bar .cs-tc-bar-w { background: #2de0a5; }
+    .val-bar .cs-tc-bar-d { background: #ece8e1; }
+    .val-bar .cs-tc-bar-l { background: #ff4655; }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="val-shadow">
+      <div class="val-bar" data-cs-root>
+        <div class="val-top">
+          <div class="val-ident" data-cs-section="header">
+            <span class="val-title-badge cs-hidden" data-cs="account-title"></span>
+            <span class="val-name" data-cs="account-name">Tactical Arena</span>
+            <span class="val-tc" data-cs="active-tc">BLITZ</span>
+          </div>
+          <div class="val-scores">
+            <div class="val-feed">
+              <div class="val-cell is-w"><span class="val-k">W</span><span id="wins" class="val-v cs-num" data-cs="wins">0</span></div>
+              <div class="val-cell is-d"><span class="val-k">D</span><span id="draws" class="val-v cs-num" data-cs="draws">0</span></div>
+              <div class="val-cell is-l"><span class="val-k">L</span><span id="losses" class="val-v cs-num" data-cs="losses">0</span></div>
+            </div>
+            <div class="val-elo cs-num">
+              <span id="rating" class="val-elo-num" data-cs="rating">----</span>
+              <span id="rating-change" class="val-chg" data-cs="rating-change"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="val-ratio">
+          <div id="bar-win" class="val-seg val-bw" data-cs="ratio-win"></div>
+          <div id="bar-draw" class="val-seg val-bd" data-cs="ratio-draw"></div>
+          <div id="bar-loss" class="val-seg val-bl" data-cs="ratio-loss"></div>
+        </div>
+
+        <div class="val-lower" data-cs-group>
+          <span data-cs-section="streak" data-cs="streak">No Streak</span>
+          <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+          <span data-cs-section="accuracy">ACC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+          <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+          <div class="val-goal" data-cs-section="goal">
+            <span data-cs="goal-title">RANK</span>
+            <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+            <span class="cs-num" data-cs="goal-numbers">---- / 2000</span>
+          </div>
+          <span id="updated" class="cs-num" data-cs-section="updated" data-cs="updated" style="opacity:0.7;">--:--</span>
+        </div>
+
+        <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+        <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

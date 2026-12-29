@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ivory Porcelain Serif</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .ivory-card {
+      --cs-win: #1f6f4a;
+      --cs-draw: #665e53;
+      --cs-loss: #9e2a3b;
+      --cs-rating: #1f1c18;
+
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: linear-gradient(170deg, #fcfaf6 0%, #f5f0e7 100%);
+      color: #1f1c18;
+      border: 1px solid #d7cfc2;
+      border-radius: 12px;
+      padding: 16px 20px;
+      min-width: 392px;
+      max-width: 454px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: 0 12px 30px rgba(42, 34, 24, 0.14), inset 0 1px 0 #ffffff;
+    }
+    .ivory-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid #d7cfc2;
+    }
+    .ivory-ident {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .ivory-title-badge {
+      background: #1f1c18;
+      color: #faf7f2;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 3px;
+      letter-spacing: 0.7px;
+    }
+    .ivory-name {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 23px;
+      font-weight: 700;
+      color: #1f1c18;
+      line-height: 1;
+    }
+    .ivory-tc {
+      border: 1px solid #c9bfae;
+      background: #efe9de;
+      color: #463e34;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .ivory-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.4fr;
+      border-top: 1px solid #e1d9cb;
+      border-bottom: 1px solid #e1d9cb;
+      padding: 8px 0;
+    }
+    .ivory-cell {
+      text-align: center;
+      border-right: 1px solid #e1d9cb;
+      padding: 2px 6px;
+    }
+    .ivory-cell:last-child { border-right: none; }
+    .ivory-lbl {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #7c7265;
+    }
+    .ivory-val {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 29px;
+      font-weight: 700;
+      line-height: 1.05;
+      margin-top: 2px;
+    }
+    .ivory-w { color: #1f6f4a; }
+    .ivory-d { color: #5d564c; }
+    .ivory-l { color: #9e2a3b; }
+    .ivory-r { color: #1f1c18; }
+    .ivory-chg {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 3px;
+    }
+    .ivory-chg:empty { display: none; }
+
+    .ivory-ratio {
+      height: 4px;
+      width: 100%;
+      background: #e4ddd0;
+      border-radius: 999px;
+      display: flex;
+      overflow: hidden;
+    }
+    .ivory-seg { height: 100%; transition: width 0.55s ease; }
+    .ivory-bw { background: #1f6f4a; }
+    .ivory-bd { background: #9b9284; }
+    .ivory-bl { background: #9e2a3b; }
+
+    .ivory-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #4a4339;
+    }
+    .ivory-streak {
+      background: #efe9de;
+      border: 1px solid #d2c8b8;
+      color: #2c261f;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .ivory-goal {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #3f3830;
+    }
+    .ivory-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ivory-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-size: 9.5px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #82786a;
+      border-top: 1px solid #e1d9cb;
+      padding-top: 6px;
+    }
+
+    .ivory-card .cs-dot { box-shadow: none; }
+    .ivory-card .cs-dot-win { background: #1f6f4a; color: #faf7f2; }
+    .ivory-card .cs-dot-draw { background: #cbc2b3; color: #1f1c18; }
+    .ivory-card .cs-dot-loss { background: #9e2a3b; color: #faf7f2; }
+
+    .ivory-card .cs-tc-pill,
+    .ivory-card .cs-acc-pill {
+      background: #f2ede3;
+      border: 1px solid #d4cbbd;
+      border-radius: 7px;
+      color: #1f1c18;
+    }
+    .ivory-card .cs-tc-pill.is-active,
+    .ivory-card .cs-acc-pill.is-active {
+      border-color: #1f1c18;
+      background: #e9e1d2;
+      box-shadow: none;
+    }
+    .ivory-card.cs-mode-separate .cs-tc-pill {
+      border-radius: 8px;
+      padding: 9px 10px;
+    }
+    .ivory-card.cs-mode-separate .cs-tc-pill.is-active {
+      border-color: #1f1c18;
+      box-shadow: inset 0 0 0 1px rgba(31, 28, 24, 0.25);
+    }
+    .ivory-card .cs-tc-name { color: #6a6154; opacity: 1; }
+    .ivory-card .cs-tc-rtg { color: #1f1c18; font-family: 'Cormorant Garamond', Georgia, serif; }
+    .ivory-card .cs-tc-live-dot { background: #1f6f4a; box-shadow: none; }
+    .ivory-card .cs-tc-ratio { background: #e0d8c9; height: 4px; }
+    .ivory-card .cs-tc-bar-w { background: #1f6f4a; }
+    .ivory-card .cs-tc-bar-d { background: #9b9284; }
+    .ivory-card .cs-tc-bar-l { background: #9e2a3b; }
+    .ivory-card .cs-goal-track {
+      background: #e2dacb;
+      height: 5px;
+    }
+    .ivory-card .cs-goal-fill {
+      background: linear-gradient(90deg, #1f6f4a, #2f8e62);
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="ivory-card" data-cs-root>
+      <div class="ivory-hdr" data-cs-section="header">
+        <div class="ivory-ident">
+          <span class="ivory-title-badge cs-hidden" data-cs="account-title"></span>
+          <span class="ivory-name" data-cs="account-name">Porcelain Salon</span>
+        </div>
+        <span class="ivory-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="ivory-grid">
+        <div class="ivory-cell">
+          <span class="ivory-lbl">Wins</span>
+          <div id="wins" class="ivory-val ivory-w cs-num" data-cs="wins">0</div>
+        </div>
+        <div class="ivory-cell">
+          <span class="ivory-lbl">Draws</span>
+          <div id="draws" class="ivory-val ivory-d cs-num" data-cs="draws">0</div>
+        </div>
+        <div class="ivory-cell">
+          <span class="ivory-lbl">Losses</span>
+          <div id="losses" class="ivory-val ivory-l cs-num" data-cs="losses">0</div>
+        </div>
+        <div class="ivory-cell">
+          <span class="ivory-lbl">Rating</span>
+          <div class="ivory-val ivory-r">
+            <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="ivory-chg cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ivory-ratio">
+        <div id="bar-win" class="ivory-seg ivory-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="ivory-seg ivory-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="ivory-seg ivory-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="ivory-meta" data-cs-group>
+        <span class="ivory-streak" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+        <span data-cs-section="accuracy">ACC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="ivory-goal" data-cs-section="goal">
+        <div class="ivory-goal-top">
+          <span data-cs="goal-title">Elo Milestone</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-remaining"></span></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="ivory-foot" data-cs-section="updated">
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

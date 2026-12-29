@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Neon Underline Minimal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .nline-hud {
+      --cs-win: #38ef7d;
+      --cs-draw: #f1f5f9;
+      --cs-loss: #ff6b81;
+      --cs-rating: #7dd3fc;
+
+      font-family: 'Outfit', -apple-system, sans-serif;
+      color: #ffffff;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.92), 0 0 2px rgba(0, 0, 0, 0.96);
+      display: inline-flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 4px 2px;
+      min-width: 390px;
+      max-width: 520px;
+    }
+    .nline-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+    .nline-ident { display: flex; align-items: center; gap: 6px; }
+    .nline-title-badge { color: #fde047; }
+    .nline-tc { color: #a78bfa; }
+    .nline-core {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      font-size: 27px;
+      font-weight: 800;
+      line-height: 1.05;
+      padding-bottom: 6px;
+      border-bottom: 2.5px solid transparent;
+      border-image: linear-gradient(90deg, #22d3ee, #a855f7) 1;
+    }
+    .nline-w { color: #38ef7d; }
+    .nline-d { color: #f1f5f9; }
+    .nline-l { color: #ff6b81; }
+    .nline-r { color: #7dd3fc; }
+    .nline-chg { font-size: 15px; margin-left: 4px; }
+    .nline-chg:empty { display: none; }
+
+    .nline-ratio {
+      height: 3px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      display: flex;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+    }
+    .nline-seg { height: 100%; transition: width 0.5s ease; }
+    .nline-bw { background: #38ef7d; }
+    .nline-bd { background: #f1f5f9; }
+    .nline-bl { background: #ff6b81; }
+
+    .nline-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .nline-goal {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+    }
+    .nline-hud .cs-goal-track {
+      width: 96px;
+      flex-shrink: 0;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.22);
+    }
+    .nline-hud .cs-goal-fill {
+      background: linear-gradient(90deg, #22d3ee, #a855f7);
+    }
+    .nline-foot { font-size: 10px; opacity: 0.8; }
+
+    .nline-hud .cs-dot { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.7); text-shadow: none; }
+    .nline-hud .cs-dot-win { background: #38ef7d; color: #052212; }
+    .nline-hud .cs-dot-draw { background: #f1f5f9; color: #0f172a; }
+    .nline-hud .cs-dot-loss { background: #ff6b81; color: #2b0610; }
+
+    .nline-hud .cs-tc-pill,
+    .nline-hud .cs-acc-pill {
+      background: transparent;
+      border: none;
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.3);
+      border-radius: 0;
+      padding: 2px 4px;
+      color: #f8fafc;
+      box-shadow: none;
+    }
+    .nline-hud .cs-tc-pill.is-active,
+    .nline-hud .cs-acc-pill.is-active {
+      border-bottom-color: #22d3ee;
+      background: transparent;
+      box-shadow: none;
+    }
+    .nline-hud .cs-tc-rtg { color: #7dd3fc; }
+    .nline-hud .cs-tc-live-dot { background: #22d3ee; box-shadow: 0 0 6px #22d3ee; }
+    .nline-hud .cs-tc-ratio { background: rgba(255, 255, 255, 0.22); height: 3px; }
+    .nline-hud .cs-tc-bar-w { background: #38ef7d; }
+    .nline-hud .cs-tc-bar-d { background: #f1f5f9; }
+    .nline-hud .cs-tc-bar-l { background: #ff6b81; }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="nline-hud" data-cs-root>
+      <div class="nline-hdr" data-cs-section="header">
+        <span class="nline-ident">
+          <span class="nline-title-badge cs-hidden" data-cs="account-title"></span>
+          <span data-cs="account-name">Session</span>
+        </span>
+        <span class="nline-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="nline-core cs-num">
+        <span><span class="nline-w"><span id="wins" data-cs="wins">0</span>W</span> <span class="nline-d"><span id="draws" data-cs="draws">0</span>D</span> <span class="nline-l"><span id="losses" data-cs="losses">0</span>L</span></span>
+        <span><span id="rating" class="nline-r" data-cs="rating">----</span><span id="rating-change" class="nline-chg" data-cs="rating-change"></span></span>
+      </div>
+
+      <div class="nline-ratio">
+        <div id="bar-win" class="nline-seg nline-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="nline-seg nline-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="nline-seg nline-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="nline-meta" data-cs-group>
+        <span data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+        <span data-cs-section="accuracy">AC <span class="cs-num" data-cs="accuracy">--</span></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="nline-goal" data-cs-section="goal">
+        <span data-cs="goal-title">Goal</span>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+        <span class="cs-num" data-cs="goal-numbers">---- / 2000</span>
+      </div>
+
+      <div class="nline-foot" data-cs-section="updated">
+        Updated <span id="updated" class="cs-num" data-cs="updated">--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

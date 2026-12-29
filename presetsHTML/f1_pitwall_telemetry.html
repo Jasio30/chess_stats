@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>F1 Pit-Wall Telemetry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,600;0,700;1,700&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .f1-ribbon {
+      --cs-win: #00e676;
+      --cs-draw: #e5e7eb;
+      --cs-loss: #ff2d20;
+      --cs-rating: #ffffff;
+
+      font-family: 'Titillium Web', -apple-system, sans-serif;
+      background:
+        repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.018) 0px, rgba(255, 255, 255, 0.018) 2px, transparent 2px, transparent 6px),
+        linear-gradient(90deg, #101217 0%, #161921 100%);
+      color: #f9fafb;
+      border: 1px solid #2b303c;
+      border-top: 2px solid #e10600;
+      border-radius: 6px 14px 6px 6px;
+      padding: 10px 16px 10px 20px;
+      min-width: 530px;
+      max-width: 650px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 7px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+    }
+    .f1-stripe {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 6px;
+      background: linear-gradient(180deg, #e10600 0%, #e10600 65%, #a855f7 100%);
+    }
+    .f1-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .f1-driver {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .f1-title-badge {
+      background: #e10600;
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      transform: skewX(-12deg);
+      letter-spacing: 0.6px;
+    }
+    .f1-name {
+      font-size: 20px;
+      font-weight: 700;
+      font-style: italic;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .f1-tc {
+      background: #232732;
+      border: 1px solid #3c4252;
+      color: #e5e7eb;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 3px;
+    }
+    .f1-sectors {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .f1-wdl {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      background: #0b0d11;
+      border: 1px solid #2c313e;
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+    .f1-w { color: #00e676; }
+    .f1-d { color: #e5e7eb; }
+    .f1-l { color: #ff2d20; }
+    .f1-elo-box {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      background: #0b0d11;
+      border: 1px solid #393f4f;
+      border-right: 3px solid #e10600;
+      padding: 3px 10px;
+      border-radius: 4px;
+    }
+    .f1-elo {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 21px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .f1-chg {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .f1-chg:empty { display: none; }
+
+    .f1-ratio {
+      height: 5px;
+      width: 100%;
+      background: #0a0c10;
+      border-radius: 2px;
+      display: flex;
+      overflow: hidden;
+    }
+    .f1-seg { height: 100%; transition: width 0.45s ease; }
+    .f1-bw { background: #00e676; }
+    .f1-bd { background: #9ca3af; }
+    .f1-bl { background: #e10600; }
+
+    .f1-lower {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #cbd5e1;
+      border-top: 1px solid #252a35;
+      padding-top: 6px;
+    }
+    .f1-pb {
+      background: rgba(168, 85, 247, 0.2);
+      border: 1px solid rgba(168, 85, 247, 0.65);
+      color: #e9d5ff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 3px;
+    }
+    .f1-goal {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+    }
+    .f1-ribbon .cs-goal-track {
+      width: 86px;
+      flex-shrink: 0;
+      height: 6px;
+      background: #232732;
+      border-radius: 2px;
+    }
+    .f1-ribbon .cs-goal-fill {
+      background: linear-gradient(90deg, #e10600, #f59e0b, #a855f7);
+      border-radius: 2px;
+    }
+
+    .f1-ribbon .cs-dot { border-radius: 2px; box-shadow: none; }
+    .f1-ribbon .cs-dot-win { background: #00e676; color: #052010; }
+    .f1-ribbon .cs-dot-draw { background: #cbd5e1; color: #111318; }
+    .f1-ribbon .cs-dot-loss { background: #e10600; color: #ffffff; }
+
+    .f1-ribbon .cs-tc-pill,
+    .f1-ribbon .cs-acc-pill {
+      font-family: 'JetBrains Mono', monospace;
+      background: #0b0d11;
+      border: 1px solid #2f3543;
+      border-left: 3px solid #e10600;
+      border-radius: 4px;
+      color: #f3f4f6;
+    }
+    .f1-ribbon .cs-tc-pill.is-active,
+    .f1-ribbon .cs-acc-pill.is-active {
+      border-color: #a855f7;
+      background: rgba(168, 85, 247, 0.14);
+      box-shadow: none;
+    }
+    .f1-ribbon .cs-tc-name { color: #d1d5db; opacity: 1; }
+    .f1-ribbon .cs-tc-rtg { color: #ffffff; }
+    .f1-ribbon .cs-tc-live-dot { background: #00e676; box-shadow: 0 0 6px #00e676; }
+    .f1-ribbon .cs-tc-ratio { background: #1e222b; height: 4px; border-radius: 1px; }
+    .f1-ribbon .cs-tc-bar-w { background: #00e676; }
+    .f1-ribbon .cs-tc-bar-d { background: #9ca3af; }
+    .f1-ribbon .cs-tc-bar-l { background: #e10600; }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="f1-ribbon" data-cs-root>
+      <div class="f1-stripe" aria-hidden="true"></div>
+      <div class="f1-top">
+        <div class="f1-driver" data-cs-section="header">
+          <span class="f1-title-badge cs-hidden" data-cs="account-title"></span>
+          <span class="f1-name" data-cs="account-name">PIT-WALL</span>
+          <span class="f1-tc" data-cs="active-tc">BLITZ</span>
+        </div>
+        <div class="f1-sectors">
+          <div class="f1-wdl cs-num">
+            <span class="f1-w"><span id="wins" data-cs="wins">0</span>W</span>
+            <span style="opacity:0.35;">/</span>
+            <span class="f1-d"><span id="draws" data-cs="draws">0</span>D</span>
+            <span style="opacity:0.35;">/</span>
+            <span class="f1-l"><span id="losses" data-cs="losses">0</span>L</span>
+          </div>
+          <div class="f1-elo-box cs-num">
+            <span id="rating" class="f1-elo" data-cs="rating">----</span>
+            <span id="rating-change" class="f1-chg" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="f1-ratio">
+        <div id="bar-win" class="f1-seg f1-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="f1-seg f1-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="f1-seg f1-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="f1-lower" data-cs-group>
+        <span data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span class="f1-pb">PB <span class="cs-num" data-cs="peak-rating">----</span></span>
+        <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+        <span data-cs-section="accuracy">ACC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+        <div class="f1-goal" data-cs-section="goal">
+          <span data-cs="goal-title">LAP</span>
+          <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+          <span class="cs-num" data-cs="goal-numbers">---- / 2000</span>
+        </div>
+        <span id="updated" class="cs-num" data-cs-section="updated" data-cs="updated" style="font-family:'JetBrains Mono',monospace;font-size:10px;opacity:0.7;">--:--</span>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+    </div>
+  </div>
+</body>
+</html>

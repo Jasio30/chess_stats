@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Retro Neon Diner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .diner-card {
+      --cs-win: #2ee6d6;
+      --cs-draw: #fff3d6;
+      --cs-loss: #ff3b5c;
+      --cs-rating: #ffe08a;
+
+      font-family: 'Outfit', -apple-system, sans-serif;
+      background: linear-gradient(165deg, #0d2a32 0%, #0a1f25 100%);
+      color: #fff3d6;
+      border: 3px solid #d4d8df;
+      border-radius: 18px;
+      overflow: hidden;
+      min-width: 400px;
+      max-width: 462px;
+      display: inline-flex;
+      flex-direction: column;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7), 0 0 18px rgba(46, 230, 214, 0.2);
+    }
+    .diner-checker {
+      height: 10px;
+      width: 100%;
+      background: repeating-conic-gradient(#111317 0% 25%, #fff3d6 0% 50%) 0 0 / 10px 10px;
+      border-top: 2px solid #ff3b5c;
+      border-bottom: 2px solid #2ee6d6;
+    }
+    .diner-inner {
+      padding: 13px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .diner-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .diner-ident {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .diner-title-badge {
+      background: #ff3b5c;
+      color: #fff3d6;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .diner-name {
+      font-family: 'Righteous', sans-serif;
+      font-size: 21px;
+      color: #ff6b84;
+      text-shadow: 0 0 10px rgba(255, 59, 92, 0.6);
+      letter-spacing: 0.4px;
+    }
+    .diner-tc {
+      background: rgba(46, 230, 214, 0.14);
+      border: 1.5px solid #2ee6d6;
+      color: #2ee6d6;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      text-shadow: 0 0 8px rgba(46, 230, 214, 0.5);
+    }
+    .diner-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.4fr;
+      gap: 8px;
+    }
+    .diner-tile {
+      background: rgba(6, 16, 20, 0.68);
+      border: 1.5px solid rgba(212, 216, 223, 0.35);
+      border-radius: 10px;
+      padding: 7px 5px;
+      text-align: center;
+    }
+    .diner-tile.is-elo {
+      border-color: #2ee6d6;
+      box-shadow: inset 0 0 12px rgba(46, 230, 214, 0.14);
+    }
+    .diner-lbl {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: #9ed7d2;
+    }
+    .diner-val {
+      font-family: 'Righteous', sans-serif;
+      font-size: 24px;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+    .diner-w { color: #2ee6d6; }
+    .diner-d { color: #fff3d6; }
+    .diner-l { color: #ff3b5c; }
+    .diner-r { color: #ffe08a; }
+    .diner-chg {
+      font-family: 'Outfit', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      margin-left: 3px;
+    }
+    .diner-chg:empty { display: none; }
+
+    .diner-ratio {
+      height: 6px;
+      width: 100%;
+      background: #061216;
+      border: 1px solid rgba(212, 216, 223, 0.35);
+      border-radius: 999px;
+      display: flex;
+      overflow: hidden;
+    }
+    .diner-seg { height: 100%; transition: width 0.5s ease; }
+    .diner-bw { background: #2ee6d6; }
+    .diner-bd { background: #fff3d6; }
+    .diner-bl { background: #ff3b5c; }
+
+    .diner-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #e8f5f3;
+    }
+    .diner-streak {
+      background: rgba(255, 59, 92, 0.2);
+      border: 1.5px solid #ff3b5c;
+      color: #ffd6de;
+      padding: 1px 9px;
+      border-radius: 999px;
+    }
+    .diner-goal {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #fff3d6;
+    }
+    .diner-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .diner-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-size: 9.5px;
+      color: #9ed7d2;
+      border-top: 1px solid rgba(46, 230, 214, 0.25);
+      padding-top: 5px;
+    }
+
+    .diner-card .cs-dot { border: 1px solid #061216; box-shadow: none; }
+    .diner-card .cs-dot-win { background: #2ee6d6; color: #052220; }
+    .diner-card .cs-dot-draw { background: #fff3d6; color: #0d2329; }
+    .diner-card .cs-dot-loss { background: #ff3b5c; color: #ffffff; }
+
+    .diner-card .cs-tc-pill,
+    .diner-card .cs-acc-pill {
+      background: rgba(6, 16, 20, 0.7);
+      border: 1.5px solid rgba(212, 216, 223, 0.32);
+      border-radius: 8px;
+      color: #fff3d6;
+    }
+    .diner-card .cs-tc-pill.is-active,
+    .diner-card .cs-acc-pill.is-active {
+      border-color: #2ee6d6;
+      background: rgba(46, 230, 214, 0.14);
+      box-shadow: 0 0 8px rgba(46, 230, 214, 0.25);
+    }
+    .diner-card .cs-tc-rtg { font-family: 'Righteous', sans-serif; color: #ffe08a; }
+    .diner-card .cs-tc-live-dot { background: #ff3b5c; box-shadow: 0 0 6px #ff3b5c; }
+    .diner-card .cs-tc-ratio { background: #061216; height: 4px; }
+    .diner-card .cs-tc-bar-w { background: #2ee6d6; }
+    .diner-card .cs-tc-bar-d { background: #fff3d6; }
+    .diner-card .cs-tc-bar-l { background: #ff3b5c; }
+    .diner-card .cs-goal-track {
+      background: #061216;
+      border: 1px solid rgba(46, 230, 214, 0.4);
+      height: 7px;
+    }
+    .diner-card .cs-goal-fill {
+      background: linear-gradient(90deg, #ff3b5c, #ffe08a, #2ee6d6);
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="diner-card" data-cs-root>
+      <div class="diner-checker" aria-hidden="true"></div>
+      <div class="diner-inner">
+        <div class="diner-hdr" data-cs-section="header">
+          <div class="diner-ident">
+            <span class="diner-title-badge cs-hidden" data-cs="account-title"></span>
+            <span class="diner-name" data-cs="account-name">Open 24 Hrs</span>
+          </div>
+          <span class="diner-tc" data-cs="active-tc">BLITZ</span>
+        </div>
+
+        <div class="diner-grid">
+          <div class="diner-tile">
+            <span class="diner-lbl">Wins</span>
+            <div id="wins" class="diner-val diner-w cs-num" data-cs="wins">0</div>
+          </div>
+          <div class="diner-tile">
+            <span class="diner-lbl">Draws</span>
+            <div id="draws" class="diner-val diner-d cs-num" data-cs="draws">0</div>
+          </div>
+          <div class="diner-tile">
+            <span class="diner-lbl">Losses</span>
+            <div id="losses" class="diner-val diner-l cs-num" data-cs="losses">0</div>
+          </div>
+          <div class="diner-tile is-elo">
+            <span class="diner-lbl">Rating</span>
+            <div class="diner-val diner-r">
+              <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="diner-chg cs-num" data-cs="rating-change"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="diner-ratio">
+          <div id="bar-win" class="diner-seg diner-bw" data-cs="ratio-win"></div>
+          <div id="bar-draw" class="diner-seg diner-bd" data-cs="ratio-draw"></div>
+          <div id="bar-loss" class="diner-seg diner-bl" data-cs="ratio-loss"></div>
+        </div>
+
+        <div class="diner-meta" data-cs-group>
+          <span class="diner-streak" data-cs-section="streak" data-cs="streak">No Streak</span>
+          <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+          <span data-cs-section="accuracy">ACC <span class="cs-num" data-cs="accuracy">--</span></span>
+          <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+        </div>
+
+        <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+        <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+        <div class="diner-goal" data-cs-section="goal">
+          <div class="diner-goal-top">
+            <span data-cs="goal-title">Jukebox Goal</span>
+            <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-remaining"></span></span>
+          </div>
+          <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+        </div>
+
+        <div class="diner-foot" data-cs-section="updated">
+          <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

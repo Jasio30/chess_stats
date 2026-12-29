@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Collector Trading Card</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .tcg-foil {
+      --cs-win: #4ade80;
+      --cs-draw: #e2e8f0;
+      --cs-loss: #fb7185;
+      --cs-rating: #fde047;
+
+      font-family: 'Outfit', -apple-system, sans-serif;
+      background: linear-gradient(135deg, #f8d46b 0%, #8ff0ff 36%, #f48cff 68%, #f8d46b 100%);
+      border-radius: 16px;
+      padding: 4px;
+      min-width: 400px;
+      max-width: 462px;
+      display: inline-block;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), 0 0 18px rgba(143, 240, 255, 0.25);
+    }
+    .tcg-inner {
+      background:
+        linear-gradient(125deg, rgba(143, 240, 255, 0.08) 0%, rgba(244, 140, 255, 0.08) 50%, rgba(248, 212, 107, 0.09) 100%),
+        #131724;
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .tcg-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(248, 212, 107, 0.35);
+      border-radius: 8px;
+      padding: 6px 10px;
+    }
+    .tcg-ident {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .tcg-title-badge {
+      background: linear-gradient(135deg, #f8d46b, #eab308);
+      color: #131724;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+    .tcg-name {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff7d6;
+    }
+    .tcg-tc {
+      background: linear-gradient(135deg, rgba(143, 240, 255, 0.2), rgba(244, 140, 255, 0.2));
+      border: 1px solid rgba(143, 240, 255, 0.55);
+      color: #cffafe;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .tcg-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.42fr;
+      gap: 7px;
+    }
+    .tcg-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(248, 212, 107, 0.28);
+      border-radius: 8px;
+      padding: 7px 5px;
+      text-align: center;
+    }
+    .tcg-box.is-holo {
+      background: linear-gradient(135deg, rgba(248, 212, 107, 0.16), rgba(143, 240, 255, 0.12));
+      border-color: rgba(248, 212, 107, 0.7);
+    }
+    .tcg-lbl {
+      display: block;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      color: #cbd5e1;
+      text-transform: uppercase;
+    }
+    .tcg-val {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+    .tcg-w { color: #4ade80; }
+    .tcg-d { color: #e2e8f0; }
+    .tcg-l { color: #fb7185; }
+    .tcg-r { color: #fde047; }
+    .tcg-chg {
+      font-size: 11px;
+      margin-left: 2px;
+    }
+    .tcg-chg:empty { display: none; }
+
+    .tcg-ratio {
+      height: 6px;
+      width: 100%;
+      background: #0c0f18;
+      border: 1px solid rgba(248, 212, 107, 0.3);
+      border-radius: 999px;
+      display: flex;
+      overflow: hidden;
+    }
+    .tcg-seg { height: 100%; transition: width 0.55s ease; }
+    .tcg-bw { background: #4ade80; }
+    .tcg-bd { background: #cbd5e1; }
+    .tcg-bl { background: #fb7185; }
+
+    .tcg-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+    .tcg-streak {
+      background: rgba(244, 140, 255, 0.16);
+      border: 1px solid rgba(244, 140, 255, 0.5);
+      color: #fae8ff;
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+    .tcg-goal {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .tcg-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tcg-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 9.5px;
+      color: #fde047;
+      border-top: 1px solid rgba(248, 212, 107, 0.28);
+      padding-top: 5px;
+    }
+
+    .tcg-foil .cs-dot { box-shadow: none; }
+    .tcg-foil .cs-dot-win { background: #4ade80; color: #052210; }
+    .tcg-foil .cs-dot-draw { background: #cbd5e1; color: #131724; }
+    .tcg-foil .cs-dot-loss { background: #fb7185; color: #2b0610; }
+
+    .tcg-foil .cs-tc-pill,
+    .tcg-foil .cs-acc-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(248, 212, 107, 0.3);
+      border-radius: 7px;
+      color: #f8fafc;
+    }
+    .tcg-foil .cs-tc-pill.is-active,
+    .tcg-foil .cs-acc-pill.is-active {
+      border-color: #8ff0ff;
+      background: linear-gradient(135deg, rgba(143, 240, 255, 0.16), rgba(244, 140, 255, 0.14));
+      box-shadow: none;
+    }
+    .tcg-foil .cs-tc-rtg { color: #fde047; font-family: 'Chakra Petch', sans-serif; }
+    .tcg-foil .cs-tc-live-dot { background: #8ff0ff; box-shadow: 0 0 6px #8ff0ff; }
+    .tcg-foil .cs-tc-ratio { background: #0c0f18; height: 4px; }
+    .tcg-foil .cs-tc-bar-w { background: #4ade80; }
+    .tcg-foil .cs-tc-bar-d { background: #cbd5e1; }
+    .tcg-foil .cs-tc-bar-l { background: #fb7185; }
+    .tcg-foil .cs-goal-track {
+      background: #0c0f18;
+      border: 1px solid rgba(248, 212, 107, 0.38);
+      height: 6px;
+    }
+    .tcg-foil .cs-goal-fill {
+      background: linear-gradient(90deg, #f8d46b, #8ff0ff, #f48cff);
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="tcg-foil" data-cs-root>
+      <div class="tcg-inner">
+        <div class="tcg-hdr" data-cs-section="header">
+          <div class="tcg-ident">
+            <span class="tcg-title-badge cs-hidden" data-cs="account-title"></span>
+            <span class="tcg-name" data-cs="account-name">Holo Rare</span>
+          </div>
+          <span class="tcg-tc" data-cs="active-tc">BLITZ</span>
+        </div>
+
+        <div class="tcg-grid">
+          <div class="tcg-box">
+            <span class="tcg-lbl">WIN</span>
+            <div id="wins" class="tcg-val tcg-w cs-num" data-cs="wins">0</div>
+          </div>
+          <div class="tcg-box">
+            <span class="tcg-lbl">DRW</span>
+            <div id="draws" class="tcg-val tcg-d cs-num" data-cs="draws">0</div>
+          </div>
+          <div class="tcg-box">
+            <span class="tcg-lbl">LSS</span>
+            <div id="losses" class="tcg-val tcg-l cs-num" data-cs="losses">0</div>
+          </div>
+          <div class="tcg-box is-holo">
+            <span class="tcg-lbl">ELO</span>
+            <div class="tcg-val tcg-r">
+              <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="tcg-chg cs-num" data-cs="rating-change"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tcg-ratio">
+          <div id="bar-win" class="tcg-seg tcg-bw" data-cs="ratio-win"></div>
+          <div id="bar-draw" class="tcg-seg tcg-bd" data-cs="ratio-draw"></div>
+          <div id="bar-loss" class="tcg-seg tcg-bl" data-cs="ratio-loss"></div>
+        </div>
+
+        <div class="tcg-meta" data-cs-group>
+          <span class="tcg-streak" data-cs-section="streak" data-cs="streak">No Streak</span>
+          <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+          <span data-cs-section="accuracy">ACC <span class="cs-num" data-cs="accuracy">--</span></span>
+          <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+        </div>
+
+        <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+        <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+        <div class="tcg-goal" data-cs-section="goal">
+          <div class="tcg-goal-top">
+            <span data-cs="goal-title">Evolution Goal</span>
+            <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-pct">0%</span></span>
+          </div>
+          <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+        </div>
+
+        <div class="tcg-foot" data-cs-section="updated">
+          <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

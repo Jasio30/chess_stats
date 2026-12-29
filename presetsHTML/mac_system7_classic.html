@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Classic Mac System 7</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=IBM+Plex+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .sys7-win {
+      --cs-win: #000000;
+      --cs-draw: #555555;
+      --cs-loss: #000000;
+      --cs-rating: #000000;
+
+      font-family: 'IBM Plex Mono', monospace;
+      -webkit-font-smoothing: none;
+      background: #ffffff;
+      color: #000000;
+      border: 1.5px solid #000000;
+      box-shadow: 3px 3px 0 #000000;
+      min-width: 400px;
+      max-width: 462px;
+      display: inline-flex;
+      flex-direction: column;
+    }
+    .sys7-titlebar {
+      height: 24px;
+      background: repeating-linear-gradient(180deg, #000000 0 1px, #ffffff 1px 3px);
+      border-bottom: 1.5px solid #000000;
+      padding: 0 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sys7-close {
+      width: 12px;
+      height: 12px;
+      background: #ffffff;
+      border: 1.5px solid #000000;
+      flex-shrink: 0;
+    }
+    .sys7-title-chip {
+      background: #ffffff;
+      padding: 0 8px;
+      font-family: 'Silkscreen', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .sys7-title-badge {
+      background: #000000;
+      color: #ffffff;
+      font-size: 8.5px;
+      padding: 1px 4px;
+    }
+    .sys7-tc {
+      background: #ffffff;
+      border: 1px solid #000000;
+      padding: 0 5px;
+      font-size: 9px;
+      font-weight: 700;
+    }
+    .sys7-content {
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      background: #f5f5f5;
+    }
+    .sys7-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.4fr;
+      gap: 6px;
+    }
+    .sys7-cell {
+      background: #ffffff;
+      border: 1.5px solid #000000;
+      box-shadow: 1.5px 1.5px 0 #000000;
+      padding: 6px 5px;
+      text-align: center;
+    }
+    .sys7-lbl {
+      display: block;
+      font-size: 8.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      border-bottom: 1px dotted #666666;
+      padding-bottom: 2px;
+      margin-bottom: 3px;
+    }
+    .sys7-val {
+      font-family: 'Silkscreen', monospace;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .sys7-chg {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      margin-left: 2px;
+    }
+    .sys7-chg:empty { display: none; }
+
+    .sys7-ratio {
+      height: 8px;
+      width: 100%;
+      background: #ffffff;
+      border: 1.5px solid #000000;
+      display: flex;
+      overflow: hidden;
+    }
+    .sys7-seg { height: 100%; transition: width 0.35s linear; }
+    .sys7-bw { background: #000000; }
+    .sys7-bd { background: repeating-conic-gradient(#000000 0% 25%, #ffffff 0% 50%) 0 0 / 4px 4px; }
+    .sys7-bl { background: #e5e5e5; border-left: 1.5px solid #000000; }
+
+    .sys7-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 7px;
+      font-size: 10px;
+      font-weight: 700;
+      background: #ffffff;
+      border: 1px solid #000000;
+      padding: 5px 8px;
+    }
+    .sys7-streak {
+      background: #000000;
+      color: #ffffff;
+      padding: 1px 6px;
+    }
+    .sys7-goal {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .sys7-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sys7-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-size: 9px;
+      border-top: 1.5px solid #000000;
+      padding-top: 4px;
+      background: #e8e8e8;
+      margin: 0 -13px -11px;
+      padding: 4px 13px;
+    }
+
+    .sys7-win .cs-dot { border-radius: 0; border: 1px solid #000000; box-shadow: none; width: 11px; height: 11px; }
+    .sys7-win .cs-dot-win { background: #000000; color: #ffffff; }
+    .sys7-win .cs-dot-draw { background: repeating-conic-gradient(#777 0% 25%, #fff 0% 50%) 0 0 / 4px 4px; color: #000000; }
+    .sys7-win .cs-dot-loss { background: #ffffff; color: #000000; }
+
+    .sys7-win .cs-tc-pill,
+    .sys7-win .cs-acc-pill {
+      background: #ffffff;
+      border: 1.5px solid #000000;
+      border-radius: 0;
+      color: #000000;
+      box-shadow: 1.5px 1.5px 0 #000000;
+    }
+    .sys7-win .cs-tc-pill.is-active,
+    .sys7-win .cs-acc-pill.is-active {
+      background: #000000;
+      color: #ffffff;
+      box-shadow: none;
+    }
+    .sys7-win .cs-tc-pill.is-active .cs-tc-name,
+    .sys7-win .cs-tc-pill.is-active .cs-tc-rtg,
+    .sys7-win .cs-tc-pill.is-active .cs-tc-w,
+    .sys7-win .cs-tc-pill.is-active .cs-tc-d,
+    .sys7-win .cs-tc-pill.is-active .cs-tc-l,
+    .sys7-win .cs-tc-pill.is-active .cs-tc-delta { color: #ffffff; }
+    .sys7-win .cs-tc-live-dot { background: #ffffff; border-radius: 0; box-shadow: none; }
+    .sys7-win .cs-tc-ratio { background: #ffffff; border: 1px solid #000000; border-radius: 0; height: 5px; }
+    .sys7-win .cs-tc-bar-w { background: #000000; }
+    .sys7-win .cs-tc-bar-d { background: repeating-conic-gradient(#000 0% 25%, #fff 0% 50%) 0 0 / 4px 4px; }
+    .sys7-win .cs-tc-bar-l { background: #ffffff; }
+    .sys7-win .cs-tc-pill.is-active .cs-tc-bar-w { background: #ffffff; }
+    .sys7-win .cs-goal-track {
+      background: #ffffff;
+      border: 1.5px solid #000000;
+      border-radius: 0;
+      height: 10px;
+    }
+    .sys7-win .cs-goal-fill {
+      background: repeating-conic-gradient(#000000 0% 25%, #ffffff 0% 50%) 0 0 / 6px 6px;
+      border-radius: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="sys7-win" data-cs-root>
+      <div class="sys7-titlebar" data-cs-section="header">
+        <span class="sys7-close" aria-hidden="true"></span>
+        <span class="sys7-title-chip">
+          <span class="sys7-title-badge cs-hidden" data-cs="account-title"></span>
+          <span data-cs="account-name">Chess Stats</span>
+        </span>
+        <span class="sys7-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="sys7-content">
+        <div class="sys7-grid">
+          <div class="sys7-cell">
+            <span class="sys7-lbl">Wins</span>
+            <div id="wins" class="sys7-val cs-num" data-cs="wins">0</div>
+          </div>
+          <div class="sys7-cell">
+            <span class="sys7-lbl">Draws</span>
+            <div id="draws" class="sys7-val cs-num" data-cs="draws">0</div>
+          </div>
+          <div class="sys7-cell">
+            <span class="sys7-lbl">Losses</span>
+            <div id="losses" class="sys7-val cs-num" data-cs="losses">0</div>
+          </div>
+          <div class="sys7-cell">
+            <span class="sys7-lbl">Rating</span>
+            <div class="sys7-val">
+              <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="sys7-chg cs-num" data-cs="rating-change"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sys7-ratio">
+          <div id="bar-win" class="sys7-seg sys7-bw" data-cs="ratio-win"></div>
+          <div id="bar-draw" class="sys7-seg sys7-bd" data-cs="ratio-draw"></div>
+          <div id="bar-loss" class="sys7-seg sys7-bl" data-cs="ratio-loss"></div>
+        </div>
+
+        <div class="sys7-meta" data-cs-group>
+          <span class="sys7-streak" data-cs-section="streak" data-cs="streak">No Streak</span>
+          <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+          <span data-cs-section="accuracy">ACC <span class="cs-num" data-cs="accuracy">--</span></span>
+          <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+        </div>
+
+        <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+        <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+        <div class="sys7-goal" data-cs-section="goal">
+          <div class="sys7-goal-top">
+            <span data-cs="goal-title">Elo Goal</span>
+            <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-pct">0%</span></span>
+          </div>
+          <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+        </div>
+
+        <div class="sys7-foot" data-cs-section="updated">
+          <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

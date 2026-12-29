@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Grandmaster Analytics Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .apro-dash {
+      --cs-win: #10b981;
+      --cs-draw: #cbd5e1;
+      --cs-loss: #f43f5e;
+      --cs-rating: #38bdf8;
+
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: linear-gradient(165deg, rgba(14, 18, 28, 0.96) 0%, rgba(10, 13, 21, 0.96) 100%);
+      color: #f8fafc;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 16px;
+      padding: 15px 18px;
+      min-width: 460px;
+      max-width: 500px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .apro-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .apro-ident { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .apro-title-badge {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0b0e14;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .apro-name { font-size: 17px; font-weight: 800; color: #f8fafc; }
+    .apro-tc {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      color: #7dd3fc;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .apro-main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.45fr;
+      gap: 8px;
+    }
+    .apro-tile {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .apro-tile.is-elo {
+      background: rgba(56, 189, 248, 0.1);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    .apro-lbl {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: #94a3b8;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+    }
+    .apro-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+    .apro-w { color: #10b981; }
+    .apro-d { color: #cbd5e1; }
+    .apro-l { color: #f43f5e; }
+    .apro-r { color: #38bdf8; }
+    .apro-chg { font-size: 11px; margin-left: 3px; }
+    .apro-chg:empty { display: none; }
+
+    .apro-ratio {
+      height: 6px;
+      width: 100%;
+      background: #0a0d14;
+      border-radius: 999px;
+      display: flex;
+      overflow: hidden;
+    }
+    .apro-seg { height: 100%; transition: width 0.55s ease; }
+    .apro-bw { background: #10b981; }
+    .apro-bd { background: #94a3b8; }
+    .apro-bl { background: #f43f5e; }
+
+    .apro-analytics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .apro-kpi {
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 6px 8px;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .apro-kpi-k { display: block; font-size: 8.5px; color: #94a3b8; letter-spacing: 0.7px; }
+    .apro-kpi-v { font-size: 13.5px; font-weight: 700; color: #e2e8f0; margin-top: 2px; display: block; }
+
+    .apro-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+    .apro-streak {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .apro-goal {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .apro-goal-top { display: flex; justify-content: space-between; gap: 8px; }
+    .apro-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      color: #64748b;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 6px;
+    }
+
+    .apro-dash .cs-dot { box-shadow: none; }
+    .apro-dash .cs-dot-win { background: #10b981; color: #052216; }
+    .apro-dash .cs-dot-draw { background: #64748b; color: #f8fafc; }
+    .apro-dash .cs-dot-loss { background: #f43f5e; color: #2b050d; }
+
+    .apro-dash .cs-tc-pill,
+    .apro-dash .cs-acc-pill {
+      font-family: 'JetBrains Mono', monospace;
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      color: #f8fafc;
+    }
+    .apro-dash .cs-tc-pill.is-active,
+    .apro-dash .cs-acc-pill.is-active {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+      box-shadow: none;
+    }
+    .apro-dash .cs-tc-rtg { color: #38bdf8; }
+    .apro-dash .cs-tc-live-dot { background: #10b981; box-shadow: 0 0 6px #10b981; }
+    .apro-dash .cs-tc-ratio { background: #0a0d14; height: 4px; }
+    .apro-dash .cs-tc-bar-w { background: #10b981; }
+    .apro-dash .cs-tc-bar-d { background: #94a3b8; }
+    .apro-dash .cs-tc-bar-l { background: #f43f5e; }
+    .apro-dash .cs-goal-track { background: #0a0d14; height: 6px; }
+    .apro-dash .cs-goal-fill { background: linear-gradient(90deg, #38bdf8, #10b981); }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="apro-dash" data-cs-root>
+      <div class="apro-hdr" data-cs-section="header">
+        <div class="apro-ident">
+          <span class="apro-title-badge cs-hidden" data-cs="account-title"></span>
+          <span class="apro-name" data-cs="account-name">Analytics Pro</span>
+        </div>
+        <span class="apro-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="apro-main-grid">
+        <div class="apro-tile"><span class="apro-lbl">Wins</span><div id="wins" class="apro-val apro-w cs-num" data-cs="wins">0</div></div>
+        <div class="apro-tile"><span class="apro-lbl">Draws</span><div id="draws" class="apro-val apro-d cs-num" data-cs="draws">0</div></div>
+        <div class="apro-tile"><span class="apro-lbl">Losses</span><div id="losses" class="apro-val apro-l cs-num" data-cs="losses">0</div></div>
+        <div class="apro-tile is-elo">
+          <span class="apro-lbl">Live Elo</span>
+          <div class="apro-val apro-r"><span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="apro-chg cs-num" data-cs="rating-change"></span></div>
+        </div>
+      </div>
+
+      <div class="apro-ratio">
+        <div id="bar-win" class="apro-seg apro-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="apro-seg apro-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="apro-seg apro-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="apro-analytics">
+        <div class="apro-kpi"><span class="apro-kpi-k">Session Peak</span><span class="apro-kpi-v cs-num" style="color:#7dd3fc;" data-cs="peak-rating">----</span></div>
+        <div class="apro-kpi"><span class="apro-kpi-k">Perf (TPR)</span><span class="apro-kpi-v cs-num" style="color:#fde68a;" data-cs="perf-rating">----</span></div>
+        <div class="apro-kpi"><span class="apro-kpi-k">Best Streak</span><span class="apro-kpi-v cs-num" style="color:#6ee7b7;" data-cs="best-streak">Best 0W</span></div>
+      </div>
+
+      <div class="apro-meta" data-cs-group>
+        <span class="apro-streak" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+        <span data-cs-section="accuracy">ACC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="apro-goal" data-cs-section="goal">
+        <div class="apro-goal-top">
+          <span data-cs="goal-title">Road to 2000</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-remaining"></span></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="apro-foot" data-cs-section="updated">
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

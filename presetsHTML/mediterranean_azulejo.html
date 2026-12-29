@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Azulejo Ceramic Tile</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .azulejo-card {
+      --cs-win: #1b4d9e;
+      --cs-draw: #5c7091;
+      --cs-loss: #c2410c;
+      --cs-rating: #163e80;
+
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      background: #f7f9fc;
+      color: #163466;
+      border: 3px solid #1b4d9e;
+      outline: 1.5px solid #e5a427;
+      outline-offset: -7px;
+      border-radius: 10px;
+      padding: 15px 20px;
+      min-width: 398px;
+      max-width: 460px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      box-shadow: 0 12px 30px rgba(20, 48, 96, 0.24), inset 0 1px 0 #ffffff;
+    }
+    .azulejo-corner {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      pointer-events: none;
+    }
+    .azulejo-corner.tl { top: 8px; left: 8px; }
+    .azulejo-corner.tr { top: 8px; right: 8px; }
+    .azulejo-corner.bl { bottom: 8px; left: 8px; }
+    .azulejo-corner.br { bottom: 8px; right: 8px; }
+
+    .azulejo-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 0 12px 8px;
+      border-bottom: 1.5px solid rgba(27, 77, 158, 0.28);
+    }
+    .azulejo-ident {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .azulejo-title-badge {
+      background: #e5a427;
+      color: #122952;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+    .azulejo-name {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #1b4d9e;
+    }
+    .azulejo-tc {
+      background: #1b4d9e;
+      color: #f7f9fc;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .azulejo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.38fr;
+      gap: 8px;
+    }
+    .azulejo-tile {
+      background: #edf2f9;
+      border: 1px solid rgba(27, 77, 158, 0.3);
+      border-radius: 6px;
+      padding: 7px 6px;
+      text-align: center;
+    }
+    .azulejo-tile.is-gold {
+      background: #fef6e1;
+      border-color: #e5a427;
+    }
+    .azulejo-lbl {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #4f6b9a;
+    }
+    .azulejo-val {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+    .azulejo-w { color: #1b4d9e; }
+    .azulejo-d { color: #475569; }
+    .azulejo-l { color: #c2410c; }
+    .azulejo-r { color: #163e80; }
+    .azulejo-chg {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      margin-left: 3px;
+    }
+    .azulejo-chg:empty { display: none; }
+
+    .azulejo-ratio {
+      height: 5px;
+      width: 100%;
+      background: #e1e8f3;
+      border-radius: 999px;
+      display: flex;
+      overflow: hidden;
+    }
+    .azulejo-seg { height: 100%; transition: width 0.55s ease; }
+    .azulejo-bw { background: #1b4d9e; }
+    .azulejo-bd { background: #94a3b8; }
+    .azulejo-bl { background: #c2410c; }
+
+    .azulejo-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #2c4a7c;
+    }
+    .azulejo-streak {
+      background: #fef6e1;
+      border: 1px solid #e5a427;
+      color: #7c5106;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .azulejo-goal {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #163466;
+    }
+    .azulejo-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .azulejo-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-size: 9.5px;
+      color: #4f6b9a;
+      border-top: 1px solid rgba(27, 77, 158, 0.22);
+      padding: 5px 12px 0;
+    }
+
+    .azulejo-card .cs-dot { border: 1px solid #1b4d9e; box-shadow: none; }
+    .azulejo-card .cs-dot-win { background: #1b4d9e; color: #f7f9fc; }
+    .azulejo-card .cs-dot-draw { background: #e1e8f3; color: #163466; }
+    .azulejo-card .cs-dot-loss { background: #c2410c; color: #f7f9fc; border-color: #9a3412; }
+
+    .azulejo-card .cs-tc-pill,
+    .azulejo-card .cs-acc-pill {
+      background: #edf2f9;
+      border: 1px solid rgba(27, 77, 158, 0.32);
+      border-radius: 6px;
+      color: #163466;
+    }
+    .azulejo-card .cs-tc-pill.is-active,
+    .azulejo-card .cs-acc-pill.is-active {
+      border-color: #e5a427;
+      background: #fef6e1;
+      box-shadow: none;
+    }
+    .azulejo-card .cs-tc-rtg { font-family: 'Lora', Georgia, serif; color: #1b4d9e; }
+    .azulejo-card .cs-tc-live-dot { background: #e5a427; box-shadow: none; }
+    .azulejo-card .cs-tc-ratio { background: #dce5f2; height: 4px; }
+    .azulejo-card .cs-tc-bar-w { background: #1b4d9e; }
+    .azulejo-card .cs-tc-bar-d { background: #94a3b8; }
+    .azulejo-card .cs-tc-bar-l { background: #c2410c; }
+    .azulejo-card .cs-goal-track {
+      background: #e1e8f3;
+      height: 6px;
+    }
+    .azulejo-card .cs-goal-fill {
+      background: linear-gradient(90deg, #1b4d9e, #e5a427);
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="azulejo-card" data-cs-root>
+      <svg class="azulejo-corner tl" viewBox="0 0 18 18" aria-hidden="true"><rect x="1" y="1" width="16" height="16" fill="none" stroke="#1b4d9e" stroke-width="1.5"/><path d="M9 2L16 9L9 16L2 9Z" fill="#1b4d9e" opacity="0.85"/><circle cx="9" cy="9" r="2.2" fill="#e5a427"/></svg>
+      <svg class="azulejo-corner tr" viewBox="0 0 18 18" aria-hidden="true"><rect x="1" y="1" width="16" height="16" fill="none" stroke="#1b4d9e" stroke-width="1.5"/><path d="M9 2L16 9L9 16L2 9Z" fill="#1b4d9e" opacity="0.85"/><circle cx="9" cy="9" r="2.2" fill="#e5a427"/></svg>
+      <svg class="azulejo-corner bl" viewBox="0 0 18 18" aria-hidden="true"><rect x="1" y="1" width="16" height="16" fill="none" stroke="#1b4d9e" stroke-width="1.5"/><path d="M9 2L16 9L9 16L2 9Z" fill="#1b4d9e" opacity="0.85"/><circle cx="9" cy="9" r="2.2" fill="#e5a427"/></svg>
+      <svg class="azulejo-corner br" viewBox="0 0 18 18" aria-hidden="true"><rect x="1" y="1" width="16" height="16" fill="none" stroke="#1b4d9e" stroke-width="1.5"/><path d="M9 2L16 9L9 16L2 9Z" fill="#1b4d9e" opacity="0.85"/><circle cx="9" cy="9" r="2.2" fill="#e5a427"/></svg>
+
+      <div class="azulejo-hdr" data-cs-section="header">
+        <div class="azulejo-ident">
+          <span class="azulejo-title-badge cs-hidden" data-cs="account-title"></span>
+          <span class="azulejo-name" data-cs="account-name">Azulejo</span>
+        </div>
+        <span class="azulejo-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="azulejo-grid">
+        <div class="azulejo-tile">
+          <span class="azulejo-lbl">Wins</span>
+          <div id="wins" class="azulejo-val azulejo-w cs-num" data-cs="wins">0</div>
+        </div>
+        <div class="azulejo-tile">
+          <span class="azulejo-lbl">Draws</span>
+          <div id="draws" class="azulejo-val azulejo-d cs-num" data-cs="draws">0</div>
+        </div>
+        <div class="azulejo-tile">
+          <span class="azulejo-lbl">Losses</span>
+          <div id="losses" class="azulejo-val azulejo-l cs-num" data-cs="losses">0</div>
+        </div>
+        <div class="azulejo-tile is-gold">
+          <span class="azulejo-lbl">Rating</span>
+          <div class="azulejo-val azulejo-r">
+            <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="azulejo-chg cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="azulejo-ratio">
+        <div id="bar-win" class="azulejo-seg azulejo-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="azulejo-seg azulejo-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="azulejo-seg azulejo-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="azulejo-meta" data-cs-group>
+        <span class="azulejo-streak" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+        <span data-cs-section="accuracy">ACC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="azulejo-goal" data-cs-section="goal">
+        <div class="azulejo-goal-top">
+          <span data-cs="goal-title">Ceramic Goal</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-remaining"></span></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="azulejo-foot" data-cs-section="updated">
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

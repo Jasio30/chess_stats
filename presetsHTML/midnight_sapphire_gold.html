@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Midnight Sapphire &amp; Gold</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .sapphire-card {
+      --cs-win: #4ade80;
+      --cs-draw: #d8dee9;
+      --cs-loss: #fb7185;
+      --cs-rating: #f0c96a;
+
+      font-family: 'Outfit', -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(223, 180, 76, 0.16) 0%, transparent 45%),
+        linear-gradient(155deg, #0b152c 0%, #101f40 52%, #13254a 100%);
+      color: #eef2ff;
+      border: 1.5px solid #dfb44c;
+      border-radius: 14px;
+      padding: 15px 19px;
+      min-width: 396px;
+      max-width: 458px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 11px;
+      position: relative;
+      box-shadow: 0 14px 36px rgba(4, 9, 24, 0.72), inset 0 1px 0 rgba(240, 201, 106, 0.25);
+    }
+    .sapphire-card::before,
+    .sapphire-card::after {
+      content: "◆";
+      position: absolute;
+      font-size: 9px;
+      color: #dfb44c;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .sapphire-card::before { top: 6px; left: 7px; }
+    .sapphire-card::after { bottom: 6px; right: 7px; }
+
+    .sapphire-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid rgba(223, 180, 76, 0.34);
+    }
+    .sapphire-ident {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .sapphire-title-badge {
+      background: linear-gradient(135deg, #f3d27d, #c6922c);
+      color: #0b152c;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.6px;
+    }
+    .sapphire-name {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: #f6e09e;
+      letter-spacing: 0.9px;
+    }
+    .sapphire-tc {
+      background: rgba(223, 180, 76, 0.14);
+      border: 1px solid rgba(223, 180, 76, 0.56);
+      color: #f3d27d;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .sapphire-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.38fr;
+      gap: 8px;
+    }
+    .sapphire-tile {
+      background: rgba(7, 13, 28, 0.6);
+      border: 1px solid rgba(223, 180, 76, 0.28);
+      border-radius: 9px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .sapphire-tile.is-gold {
+      background: linear-gradient(160deg, rgba(223, 180, 76, 0.18), rgba(223, 180, 76, 0.06));
+      border-color: rgba(223, 180, 76, 0.62);
+    }
+    .sapphire-lbl {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #b4c2de;
+    }
+    .sapphire-val {
+      font-size: 25px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+    .sapphire-w { color: #4ade80; }
+    .sapphire-d { color: #e2e8f0; }
+    .sapphire-l { color: #fb7185; }
+    .sapphire-r { color: #f6dc91; }
+    .sapphire-chg {
+      font-size: 11px;
+      font-weight: 800;
+      margin-left: 3px;
+    }
+    .sapphire-chg:empty { display: none; }
+
+    .sapphire-ratio {
+      height: 5px;
+      width: 100%;
+      background: rgba(7, 13, 28, 0.8);
+      border: 1px solid rgba(223, 180, 76, 0.28);
+      border-radius: 999px;
+      display: flex;
+      overflow: hidden;
+    }
+    .sapphire-seg { height: 100%; transition: width 0.55s ease; }
+    .sapphire-bw { background: #4ade80; }
+    .sapphire-bd { background: #cbd5e1; }
+    .sapphire-bl { background: #fb7185; }
+
+    .sapphire-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+    .sapphire-streak {
+      background: rgba(223, 180, 76, 0.12);
+      border: 1px solid rgba(223, 180, 76, 0.45);
+      color: #f3d27d;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .sapphire-goal {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: rgba(7, 13, 28, 0.48);
+      border: 1px solid rgba(223, 180, 76, 0.28);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .sapphire-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sapphire-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-size: 9.5px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #9aaed2;
+      border-top: 1px solid rgba(223, 180, 76, 0.22);
+      padding-top: 6px;
+    }
+
+    .sapphire-card .cs-dot { border-radius: 999px; box-shadow: none; border: 1px solid rgba(223, 180, 76, 0.4); }
+    .sapphire-card .cs-dot-win { background: #4ade80; color: #052212; }
+    .sapphire-card .cs-dot-draw { background: #cbd5e1; color: #0b152c; }
+    .sapphire-card .cs-dot-loss { background: #fb7185; color: #2b0610; }
+
+    .sapphire-card .cs-tc-pill,
+    .sapphire-card .cs-acc-pill {
+      background: rgba(7, 13, 28, 0.62);
+      border: 1px solid rgba(223, 180, 76, 0.3);
+      border-radius: 8px;
+      color: #eef2ff;
+    }
+    .sapphire-card .cs-tc-pill.is-active,
+    .sapphire-card .cs-acc-pill.is-active {
+      border-color: #f3d27d;
+      background: rgba(223, 180, 76, 0.16);
+      box-shadow: none;
+    }
+    .sapphire-card.cs-mode-separate .cs-tc-pill {
+      padding: 9px 10px;
+      border-radius: 10px;
+    }
+    .sapphire-card.cs-mode-separate .cs-tc-pill.is-active {
+      border-color: #f3d27d;
+      box-shadow: 0 0 0 1px rgba(243, 210, 125, 0.32);
+    }
+    .sapphire-card .cs-tc-name { color: #b4c2de; opacity: 1; }
+    .sapphire-card .cs-tc-pill.is-active .cs-tc-name { color: #f6dc91; }
+    .sapphire-card .cs-tc-rtg { color: #f6dc91; }
+    .sapphire-card .cs-tc-live-dot { background: #f3d27d; box-shadow: 0 0 6px rgba(243, 210, 125, 0.65); }
+    .sapphire-card .cs-tc-ratio { background: rgba(255, 255, 255, 0.12); height: 4px; }
+    .sapphire-card .cs-tc-bar-w { background: #4ade80; }
+    .sapphire-card .cs-tc-bar-d { background: #cbd5e1; }
+    .sapphire-card .cs-tc-bar-l { background: #fb7185; }
+    .sapphire-card .cs-goal-track {
+      background: rgba(255, 255, 255, 0.12);
+      height: 6px;
+    }
+    .sapphire-card .cs-goal-fill {
+      background: linear-gradient(90deg, #c6922c, #f6e09e);
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="sapphire-card" data-cs-root>
+      <div class="sapphire-hdr" data-cs-section="header">
+        <div class="sapphire-ident">
+          <span class="sapphire-title-badge cs-hidden" data-cs="account-title"></span>
+          <span class="sapphire-name" data-cs="account-name">Royal Sapphire</span>
+        </div>
+        <span class="sapphire-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="sapphire-grid">
+        <div class="sapphire-tile">
+          <span class="sapphire-lbl">Wins</span>
+          <div id="wins" class="sapphire-val sapphire-w cs-num" data-cs="wins">0</div>
+        </div>
+        <div class="sapphire-tile">
+          <span class="sapphire-lbl">Draws</span>
+          <div id="draws" class="sapphire-val sapphire-d cs-num" data-cs="draws">0</div>
+        </div>
+        <div class="sapphire-tile">
+          <span class="sapphire-lbl">Losses</span>
+          <div id="losses" class="sapphire-val sapphire-l cs-num" data-cs="losses">0</div>
+        </div>
+        <div class="sapphire-tile is-gold">
+          <span class="sapphire-lbl">Rating</span>
+          <div class="sapphire-val sapphire-r">
+            <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="sapphire-chg cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sapphire-ratio">
+        <div id="bar-win" class="sapphire-seg sapphire-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="sapphire-seg sapphire-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="sapphire-seg sapphire-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="sapphire-meta" data-cs-group>
+        <span class="sapphire-streak" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+        <span data-cs-section="accuracy">ACC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="sapphire-goal" data-cs-section="goal">
+        <div class="sapphire-goal-top">
+          <span data-cs="goal-title">Road to 2000</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-remaining"></span></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="sapphire-foot" data-cs-section="updated">
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

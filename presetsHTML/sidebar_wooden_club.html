@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Wooden Club Sidebar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .wsb-tower {
+      --cs-win: #6ee7b7;
+      --cs-draw: #e7dcc7;
+      --cs-loss: #f87171;
+      --cs-rating: #f3d28f;
+
+      font-family: 'Inter', -apple-system, sans-serif;
+      background:
+        repeating-linear-gradient(90deg, rgba(255, 224, 178, 0.025) 0 3px, transparent 3px 9px),
+        linear-gradient(180deg, #3a2417 0%, #24150d 100%);
+      color: #f4ead6;
+      border: 2.5px solid #8c6230;
+      outline: 1px solid #c99c4c;
+      outline-offset: -6px;
+      border-radius: 14px;
+      padding: 15px 15px;
+      width: 248px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.68);
+    }
+    .wsb-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 1px solid rgba(201, 156, 76, 0.38);
+      padding-bottom: 7px;
+    }
+    .wsb-acc {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 16px;
+      font-weight: 800;
+      color: #f6e7c8;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .wsb-title-badge {
+      background: #c99c4c;
+      color: #1c110b;
+      font-family: 'Inter', sans-serif;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 3px;
+      margin-right: 4px;
+    }
+    .wsb-tc {
+      background: #f2e6cf;
+      color: #24150d;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .wsb-hero {
+      background: rgba(18, 10, 6, 0.62);
+      border: 1px solid rgba(201, 156, 76, 0.42);
+      border-radius: 9px;
+      padding: 9px 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .wsb-k {
+      font-size: 8.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: #c9b089;
+      display: block;
+    }
+    .wsb-elo {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 27px;
+      font-weight: 800;
+      color: #f3d28f;
+      line-height: 1.05;
+    }
+    .wsb-chg { font-size: 12px; font-weight: 800; }
+    .wsb-chg:empty { display: none; }
+
+    .wsb-wdl {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .wsb-cell {
+      background: rgba(18, 10, 6, 0.5);
+      border: 1px solid rgba(201, 156, 76, 0.28);
+      border-radius: 7px;
+      padding: 6px 4px;
+      text-align: center;
+    }
+    .wsb-v {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .wsb-w { color: #6ee7b7; }
+    .wsb-d { color: #f2e6cf; }
+    .wsb-l { color: #f87171; }
+
+    .wsb-ratio {
+      height: 5px;
+      width: 100%;
+      background: #140c08;
+      border: 1px solid rgba(201, 156, 76, 0.35);
+      border-radius: 999px;
+      display: flex;
+      overflow: hidden;
+    }
+    .wsb-seg { height: 100%; transition: width 0.5s ease; }
+    .wsb-bw { background: #34d399; }
+    .wsb-bd { background: #d6c5a3; }
+    .wsb-bl { background: #dc2626; }
+
+    .wsb-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+      color: #e4d4b7;
+      background: rgba(18, 10, 6, 0.38);
+      border: 1px solid rgba(201, 156, 76, 0.22);
+      border-radius: 6px;
+      padding: 5px 8px;
+    }
+    .wsb-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 600;
+      color: #eadcc4;
+    }
+    .wsb-goal {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #eadcc4;
+    }
+    .wsb-goal-top { display: flex; justify-content: space-between; gap: 6px; }
+    .wsb-foot {
+      font-size: 9px;
+      color: #bba27b;
+      text-align: right;
+      border-top: 1px solid rgba(201, 156, 76, 0.24);
+      padding-top: 5px;
+    }
+
+    .wsb-tower .cs-dot { border-radius: 3px; border: 1px solid rgba(201, 156, 76, 0.5); box-shadow: none; }
+    .wsb-tower .cs-dot-win { background: #34d399; color: #052216; }
+    .wsb-tower .cs-dot-draw { background: #e7dcc7; color: #24150d; }
+    .wsb-tower .cs-dot-loss { background: #ef4444; color: #ffffff; }
+
+    .wsb-tower .cs-tc-row { flex-direction: column; align-items: stretch; gap: 6px; }
+    .wsb-tower .cs-tc-pill,
+    .wsb-tower .cs-acc-pill {
+      background: rgba(18, 10, 6, 0.58);
+      border: 1px solid rgba(201, 156, 76, 0.36);
+      border-radius: 8px;
+      color: #f4ead6;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .wsb-tower .cs-tc-pill.is-active,
+    .wsb-tower .cs-acc-pill.is-active {
+      border-color: #f3d28f;
+      background: rgba(201, 156, 76, 0.16);
+      box-shadow: none;
+    }
+    .wsb-tower.cs-mode-separate .cs-tc-pill {
+      flex: 0 0 auto;
+      min-width: 0;
+      width: 100%;
+      padding: 8px 10px;
+    }
+    .wsb-tower .cs-tc-rtg { color: #f3d28f; font-family: 'Playfair Display', Georgia, serif; }
+    .wsb-tower .cs-tc-live-dot { background: #f3d28f; box-shadow: none; }
+    .wsb-tower .cs-tc-ratio { background: #140c08; height: 4px; }
+    .wsb-tower .cs-tc-bar-w { background: #34d399; }
+    .wsb-tower .cs-tc-bar-d { background: #d6c5a3; }
+    .wsb-tower .cs-tc-bar-l { background: #dc2626; }
+    .wsb-tower .cs-goal-track { background: #140c08; border: 1px solid rgba(201, 156, 76, 0.35); height: 6px; }
+    .wsb-tower .cs-goal-fill { background: linear-gradient(90deg, #9d7132, #f3d28f); }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="wsb-tower" data-cs-root>
+      <div class="wsb-hdr" data-cs-section="header">
+        <span class="wsb-acc"><span class="wsb-title-badge cs-hidden" data-cs="account-title"></span><span data-cs="account-name">Club Tower</span></span>
+        <span class="wsb-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="wsb-hero">
+        <div>
+          <span class="wsb-k">Live Rating</span>
+          <div id="rating" class="wsb-elo cs-num" data-cs="rating">----</div>
+        </div>
+        <span id="rating-change" class="wsb-chg cs-num" data-cs="rating-change"></span>
+      </div>
+
+      <div class="wsb-wdl">
+        <div class="wsb-cell"><span class="wsb-k">Win</span><div id="wins" class="wsb-v wsb-w cs-num" data-cs="wins">0</div></div>
+        <div class="wsb-cell"><span class="wsb-k">Draw</span><div id="draws" class="wsb-v wsb-d cs-num" data-cs="draws">0</div></div>
+        <div class="wsb-cell"><span class="wsb-k">Loss</span><div id="losses" class="wsb-v wsb-l cs-num" data-cs="losses">0</div></div>
+      </div>
+
+      <div class="wsb-ratio">
+        <div id="bar-win" class="wsb-seg wsb-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="wsb-seg wsb-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="wsb-seg wsb-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="wsb-stats cs-num">
+        <span>PEAK <strong style="color:#f3d28f;" data-cs="peak-rating">----</strong></span>
+        <span>TPR <strong style="color:#f3d28f;" data-cs="perf-rating">----</strong></span>
+      </div>
+
+      <div class="wsb-meta" data-cs-group>
+        <span data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+        <span data-cs-section="accuracy">AC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+      </div>
+
+      <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="wsb-goal" data-cs-section="goal">
+        <div class="wsb-goal-top">
+          <span data-cs="goal-title">Goal</span>
+          <span class="cs-num" data-cs="goal-numbers">---- / 2000</span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="wsb-foot" data-cs-section="updated">
+        Synced <span id="updated" class="cs-num" data-cs="updated">--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

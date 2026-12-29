@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hazard Industrial Caution</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .hazard-card {
+      --cs-win: #4ade80;
+      --cs-draw: #d4d4d8;
+      --cs-loss: #f87171;
+      --cs-rating: #facc15;
+
+      font-family: 'Chakra Petch', sans-serif;
+      background: #1b1e23;
+      color: #f4f4f5;
+      border: 2px solid #facc15;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.72), inset 0 0 0 1px #0d0f12;
+      min-width: 400px;
+      max-width: 462px;
+      display: inline-flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+    .hazard-tape {
+      height: 11px;
+      width: 100%;
+      background: repeating-linear-gradient(-45deg, #facc15 0 12px, #121417 12px 24px);
+      border-bottom: 2px solid #0d0f12;
+    }
+    .hazard-inner {
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+    }
+    .hazard-rivet {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #4b5563;
+      border: 1px solid #0f1114;
+      pointer-events: none;
+    }
+    .hazard-rivet.tl { top: 6px; left: 6px; }
+    .hazard-rivet.tr { top: 6px; right: 6px; }
+    .hazard-rivet.bl { bottom: 6px; left: 6px; }
+    .hazard-rivet.br { bottom: 6px; right: 6px; }
+
+    .hazard-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 0 8px 8px;
+      border-bottom: 1.5px solid #353b45;
+    }
+    .hazard-ident {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .hazard-title-badge {
+      background: #facc15;
+      color: #121417;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 5px;
+    }
+    .hazard-name {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: #facc15;
+    }
+    .hazard-tc {
+      background: #0f1114;
+      border: 1.5px solid #facc15;
+      color: #facc15;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      letter-spacing: 0.9px;
+    }
+    .hazard-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.38fr;
+      gap: 7px;
+    }
+    .hazard-tile {
+      background: #111317;
+      border: 1.5px solid #383e48;
+      padding: 7px 5px;
+      text-align: center;
+    }
+    .hazard-tile.is-elo {
+      border-color: #facc15;
+      background: rgba(250, 204, 21, 0.08);
+    }
+    .hazard-lbl {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 700;
+      color: #9ca3af;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+    .hazard-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+    .hazard-w { color: #4ade80; }
+    .hazard-d { color: #e4e4e7; }
+    .hazard-l { color: #f87171; }
+    .hazard-r { color: #facc15; }
+    .hazard-chg {
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 3px;
+    }
+    .hazard-chg:empty { display: none; }
+
+    .hazard-ratio {
+      height: 7px;
+      width: 100%;
+      background: #0d0f12;
+      border: 1.5px solid #3f4652;
+      display: flex;
+      overflow: hidden;
+    }
+    .hazard-seg { height: 100%; transition: width 0.45s ease; }
+    .hazard-bw { background: #4ade80; }
+    .hazard-bd { background: #9ca3af; }
+    .hazard-bl { background: #ef4444; }
+
+    .hazard-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #d4d4d8;
+    }
+    .hazard-streak {
+      background: #facc15;
+      color: #121417;
+      padding: 1px 7px;
+    }
+    .hazard-goal {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .hazard-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .hazard-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      color: #9ca3af;
+      border-top: 1px solid #353b45;
+      padding: 5px 8px 0;
+    }
+
+    .hazard-card .cs-dot { border-radius: 0; border: 1px solid #0d0f12; box-shadow: none; }
+    .hazard-card .cs-dot-win { background: #4ade80; color: #052210; }
+    .hazard-card .cs-dot-draw { background: #9ca3af; color: #121417; }
+    .hazard-card .cs-dot-loss { background: #ef4444; color: #ffffff; }
+
+    .hazard-card .cs-tc-pill,
+    .hazard-card .cs-acc-pill {
+      font-family: 'JetBrains Mono', monospace;
+      background: #111317;
+      border: 1.5px solid #3f4652;
+      border-radius: 0;
+      color: #f4f4f5;
+    }
+    .hazard-card .cs-tc-pill.is-active,
+    .hazard-card .cs-acc-pill.is-active {
+      border-color: #facc15;
+      background: rgba(250, 204, 21, 0.14);
+      box-shadow: none;
+    }
+    .hazard-card .cs-tc-name { color: #facc15; opacity: 1; }
+    .hazard-card .cs-tc-rtg { color: #facc15; }
+    .hazard-card .cs-tc-live-dot { background: #facc15; border-radius: 0; box-shadow: none; }
+    .hazard-card .cs-tc-ratio { background: #0d0f12; border: 1px solid #3f4652; border-radius: 0; height: 5px; }
+    .hazard-card .cs-tc-bar-w { background: #4ade80; }
+    .hazard-card .cs-tc-bar-d { background: #9ca3af; }
+    .hazard-card .cs-tc-bar-l { background: #ef4444; }
+    .hazard-card .cs-goal-track {
+      background: #0d0f12;
+      border: 1.5px solid #facc15;
+      border-radius: 0;
+      height: 8px;
+    }
+    .hazard-card .cs-goal-fill {
+      background: repeating-linear-gradient(-45deg, #facc15 0 8px, #ca8a04 8px 16px);
+      border-radius: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="hazard-card" data-cs-root>
+      <div class="hazard-tape" aria-hidden="true"></div>
+      <div class="hazard-inner">
+        <span class="hazard-rivet tl" aria-hidden="true"></span>
+        <span class="hazard-rivet tr" aria-hidden="true"></span>
+        <span class="hazard-rivet bl" aria-hidden="true"></span>
+        <span class="hazard-rivet br" aria-hidden="true"></span>
+
+        <div class="hazard-hdr" data-cs-section="header">
+          <div class="hazard-ident">
+            <span class="hazard-title-badge cs-hidden" data-cs="account-title"></span>
+            <span class="hazard-name" data-cs="account-name">SECTOR-64</span>
+          </div>
+          <span class="hazard-tc" data-cs="active-tc">BLITZ</span>
+        </div>
+
+        <div class="hazard-grid">
+          <div class="hazard-tile">
+            <span class="hazard-lbl">WIN</span>
+            <div id="wins" class="hazard-val hazard-w cs-num" data-cs="wins">0</div>
+          </div>
+          <div class="hazard-tile">
+            <span class="hazard-lbl">DRW</span>
+            <div id="draws" class="hazard-val hazard-d cs-num" data-cs="draws">0</div>
+          </div>
+          <div class="hazard-tile">
+            <span class="hazard-lbl">LSS</span>
+            <div id="losses" class="hazard-val hazard-l cs-num" data-cs="losses">0</div>
+          </div>
+          <div class="hazard-tile is-elo">
+            <span class="hazard-lbl">ELO</span>
+            <div class="hazard-val hazard-r">
+              <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="hazard-chg cs-num" data-cs="rating-change"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hazard-ratio">
+          <div id="bar-win" class="hazard-seg hazard-bw" data-cs="ratio-win"></div>
+          <div id="bar-draw" class="hazard-seg hazard-bd" data-cs="ratio-draw"></div>
+          <div id="bar-loss" class="hazard-seg hazard-bl" data-cs="ratio-loss"></div>
+        </div>
+
+        <div class="hazard-meta" data-cs-group>
+          <span class="hazard-streak" data-cs-section="streak" data-cs="streak">No Streak</span>
+          <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+          <span data-cs-section="accuracy">ACC <span class="cs-num" data-cs="accuracy">--</span></span>
+          <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+        </div>
+
+        <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+        <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+        <div class="hazard-goal" data-cs-section="goal">
+          <div class="hazard-goal-top">
+            <span data-cs="goal-title">CAUTION TARGET</span>
+            <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-remaining"></span></span>
+          </div>
+          <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+        </div>
+
+        <div class="hazard-foot" data-cs-section="updated">
+          <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

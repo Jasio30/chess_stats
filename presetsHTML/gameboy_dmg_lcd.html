@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Game Boy DMG-01 LCD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .dmg-shell {
+      --cs-win: #0f380f;
+      --cs-draw: #306230;
+      --cs-loss: #0f380f;
+      --cs-rating: #0f380f;
+
+      font-family: 'Silkscreen', monospace;
+      -webkit-font-smoothing: none;
+      background: linear-gradient(180deg, #989fa3 0%, #7d8387 100%);
+      border: 3px solid #494e52;
+      border-radius: 12px 12px 32px 12px;
+      padding: 12px 14px 16px;
+      min-width: 408px;
+      max-width: 470px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+    }
+    .dmg-bezel-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 8.5px;
+      color: #f1f5f9;
+      letter-spacing: 0.7px;
+    }
+    .dmg-bat {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .dmg-led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #e11d48;
+      box-shadow: 0 0 6px #e11d48;
+      display: inline-block;
+    }
+    .dmg-screen {
+      background:
+        repeating-linear-gradient(0deg, rgba(15, 56, 15, 0.06) 0 1px, transparent 1px 3px),
+        repeating-linear-gradient(90deg, rgba(15, 56, 15, 0.05) 0 1px, transparent 1px 3px),
+        #9bbc0f;
+      color: #0f380f;
+      border: 3px solid #304224;
+      box-shadow: inset 0 3px 8px rgba(15, 56, 15, 0.32);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .dmg-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 2px solid #0f380f;
+      padding-bottom: 6px;
+    }
+    .dmg-ident {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .dmg-title-badge {
+      background: #0f380f;
+      color: #9bbc0f;
+      font-size: 8.5px;
+      padding: 2px 4px;
+    }
+    .dmg-name {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
+      color: #0f380f;
+    }
+    .dmg-tc {
+      background: #306230;
+      color: #9bbc0f;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 6px;
+    }
+    .dmg-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.4fr;
+      gap: 6px;
+    }
+    .dmg-tile {
+      background: #8bac0f;
+      border: 2px solid #0f380f;
+      padding: 6px 4px;
+      text-align: center;
+    }
+    .dmg-lbl {
+      display: block;
+      font-size: 8.5px;
+      color: #306230;
+      font-weight: 700;
+    }
+    .dmg-val {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 14px;
+      color: #0f380f;
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+    .dmg-chg {
+      font-family: 'Silkscreen', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      margin-left: 2px;
+    }
+    .dmg-chg:empty { display: none; }
+
+    .dmg-ratio {
+      height: 8px;
+      width: 100%;
+      background: #8bac0f;
+      border: 2px solid #0f380f;
+      display: flex;
+      overflow: hidden;
+    }
+    .dmg-seg { height: 100%; transition: width 0.35s steps(8, end); }
+    .dmg-bw { background: #0f380f; }
+    .dmg-bd { background: #306230; }
+    .dmg-bl { background: repeating-linear-gradient(90deg, #0f380f 0 2px, #9bbc0f 2px 4px); }
+
+    .dmg-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 9.5px;
+      font-weight: 700;
+    }
+    .dmg-streak {
+      background: #0f380f;
+      color: #9bbc0f;
+      padding: 2px 6px;
+    }
+    .dmg-goal {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 9px;
+      font-weight: 700;
+    }
+    .dmg-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .dmg-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-size: 8.5px;
+      color: #306230;
+      border-top: 2px solid #306230;
+      padding-top: 4px;
+    }
+
+    .dmg-shell .cs-dot { border-radius: 0; border: 1.5px solid #0f380f; box-shadow: none; width: 11px; height: 11px; }
+    .dmg-shell .cs-dot-win { background: #0f380f; color: #9bbc0f; }
+    .dmg-shell .cs-dot-draw { background: #306230; color: #9bbc0f; }
+    .dmg-shell .cs-dot-loss { background: #9bbc0f; color: #0f380f; }
+
+    .dmg-shell .cs-tc-pill,
+    .dmg-shell .cs-acc-pill {
+      background: #8bac0f;
+      border: 2px solid #0f380f;
+      border-radius: 0;
+      color: #0f380f;
+      box-shadow: none;
+      font-size: 9px;
+    }
+    .dmg-shell .cs-tc-pill.is-active,
+    .dmg-shell .cs-acc-pill.is-active {
+      background: #0f380f;
+      color: #9bbc0f;
+      box-shadow: none;
+    }
+    .dmg-shell .cs-tc-pill.is-active .cs-tc-name,
+    .dmg-shell .cs-tc-pill.is-active .cs-tc-rtg,
+    .dmg-shell .cs-tc-pill.is-active .cs-tc-w,
+    .dmg-shell .cs-tc-pill.is-active .cs-tc-d,
+    .dmg-shell .cs-tc-pill.is-active .cs-tc-l,
+    .dmg-shell .cs-tc-pill.is-active .cs-tc-delta { color: #9bbc0f; }
+    .dmg-shell .cs-tc-live-dot { background: #9bbc0f; border-radius: 0; box-shadow: none; }
+    .dmg-shell .cs-tc-ratio { background: #9bbc0f; border: 1px solid #0f380f; border-radius: 0; height: 5px; }
+    .dmg-shell .cs-tc-bar-w { background: #0f380f; }
+    .dmg-shell .cs-tc-bar-d { background: #306230; }
+    .dmg-shell .cs-tc-bar-l { background: #8bac0f; }
+    .dmg-shell .cs-goal-track {
+      background: #8bac0f;
+      border: 2px solid #0f380f;
+      border-radius: 0;
+      height: 9px;
+      padding: 1px;
+    }
+    .dmg-shell .cs-goal-fill {
+      background: repeating-linear-gradient(90deg, #0f380f 0 6px, transparent 6px 8px);
+      border-radius: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="dmg-shell" data-cs-root>
+      <div class="dmg-bezel-top">
+        <span class="dmg-bat"><span class="dmg-led" aria-hidden="true"></span>BATTERY</span>
+        <span>DOT MATRIX WITH STEREO SOUND</span>
+      </div>
+
+      <div class="dmg-screen">
+        <div class="dmg-hdr" data-cs-section="header">
+          <div class="dmg-ident">
+            <span class="dmg-title-badge cs-hidden" data-cs="account-title"></span>
+            <span class="dmg-name" data-cs="account-name">CHESS.GB</span>
+          </div>
+          <span class="dmg-tc" data-cs="active-tc">BLITZ</span>
+        </div>
+
+        <div class="dmg-grid">
+          <div class="dmg-tile">
+            <span class="dmg-lbl">WIN</span>
+            <div id="wins" class="dmg-val cs-num" data-cs="wins">0</div>
+          </div>
+          <div class="dmg-tile">
+            <span class="dmg-lbl">DRW</span>
+            <div id="draws" class="dmg-val cs-num" data-cs="draws">0</div>
+          </div>
+          <div class="dmg-tile">
+            <span class="dmg-lbl">LSS</span>
+            <div id="losses" class="dmg-val cs-num" data-cs="losses">0</div>
+          </div>
+          <div class="dmg-tile">
+            <span class="dmg-lbl">ELO</span>
+            <div class="dmg-val">
+              <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="dmg-chg cs-num" data-cs="rating-change"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dmg-ratio">
+          <div id="bar-win" class="dmg-seg dmg-bw" data-cs="ratio-win"></div>
+          <div id="bar-draw" class="dmg-seg dmg-bd" data-cs="ratio-draw"></div>
+          <div id="bar-loss" class="dmg-seg dmg-bl" data-cs="ratio-loss"></div>
+        </div>
+
+        <div class="dmg-meta" data-cs-group>
+          <span class="dmg-streak" data-cs-section="streak" data-cs="streak">No Streak</span>
+          <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+          <span data-cs-section="accuracy">AC <span class="cs-num" data-cs="accuracy">--</span></span>
+          <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+        </div>
+
+        <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+        <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+        <div class="dmg-goal" data-cs-section="goal">
+          <div class="dmg-goal-top">
+            <span data-cs="goal-title">QUEST ELO</span>
+            <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span></span>
+          </div>
+          <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+        </div>
+
+        <div class="dmg-foot" data-cs-section="updated">
+          <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

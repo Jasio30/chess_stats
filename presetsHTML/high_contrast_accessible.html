@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>High-Contrast Colorblind Safe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .a11y-card {
+      --cs-win: #38bdf8;
+      --cs-draw: #ffffff;
+      --cs-loss: #fb923c;
+      --cs-rating: #fde047;
+
+      font-family: 'Atkinson Hyperlegible', -apple-system, sans-serif;
+      background: #0b0f17;
+      color: #ffffff;
+      border: 2.5px solid #ffffff;
+      border-radius: 10px;
+      padding: 15px 18px;
+      min-width: 400px;
+      max-width: 462px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.72);
+    }
+    .a11y-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 2px solid #ffffff;
+      padding-bottom: 8px;
+    }
+    .a11y-ident {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .a11y-title-badge {
+      background: #fde047;
+      color: #0b0f17;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .a11y-name {
+      font-size: 19px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .a11y-tc {
+      background: #172033;
+      border: 2px solid #fde047;
+      color: #fde047;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 5px;
+      letter-spacing: 0.7px;
+    }
+    .a11y-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.4fr;
+      gap: 8px;
+    }
+    .a11y-tile {
+      background: #131a28;
+      border: 2px solid #ffffff;
+      border-radius: 7px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .a11y-tile.is-w { border-color: #38bdf8; }
+    .a11y-tile.is-d { border-color: #ffffff; }
+    .a11y-tile.is-l { border-color: #fb923c; }
+    .a11y-tile.is-r { border-color: #fde047; }
+    .a11y-lbl {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #e2e8f0;
+    }
+    .a11y-val {
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+    .a11y-w { color: #38bdf8; }
+    .a11y-d { color: #ffffff; }
+    .a11y-l { color: #fb923c; }
+    .a11y-r { color: #fde047; }
+    .a11y-chg {
+      font-size: 12px;
+      font-weight: 700;
+      margin-left: 4px;
+    }
+    .a11y-chg:empty { display: none; }
+
+    .a11y-ratio {
+      height: 8px;
+      width: 100%;
+      background: #131a28;
+      border: 1.5px solid #ffffff;
+      border-radius: 4px;
+      display: flex;
+      overflow: hidden;
+    }
+    .a11y-seg { height: 100%; transition: width 0.45s ease; }
+    .a11y-bw { background: #38bdf8; }
+    .a11y-bd { background: #ffffff; }
+    .a11y-bl { background: #fb923c; }
+
+    .a11y-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .a11y-streak {
+      background: #172033;
+      border: 1.5px solid #fde047;
+      color: #fde047;
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+    .a11y-goal {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .a11y-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .a11y-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: #e2e8f0;
+      border-top: 1.5px solid #ffffff;
+      padding-top: 6px;
+    }
+
+    .a11y-card .cs-dot {
+      width: 13px;
+      height: 13px;
+      font-size: 8px;
+      border: 1.5px solid #0b0f17;
+      box-shadow: none;
+    }
+    .a11y-card .cs-dot-win { background: #38bdf8; color: #0b0f17; border-radius: 50%; }
+    .a11y-card .cs-dot-draw { background: #ffffff; color: #0b0f17; border-radius: 2px; }
+    .a11y-card .cs-dot-loss { background: #fb923c; color: #0b0f17; border-radius: 0; }
+
+    .a11y-card .cs-tc-pill,
+    .a11y-card .cs-acc-pill {
+      background: #131a28;
+      border: 2px solid #cbd5e1;
+      border-radius: 6px;
+      color: #ffffff;
+    }
+    .a11y-card .cs-tc-pill.is-active,
+    .a11y-card .cs-acc-pill.is-active {
+      border-color: #fde047;
+      background: #1b253a;
+      box-shadow: none;
+    }
+    .a11y-card .cs-tc-name { color: #e2e8f0; opacity: 1; }
+    .a11y-card .cs-tc-rtg { color: #fde047; }
+    .a11y-card .cs-tc-live-dot { background: #fde047; box-shadow: none; }
+    .a11y-card .cs-tc-ratio { background: #0b0f17; border: 1px solid #ffffff; height: 5px; }
+    .a11y-card .cs-tc-bar-w { background: #38bdf8; }
+    .a11y-card .cs-tc-bar-d { background: #ffffff; }
+    .a11y-card .cs-tc-bar-l { background: #fb923c; }
+    .a11y-card .cs-goal-track {
+      background: #131a28;
+      border: 2px solid #ffffff;
+      border-radius: 4px;
+      height: 8px;
+    }
+    .a11y-card .cs-goal-fill {
+      background: #fde047;
+      border-radius: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="a11y-card" data-cs-root>
+      <div class="a11y-hdr" data-cs-section="header">
+        <div class="a11y-ident">
+          <span class="a11y-title-badge cs-hidden" data-cs="account-title"></span>
+          <span class="a11y-name" data-cs="account-name">Clear Stats</span>
+        </div>
+        <span class="a11y-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="a11y-grid">
+        <div class="a11y-tile is-w">
+          <span class="a11y-lbl">Wins</span>
+          <div id="wins" class="a11y-val a11y-w cs-num" data-cs="wins">0</div>
+        </div>
+        <div class="a11y-tile is-d">
+          <span class="a11y-lbl">Draws</span>
+          <div id="draws" class="a11y-val a11y-d cs-num" data-cs="draws">0</div>
+        </div>
+        <div class="a11y-tile is-l">
+          <span class="a11y-lbl">Losses</span>
+          <div id="losses" class="a11y-val a11y-l cs-num" data-cs="losses">0</div>
+        </div>
+        <div class="a11y-tile is-r">
+          <span class="a11y-lbl">Rating</span>
+          <div class="a11y-val a11y-r">
+            <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="a11y-chg cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="a11y-ratio">
+        <div id="bar-win" class="a11y-seg a11y-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="a11y-seg a11y-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="a11y-seg a11y-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="a11y-meta" data-cs-group>
+        <span class="a11y-streak" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+        <span data-cs-section="accuracy">ACC <span class="cs-num" data-cs="accuracy">--</span></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="a11y-goal" data-cs-section="goal">
+        <div class="a11y-goal-top">
+          <span data-cs="goal-title">Elo Goal</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-remaining"></span></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="a11y-foot" data-cs-section="updated">
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

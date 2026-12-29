@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Paper Tape Minimal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=Newsreader:opsz,wght@6..72,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .tape-bar {
+      --cs-win: #166534;
+      --cs-draw: #52525b;
+      --cs-loss: #b91c1c;
+      --cs-rating: #18181b;
+
+      font-family: 'IBM Plex Mono', monospace;
+      background: #f8f6ef;
+      color: #18181b;
+      border: 1.5px solid #18181b;
+      box-shadow: 3px 3px 0 #18181b;
+      border-radius: 3px;
+      padding: 8px 14px;
+      min-width: 520px;
+      max-width: 646px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .tape-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 14px;
+    }
+    .tape-ident {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .tape-title-badge {
+      background: #18181b;
+      color: #f8f6ef;
+      font-size: 9px;
+      padding: 1px 4px;
+    }
+    .tape-name {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .tape-tc {
+      border: 1px solid #18181b;
+      padding: 1px 6px;
+      font-size: 9.5px;
+    }
+    .tape-scores {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .tape-w { color: #166534; }
+    .tape-d { color: #52525b; }
+    .tape-l { color: #b91c1c; }
+    .tape-r {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 21px;
+      color: #18181b;
+    }
+    .tape-chg { font-size: 11px; margin-left: 3px; }
+    .tape-chg:empty { display: none; }
+
+    .tape-ratio {
+      height: 4px;
+      width: 100%;
+      background: #e4e0d5;
+      display: flex;
+      overflow: hidden;
+    }
+    .tape-seg { height: 100%; transition: width 0.5s ease; }
+    .tape-bw { background: #166534; }
+    .tape-bd { background: #a1a1aa; }
+    .tape-bl { background: #b91c1c; }
+
+    .tape-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 10px;
+      color: #3f3f46;
+      font-weight: 700;
+    }
+    .tape-goal { display: inline-flex; align-items: center; gap: 6px; }
+    .tape-bar .cs-goal-track {
+      width: 84px;
+      flex-shrink: 0;
+      height: 5px;
+      background: #e4e0d5;
+      border: 1px solid #18181b;
+      border-radius: 0;
+    }
+    .tape-bar .cs-goal-fill {
+      background: #18181b;
+      border-radius: 0;
+    }
+
+    .tape-bar .cs-dot { border: 1px solid #18181b; box-shadow: none; width: 10px; height: 10px; }
+    .tape-bar .cs-dot-win { background: #166534; color: #f8f6ef; }
+    .tape-bar .cs-dot-draw { background: #e4e0d5; color: #18181b; }
+    .tape-bar .cs-dot-loss { background: #b91c1c; color: #f8f6ef; }
+
+    .tape-bar .cs-tc-pill,
+    .tape-bar .cs-acc-pill {
+      background: #efeadd;
+      border: 1px solid #18181b;
+      border-radius: 2px;
+      color: #18181b;
+    }
+    .tape-bar .cs-tc-pill.is-active,
+    .tape-bar .cs-acc-pill.is-active {
+      background: #18181b;
+      color: #f8f6ef;
+      box-shadow: none;
+    }
+    .tape-bar .cs-tc-pill.is-active .cs-tc-w,
+    .tape-bar .cs-tc-pill.is-active .cs-tc-d,
+    .tape-bar .cs-tc-pill.is-active .cs-tc-l,
+    .tape-bar .cs-tc-pill.is-active .cs-tc-delta { color: #f8f6ef; }
+    .tape-bar .cs-tc-live-dot { background: #f8f6ef; box-shadow: none; }
+    .tape-bar .cs-tc-ratio { background: #ddd8cb; border-radius: 0; height: 3px; }
+    .tape-bar .cs-tc-bar-w { background: #166534; }
+    .tape-bar .cs-tc-bar-d { background: #a1a1aa; }
+    .tape-bar .cs-tc-bar-l { background: #b91c1c; }
+    .tape-bar .cs-tc-pill.is-active .cs-tc-bar-w { background: #f8f6ef; }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="tape-bar" data-cs-root>
+      <div class="tape-top">
+        <div class="tape-ident" data-cs-section="header">
+          <span class="tape-title-badge cs-hidden" data-cs="account-title"></span>
+          <span class="tape-name" data-cs="account-name">Paper Tape</span>
+          <span class="tape-tc" data-cs="active-tc">BLITZ</span>
+        </div>
+        <div class="tape-scores cs-num">
+          <span class="tape-w"><span id="wins" data-cs="wins">0</span>W</span>
+          <span class="tape-d"><span id="draws" data-cs="draws">0</span>D</span>
+          <span class="tape-l"><span id="losses" data-cs="losses">0</span>L</span>
+          <span style="opacity:0.3;">|</span>
+          <span><span id="rating" class="tape-r" data-cs="rating">----</span><span id="rating-change" class="tape-chg" data-cs="rating-change"></span></span>
+        </div>
+      </div>
+
+      <div class="tape-ratio">
+        <div id="bar-win" class="tape-seg tape-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="tape-seg tape-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="tape-seg tape-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="tape-meta" data-cs-group>
+        <span data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+        <span data-cs-section="accuracy">AC <span class="cs-num" data-cs="accuracy">--</span></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+        <div class="tape-goal" data-cs-section="goal">
+          <span data-cs="goal-title">Goal</span>
+          <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+          <span class="cs-num" data-cs="goal-numbers">---- / 2000</span>
+        </div>
+        <span id="updated" class="cs-num" data-cs-section="updated" data-cs="updated">--:--</span>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+    </div>
+  </div>
+</body>
+</html>

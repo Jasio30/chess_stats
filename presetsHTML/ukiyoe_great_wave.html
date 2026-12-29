@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ukiyo-e Indigo Wave</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .wave-card {
+      --cs-win: #6ee7b7;
+      --cs-draw: #f4edd9;
+      --cs-loss: #e56f59;
+      --cs-rating: #e7b863;
+
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      background: linear-gradient(160deg, #102a4d 0%, #0f2442 58%, #09172c 100%);
+      color: #f4edd9;
+      border: 2px solid #d6a148;
+      border-radius: 12px;
+      padding: 14px 18px;
+      min-width: 398px;
+      max-width: 460px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(5, 12, 26, 0.72);
+    }
+    .wave-motif {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 52px;
+      pointer-events: none;
+      opacity: 0.16;
+    }
+    .wave-card > *:not(.wave-motif) { position: relative; z-index: 1; }
+
+    .wave-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid rgba(214, 161, 72, 0.42);
+    }
+    .wave-ident {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .wave-title-badge {
+      background: #c94c38;
+      color: #f4edd9;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+    .wave-name {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #f4edd9;
+      letter-spacing: 0.6px;
+    }
+    .wave-tc {
+      background: rgba(214, 161, 72, 0.16);
+      border: 1px solid #d6a148;
+      color: #f4edd9;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .wave-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.38fr;
+      gap: 8px;
+    }
+    .wave-tile {
+      background: rgba(8, 20, 38, 0.66);
+      border: 1px solid rgba(244, 237, 217, 0.22);
+      border-radius: 8px;
+      padding: 7px 6px;
+      text-align: center;
+    }
+    .wave-tile.is-elo {
+      border-color: #d6a148;
+      background: rgba(214, 161, 72, 0.12);
+    }
+    .wave-lbl {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: #b7c8df;
+    }
+    .wave-val {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+    .wave-w { color: #6ee7b7; }
+    .wave-d { color: #f4edd9; }
+    .wave-l { color: #e56f59; }
+    .wave-r { color: #f4d28b; }
+    .wave-chg {
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 3px;
+    }
+    .wave-chg:empty { display: none; }
+
+    .wave-ratio {
+      height: 5px;
+      width: 100%;
+      background: rgba(244, 237, 217, 0.14);
+      border-radius: 999px;
+      display: flex;
+      overflow: hidden;
+    }
+    .wave-seg { height: 100%; transition: width 0.55s ease; }
+    .wave-bw { background: #6ee7b7; }
+    .wave-bd { background: #f4edd9; }
+    .wave-bl { background: #c94c38; }
+
+    .wave-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #e6dec8;
+    }
+    .wave-streak {
+      background: rgba(201, 76, 56, 0.24);
+      border: 1px solid #c94c38;
+      color: #f8e5db;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .wave-goal {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #f4edd9;
+    }
+    .wave-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .wave-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-size: 9.5px;
+      color: #c2d0e2;
+      border-top: 1px solid rgba(214, 161, 72, 0.28);
+      padding-top: 5px;
+    }
+
+    .wave-card .cs-dot { border: 1px solid rgba(244, 237, 217, 0.35); box-shadow: none; }
+    .wave-card .cs-dot-win { background: #6ee7b7; color: #062118; }
+    .wave-card .cs-dot-draw { background: #f4edd9; color: #0f2442; }
+    .wave-card .cs-dot-loss { background: #c94c38; color: #f4edd9; }
+
+    .wave-card .cs-tc-pill,
+    .wave-card .cs-acc-pill {
+      background: rgba(8, 20, 38, 0.7);
+      border: 1px solid rgba(214, 161, 72, 0.38);
+      border-radius: 6px;
+      color: #f4edd9;
+    }
+    .wave-card .cs-tc-pill.is-active,
+    .wave-card .cs-acc-pill.is-active {
+      border-color: #d6a148;
+      background: rgba(214, 161, 72, 0.2);
+      box-shadow: none;
+    }
+    .wave-card .cs-tc-rtg { color: #f4d28b; }
+    .wave-card .cs-tc-live-dot { background: #c94c38; box-shadow: none; }
+    .wave-card .cs-tc-ratio { background: rgba(244, 237, 217, 0.16); height: 4px; }
+    .wave-card .cs-tc-bar-w { background: #6ee7b7; }
+    .wave-card .cs-tc-bar-d { background: #f4edd9; }
+    .wave-card .cs-tc-bar-l { background: #c94c38; }
+    .wave-card .cs-goal-track {
+      background: rgba(244, 237, 217, 0.16);
+      height: 6px;
+    }
+    .wave-card .cs-goal-fill {
+      background: linear-gradient(90deg, #d6a148, #f4edd9);
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="wave-card" data-cs-root>
+      <svg class="wave-motif" viewBox="0 0 420 56" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 36 Q45 8, 95 28 T195 24 T305 18 T420 34 L420 56 L0 56 Z" fill="#f4edd9"/>
+        <path d="M0 44 Q65 20, 130 38 T260 32 T420 42 L420 56 L0 56 Z" fill="#d6a148"/>
+      </svg>
+
+      <div class="wave-hdr" data-cs-section="header">
+        <div class="wave-ident">
+          <span class="wave-title-badge cs-hidden" data-cs="account-title"></span>
+          <span class="wave-name" data-cs="account-name">Indigo Wave</span>
+        </div>
+        <span class="wave-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="wave-grid">
+        <div class="wave-tile">
+          <span class="wave-lbl">Wins</span>
+          <div id="wins" class="wave-val wave-w cs-num" data-cs="wins">0</div>
+        </div>
+        <div class="wave-tile">
+          <span class="wave-lbl">Draws</span>
+          <div id="draws" class="wave-val wave-d cs-num" data-cs="draws">0</div>
+        </div>
+        <div class="wave-tile">
+          <span class="wave-lbl">Losses</span>
+          <div id="losses" class="wave-val wave-l cs-num" data-cs="losses">0</div>
+        </div>
+        <div class="wave-tile is-elo">
+          <span class="wave-lbl">Rating</span>
+          <div class="wave-val wave-r">
+            <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="wave-chg cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="wave-ratio">
+        <div id="bar-win" class="wave-seg wave-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="wave-seg wave-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="wave-seg wave-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="wave-meta" data-cs-group>
+        <span class="wave-streak" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+        <span data-cs-section="accuracy">ACC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="wave-goal" data-cs-section="goal">
+        <div class="wave-goal-top">
+          <span data-cs="goal-title">Great Wave Goal</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-remaining"></span></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="wave-foot" data-cs-section="updated">
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Wireframe Hairline Dark</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .wire-box {
+      --cs-win: #34d399;
+      --cs-draw: #e2e8f0;
+      --cs-loss: #fb7185;
+      --cs-rating: #93c5fd;
+
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: rgba(9, 12, 18, 0.56);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 6px;
+      padding: 10px 14px;
+      min-width: 390px;
+      max-width: 520px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 7px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+    }
+    .wire-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      padding-bottom: 5px;
+    }
+    .wire-ident { display: flex; align-items: center; gap: 6px; }
+    .wire-title-badge { border: 1px solid rgba(255, 255, 255, 0.45); padding: 0 4px; font-size: 9px; border-radius: 2px; }
+    .wire-tc { color: #93c5fd; font-size: 10px; letter-spacing: 0.7px; }
+    .wire-core {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .wire-w { color: #34d399; }
+    .wire-d { color: #e2e8f0; }
+    .wire-l { color: #fb7185; }
+    .wire-r { color: #93c5fd; }
+    .wire-chg { font-size: 13px; margin-left: 4px; }
+    .wire-chg:empty { display: none; }
+
+    .wire-ratio {
+      height: 3px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.15);
+      display: flex;
+      overflow: hidden;
+    }
+    .wire-seg { height: 100%; transition: width 0.5s ease; }
+    .wire-bw { background: #34d399; }
+    .wire-bd { background: #cbd5e1; }
+    .wire-bl { background: #fb7185; }
+
+    .wire-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+    .wire-goal {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10.5px;
+    }
+    .wire-box .cs-goal-track {
+      width: 90px;
+      flex-shrink: 0;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.18);
+    }
+    .wire-box .cs-goal-fill {
+      background: linear-gradient(90deg, #93c5fd, #34d399);
+    }
+    .wire-foot { font-size: 9.5px; opacity: 0.78; text-align: right; }
+
+    .wire-box .cs-dot { box-shadow: none; text-shadow: none; width: 10px; height: 10px; }
+    .wire-box .cs-dot-win { background: #34d399; color: #052216; }
+    .wire-box .cs-dot-draw { background: #cbd5e1; color: #0f172a; }
+    .wire-box .cs-dot-loss { background: #fb7185; color: #2b0610; }
+
+    .wire-box .cs-tc-pill,
+    .wire-box .cs-acc-pill {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 4px;
+      color: #f8fafc;
+    }
+    .wire-box .cs-tc-pill.is-active,
+    .wire-box .cs-acc-pill.is-active {
+      border-color: #93c5fd;
+      background: rgba(147, 197, 253, 0.12);
+      box-shadow: none;
+    }
+    .wire-box .cs-tc-rtg { color: #93c5fd; }
+    .wire-box .cs-tc-live-dot { background: #34d399; box-shadow: none; }
+    .wire-box .cs-tc-ratio { background: rgba(255, 255, 255, 0.16); height: 3px; }
+    .wire-box .cs-tc-bar-w { background: #34d399; }
+    .wire-box .cs-tc-bar-d { background: #cbd5e1; }
+    .wire-box .cs-tc-bar-l { background: #fb7185; }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="wire-box" data-cs-root>
+      <div class="wire-hdr" data-cs-section="header">
+        <span class="wire-ident">
+          <span class="wire-title-badge cs-hidden" data-cs="account-title"></span>
+          <span data-cs="account-name">Session</span>
+        </span>
+        <span class="wire-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="wire-core cs-num">
+        <span><span class="wire-w"><span id="wins" data-cs="wins">0</span>W</span> <span style="opacity:0.3;">|</span> <span class="wire-d"><span id="draws" data-cs="draws">0</span>D</span> <span style="opacity:0.3;">|</span> <span class="wire-l"><span id="losses" data-cs="losses">0</span>L</span></span>
+        <span><span id="rating" class="wire-r" data-cs="rating">----</span><span id="rating-change" class="wire-chg" data-cs="rating-change"></span></span>
+      </div>
+
+      <div class="wire-ratio">
+        <div id="bar-win" class="wire-seg wire-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="wire-seg wire-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="wire-seg wire-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="wire-meta" data-cs-group>
+        <span data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+        <span data-cs-section="accuracy">AC <span class="cs-num" data-cs="accuracy">--</span></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="wire-goal" data-cs-section="goal">
+        <span data-cs="goal-title">Goal</span>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+        <span class="cs-num" data-cs="goal-numbers">---- / 2000</span>
+      </div>
+
+      <div class="wire-foot" data-cs-section="updated">
+        <span id="updated" class="cs-num" data-cs="updated">--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

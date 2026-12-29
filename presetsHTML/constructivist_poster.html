@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Retro Poster Constructivist</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Space+Mono:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .const-card {
+      --cs-win: #111111;
+      --cs-draw: #57534e;
+      --cs-loss: #d62828;
+      --cs-rating: #f2e9d6;
+
+      font-family: 'Oswald', sans-serif;
+      background:
+        linear-gradient(125deg, transparent 0 74%, rgba(214, 40, 40, 0.14) 74% 100%),
+        #f2e9d6;
+      color: #111111;
+      border: 3px solid #111111;
+      box-shadow: 6px 6px 0 #d62828;
+      padding: 14px 16px;
+      min-width: 396px;
+      max-width: 458px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 9px;
+      position: relative;
+      overflow: hidden;
+    }
+    .const-wedge {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 68px;
+      height: 10px;
+      background: #d62828;
+    }
+    .const-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: #111111;
+      color: #f2e9d6;
+      padding: 6px 11px;
+      text-transform: uppercase;
+    }
+    .const-ident {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .const-title-badge {
+      background: #d62828;
+      color: #f2e9d6;
+      font-family: 'Space Mono', monospace;
+      font-size: 9.5px;
+      padding: 1px 5px;
+    }
+    .const-name {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .const-tc {
+      background: #f2e9d6;
+      color: #111111;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      padding: 2px 7px;
+    }
+    .const-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.4fr;
+      gap: 6px;
+    }
+    .const-tile {
+      border: 2.5px solid #111111;
+      background: #f8f2e4;
+      padding: 6px 5px;
+      text-align: center;
+    }
+    .const-tile.is-red {
+      background: #d62828;
+      color: #f2e9d6;
+    }
+    .const-lbl {
+      display: block;
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+    }
+    .const-val {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.05;
+      margin-top: 2px;
+    }
+    .const-w { color: #111111; }
+    .const-d { color: #57534e; }
+    .const-l { color: #d62828; }
+    .const-r { color: #f2e9d6; }
+    .const-chg {
+      font-family: 'Space Mono', monospace;
+      font-size: 10.5px;
+      margin-left: 3px;
+      background: #111111;
+      color: #f2e9d6;
+      padding: 0 3px;
+    }
+    .const-chg:empty { display: none; }
+
+    .const-ratio {
+      height: 8px;
+      width: 100%;
+      background: #e2d6bc;
+      border: 2px solid #111111;
+      display: flex;
+      overflow: hidden;
+    }
+    .const-seg { height: 100%; transition: width 0.45s linear; }
+    .const-bw { background: #111111; }
+    .const-bd { background: #8a8272; }
+    .const-bl { background: #d62828; }
+
+    .const-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+    }
+    .const-streak {
+      background: #d62828;
+      color: #f2e9d6;
+      padding: 2px 7px;
+    }
+    .const-goal {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+    }
+    .const-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .const-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      border-top: 2.5px solid #111111;
+      padding-top: 5px;
+    }
+
+    .const-card .cs-dot { border-radius: 0; border: 1.5px solid #111111; box-shadow: none; }
+    .const-card .cs-dot-win { background: #111111; color: #f2e9d6; }
+    .const-card .cs-dot-draw { background: #f2e9d6; color: #111111; }
+    .const-card .cs-dot-loss { background: #d62828; color: #f2e9d6; }
+
+    .const-card .cs-tc-pill,
+    .const-card .cs-acc-pill {
+      font-family: 'Space Mono', monospace;
+      background: #f8f2e4;
+      border: 2px solid #111111;
+      border-radius: 0;
+      color: #111111;
+    }
+    .const-card .cs-tc-pill.is-active,
+    .const-card .cs-acc-pill.is-active {
+      background: #d62828;
+      border-color: #111111;
+      color: #f2e9d6;
+      box-shadow: none;
+    }
+    .const-card .cs-tc-pill.is-active .cs-tc-w,
+    .const-card .cs-tc-pill.is-active .cs-tc-d,
+    .const-card .cs-tc-pill.is-active .cs-tc-l,
+    .const-card .cs-tc-pill.is-active .cs-tc-delta { color: #f2e9d6; }
+    .const-card .cs-tc-live-dot { background: #f2e9d6; border-radius: 0; box-shadow: none; }
+    .const-card .cs-tc-ratio { background: #dfd3b9; border: 1px solid #111111; border-radius: 0; height: 5px; }
+    .const-card .cs-tc-bar-w { background: #111111; }
+    .const-card .cs-tc-bar-d { background: #8a8272; }
+    .const-card .cs-tc-bar-l { background: #d62828; }
+    .const-card .cs-tc-pill.is-active .cs-tc-bar-w { background: #f2e9d6; }
+    .const-card .cs-tc-pill.is-active .cs-tc-bar-l { background: #111111; }
+    .const-card .cs-goal-track {
+      background: #e2d6bc;
+      border: 2px solid #111111;
+      border-radius: 0;
+      height: 8px;
+    }
+    .const-card .cs-goal-fill {
+      background: #d62828;
+      border-radius: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="const-card" data-cs-root>
+      <div class="const-wedge" aria-hidden="true"></div>
+      <div class="const-hdr" data-cs-section="header">
+        <div class="const-ident">
+          <span class="const-title-badge cs-hidden" data-cs="account-title"></span>
+          <span class="const-name" data-cs="account-name">AVANT-GARDE</span>
+        </div>
+        <span class="const-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="const-grid">
+        <div class="const-tile">
+          <span class="const-lbl">Win</span>
+          <div id="wins" class="const-val const-w cs-num" data-cs="wins">0</div>
+        </div>
+        <div class="const-tile">
+          <span class="const-lbl">Draw</span>
+          <div id="draws" class="const-val const-d cs-num" data-cs="draws">0</div>
+        </div>
+        <div class="const-tile">
+          <span class="const-lbl">Loss</span>
+          <div id="losses" class="const-val const-l cs-num" data-cs="losses">0</div>
+        </div>
+        <div class="const-tile is-red">
+          <span class="const-lbl">Rating</span>
+          <div class="const-val const-r">
+            <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="const-chg cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="const-ratio">
+        <div id="bar-win" class="const-seg const-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="const-seg const-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="const-seg const-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="const-meta" data-cs-group>
+        <span class="const-streak" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+        <span data-cs-section="accuracy">ACC <span class="cs-num" data-cs="accuracy">--</span></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="const-goal" data-cs-section="goal">
+        <div class="const-goal-top">
+          <span data-cs="goal-title">Poster Goal</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-pct">0%</span></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="const-foot" data-cs-section="updated">
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

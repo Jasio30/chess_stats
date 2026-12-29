@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Aurora Borealis Night</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .aurora-card {
+      --cs-win: #2dd4bf;
+      --cs-draw: #e2e8f0;
+      --cs-loss: #f472b6;
+      --cs-rating: #7dd3fc;
+
+      font-family: 'Outfit', -apple-system, sans-serif;
+      background:
+        radial-gradient(ellipse at 16% 10%, rgba(45, 212, 191, 0.28) 0%, transparent 48%),
+        radial-gradient(ellipse at 82% 18%, rgba(168, 85, 247, 0.26) 0%, transparent 50%),
+        radial-gradient(ellipse at 52% 95%, rgba(56, 189, 248, 0.2) 0%, transparent 52%),
+        #081120;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: #f1f5f9;
+      border: 1px solid rgba(125, 211, 252, 0.34);
+      border-radius: 20px;
+      padding: 15px 19px;
+      min-width: 396px;
+      max-width: 458px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: 0 14px 38px rgba(3, 8, 22, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .aurora-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid rgba(148, 197, 255, 0.18);
+    }
+    .aurora-ident {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .aurora-title-badge {
+      background: linear-gradient(135deg, #2dd4bf, #a855f7);
+      color: #06101c;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    .aurora-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: #f8fafc;
+      letter-spacing: 0.2px;
+    }
+    .aurora-tc {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #7dd3fc;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.8px;
+    }
+    .aurora-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.4fr;
+      gap: 8px;
+    }
+    .aurora-tile {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .aurora-tile.is-elo {
+      background: linear-gradient(135deg, rgba(45, 212, 191, 0.12), rgba(168, 85, 247, 0.14));
+      border-color: rgba(125, 211, 252, 0.38);
+    }
+    .aurora-lbl {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: #a5b4fc;
+    }
+    .aurora-val {
+      font-size: 25px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+    .aurora-w { color: #2dd4bf; }
+    .aurora-d { color: #e2e8f0; }
+    .aurora-l { color: #f472b6; }
+    .aurora-r { color: #7dd3fc; }
+    .aurora-chg {
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 3px;
+    }
+    .aurora-chg:empty { display: none; }
+
+    .aurora-ratio {
+      height: 6px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.09);
+      border-radius: 999px;
+      display: flex;
+      overflow: hidden;
+    }
+    .aurora-seg { height: 100%; transition: width 0.6s ease; }
+    .aurora-bw { background: linear-gradient(90deg, #2dd4bf, #38bdf8); }
+    .aurora-bd { background: #cbd5e1; }
+    .aurora-bl { background: linear-gradient(90deg, #a855f7, #f472b6); }
+
+    .aurora-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+    .aurora-streak {
+      background: rgba(168, 85, 247, 0.16);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      color: #e9d5ff;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .aurora-goal {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(125, 211, 252, 0.22);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .aurora-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .aurora-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-size: 9.5px;
+      color: #94a3b8;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      padding-top: 6px;
+    }
+
+    .aurora-card .cs-dot { box-shadow: none; }
+    .aurora-card .cs-dot-win { background: #2dd4bf; color: #042420; }
+    .aurora-card .cs-dot-draw { background: #94a3b8; color: #081120; }
+    .aurora-card .cs-dot-loss { background: #f472b6; color: #2b071a; }
+
+    .aurora-card .cs-tc-pill,
+    .aurora-card .cs-acc-pill {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(125, 211, 252, 0.24);
+      border-radius: 10px;
+      color: #f1f5f9;
+    }
+    .aurora-card .cs-tc-pill.is-active,
+    .aurora-card .cs-acc-pill.is-active {
+      border-color: #2dd4bf;
+      background: rgba(45, 212, 191, 0.14);
+      box-shadow: 0 0 10px rgba(45, 212, 191, 0.2);
+    }
+    .aurora-card .cs-tc-rtg { color: #7dd3fc; }
+    .aurora-card .cs-tc-live-dot { background: #2dd4bf; box-shadow: 0 0 7px #2dd4bf; }
+    .aurora-card .cs-tc-ratio { background: rgba(255, 255, 255, 0.12); height: 4px; }
+    .aurora-card .cs-tc-bar-w { background: #2dd4bf; }
+    .aurora-card .cs-tc-bar-d { background: #cbd5e1; }
+    .aurora-card .cs-tc-bar-l { background: #f472b6; }
+    .aurora-card .cs-goal-track {
+      background: rgba(255, 255, 255, 0.12);
+      height: 6px;
+    }
+    .aurora-card .cs-goal-fill {
+      background: linear-gradient(90deg, #2dd4bf, #38bdf8, #a855f7);
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="aurora-card" data-cs-root>
+      <div class="aurora-hdr" data-cs-section="header">
+        <div class="aurora-ident">
+          <span class="aurora-title-badge cs-hidden" data-cs="account-title"></span>
+          <span class="aurora-name" data-cs="account-name">Aurora Night</span>
+        </div>
+        <span class="aurora-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="aurora-grid">
+        <div class="aurora-tile">
+          <span class="aurora-lbl">Wins</span>
+          <div id="wins" class="aurora-val aurora-w cs-num" data-cs="wins">0</div>
+        </div>
+        <div class="aurora-tile">
+          <span class="aurora-lbl">Draws</span>
+          <div id="draws" class="aurora-val aurora-d cs-num" data-cs="draws">0</div>
+        </div>
+        <div class="aurora-tile">
+          <span class="aurora-lbl">Losses</span>
+          <div id="losses" class="aurora-val aurora-l cs-num" data-cs="losses">0</div>
+        </div>
+        <div class="aurora-tile is-elo">
+          <span class="aurora-lbl">Rating</span>
+          <div class="aurora-val aurora-r">
+            <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="aurora-chg cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="aurora-ratio">
+        <div id="bar-win" class="aurora-seg aurora-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="aurora-seg aurora-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="aurora-seg aurora-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="aurora-meta" data-cs-group>
+        <span class="aurora-streak" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+        <span data-cs-section="accuracy">ACC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="aurora-goal" data-cs-section="goal">
+        <div class="aurora-goal-top">
+          <span data-cs="goal-title">Polar Goal</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-remaining"></span></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="aurora-foot" data-cs-section="updated">
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

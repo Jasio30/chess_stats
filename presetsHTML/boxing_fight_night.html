@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Fight Night Tale of the Tape</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .fight-card {
+      --cs-win: #22c55e;
+      --cs-draw: #d4d4d8;
+      --cs-loss: #ef4444;
+      --cs-rating: #facc15;
+
+      font-family: 'Barlow Condensed', sans-serif;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(220, 38, 38, 0.2) 0%, transparent 55%),
+        linear-gradient(180deg, #17181f 0%, #0e0f13 100%);
+      color: #f8fafc;
+      border: 2px solid #d4af37;
+      border-radius: 8px;
+      min-width: 396px;
+      max-width: 458px;
+      overflow: hidden;
+      display: inline-flex;
+      flex-direction: column;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.75);
+    }
+    .fight-belt {
+      background: linear-gradient(90deg, #991b1b 0%, #dc2626 50%, #991b1b 100%);
+      border-bottom: 2px solid #d4af37;
+      padding: 8px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .fight-ident {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .fight-title-badge {
+      background: #d4af37;
+      color: #111;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 2px;
+      letter-spacing: 0.6px;
+    }
+    .fight-name {
+      font-family: 'Anton', sans-serif;
+      font-size: 20px;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55);
+    }
+    .fight-tc {
+      background: #111216;
+      border: 1.5px solid #d4af37;
+      color: #fde047;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      padding: 2px 8px;
+    }
+    .fight-body {
+      padding: 12px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .fight-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.38fr;
+      gap: 7px;
+    }
+    .fight-tile {
+      background: #1a1c24;
+      border: 1px solid #303442;
+      border-top: 3px solid #52586b;
+      padding: 7px 6px;
+      text-align: center;
+    }
+    .fight-tile.is-w { border-top-color: #22c55e; }
+    .fight-tile.is-d { border-top-color: #d4d4d8; }
+    .fight-tile.is-l { border-top-color: #ef4444; }
+    .fight-tile.is-elo { border-top-color: #d4af37; background: rgba(212, 175, 55, 0.08); }
+    .fight-lbl {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #9ca3af;
+      text-transform: uppercase;
+    }
+    .fight-val {
+      font-family: 'Anton', sans-serif;
+      font-size: 27px;
+      line-height: 1.05;
+      margin-top: 2px;
+    }
+    .fight-w { color: #22c55e; }
+    .fight-d { color: #e4e4e7; }
+    .fight-l { color: #ef4444; }
+    .fight-r { color: #fde047; }
+    .fight-chg {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      margin-left: 3px;
+    }
+    .fight-chg:empty { display: none; }
+
+    .fight-ratio {
+      height: 6px;
+      width: 100%;
+      background: #0a0b0e;
+      border: 1px solid #2e3240;
+      display: flex;
+      overflow: hidden;
+    }
+    .fight-seg { height: 100%; transition: width 0.5s ease; }
+    .fight-bw { background: #22c55e; }
+    .fight-bd { background: #9ca3af; }
+    .fight-bl { background: #dc2626; }
+
+    .fight-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #e4e4e7;
+      text-transform: uppercase;
+    }
+    .fight-streak {
+      background: #d4af37;
+      color: #111216;
+      padding: 1px 8px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+    .fight-goal {
+      background: #171920;
+      border: 1px solid #303442;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .fight-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .fight-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: #9ca3af;
+      text-transform: uppercase;
+      border-top: 1px solid #262933;
+      padding-top: 5px;
+    }
+
+    .fight-card .cs-dot { border-radius: 2px; box-shadow: none; }
+    .fight-card .cs-dot-win { background: #22c55e; color: #052210; }
+    .fight-card .cs-dot-draw { background: #d4d4d8; color: #121317; }
+    .fight-card .cs-dot-loss { background: #ef4444; color: #ffffff; }
+
+    .fight-card .cs-tc-pill,
+    .fight-card .cs-acc-pill {
+      background: #171920;
+      border: 1px solid #333746;
+      border-top: 2px solid #d4af37;
+      border-radius: 2px;
+      color: #f8fafc;
+    }
+    .fight-card .cs-tc-pill.is-active,
+    .fight-card .cs-acc-pill.is-active {
+      border-color: #dc2626;
+      border-top-color: #facc15;
+      background: rgba(220, 38, 38, 0.16);
+      box-shadow: none;
+    }
+    .fight-card .cs-tc-name { color: #fde047; opacity: 1; }
+    .fight-card .cs-tc-rtg { color: #fde047; }
+    .fight-card .cs-tc-live-dot { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
+    .fight-card .cs-tc-ratio { background: #0b0c10; border-radius: 0; height: 5px; }
+    .fight-card .cs-tc-bar-w { background: #22c55e; }
+    .fight-card .cs-tc-bar-d { background: #9ca3af; }
+    .fight-card .cs-tc-bar-l { background: #dc2626; }
+    .fight-card .cs-goal-track {
+      background: #0a0b0e;
+      border: 1px solid #333746;
+      border-radius: 0;
+      height: 7px;
+    }
+    .fight-card .cs-goal-fill {
+      background: linear-gradient(90deg, #dc2626, #d4af37);
+      border-radius: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="fight-card" data-cs-root>
+      <div class="fight-belt" data-cs-section="header">
+        <div class="fight-ident">
+          <span class="fight-title-badge cs-hidden" data-cs="account-title"></span>
+          <span class="fight-name" data-cs="account-name">Main Event</span>
+        </div>
+        <span class="fight-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="fight-body">
+        <div class="fight-grid">
+          <div class="fight-tile is-w">
+            <span class="fight-lbl">Wins</span>
+            <div id="wins" class="fight-val fight-w cs-num" data-cs="wins">0</div>
+          </div>
+          <div class="fight-tile is-d">
+            <span class="fight-lbl">Draws</span>
+            <div id="draws" class="fight-val fight-d cs-num" data-cs="draws">0</div>
+          </div>
+          <div class="fight-tile is-l">
+            <span class="fight-lbl">Losses</span>
+            <div id="losses" class="fight-val fight-l cs-num" data-cs="losses">0</div>
+          </div>
+          <div class="fight-tile is-elo">
+            <span class="fight-lbl">Rating</span>
+            <div class="fight-val fight-r">
+              <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="fight-chg cs-num" data-cs="rating-change"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="fight-ratio">
+          <div id="bar-win" class="fight-seg fight-bw" data-cs="ratio-win"></div>
+          <div id="bar-draw" class="fight-seg fight-bd" data-cs="ratio-draw"></div>
+          <div id="bar-loss" class="fight-seg fight-bl" data-cs="ratio-loss"></div>
+        </div>
+
+        <div class="fight-meta" data-cs-group>
+          <span class="fight-streak" data-cs-section="streak" data-cs="streak">No Streak</span>
+          <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+          <span data-cs-section="accuracy">ACC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+          <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+        </div>
+
+        <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+        <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+        <div class="fight-goal" data-cs-section="goal">
+          <div class="fight-goal-top">
+            <span data-cs="goal-title">Title Shot</span>
+            <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-remaining"></span></span>
+          </div>
+          <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+        </div>
+
+        <div class="fight-foot" data-cs-section="updated">
+          <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

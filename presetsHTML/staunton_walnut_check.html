@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Staunton Walnut Check</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .walnut-card {
+      --cs-win: #6ee7b7;
+      --cs-draw: #e7dcc7;
+      --cs-loss: #f87171;
+      --cs-rating: #f3d28f;
+
+      font-family: 'Inter', -apple-system, sans-serif;
+      background:
+        linear-gradient(135deg, rgba(201, 156, 76, 0.08) 0%, transparent 45%),
+        repeating-linear-gradient(90deg, rgba(255, 224, 178, 0.022) 0px, rgba(255, 224, 178, 0.022) 3px, transparent 3px, transparent 9px),
+        linear-gradient(160deg, #352318 0%, #23160f 65%, #1b100b 100%);
+      color: #f2e6cf;
+      border: 2px solid #8f6833;
+      outline: 1px solid #c99c4c;
+      outline-offset: -6px;
+      border-radius: 14px;
+      padding: 16px 20px;
+      min-width: 396px;
+      max-width: 458px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 11px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(243, 210, 143, 0.28);
+    }
+    .walnut-check-strip {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: repeating-conic-gradient(#c99c4c 0% 25%, #2a1b12 0% 50%) 0 0 / 12px 12px;
+      opacity: 0.72;
+    }
+    .walnut-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-top: 4px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid rgba(201, 156, 76, 0.38);
+    }
+    .walnut-ident {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .walnut-title-badge {
+      background: #c99c4c;
+      color: #1c110b;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 3px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+    .walnut-name {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #f6ebd6;
+      letter-spacing: 0.3px;
+    }
+    .walnut-tc {
+      background: #f2e6cf;
+      color: #2a1b12;
+      border: 1px solid #c99c4c;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      padding: 2px 8px;
+      text-transform: uppercase;
+    }
+    .walnut-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.38fr;
+      gap: 8px;
+    }
+    .walnut-tile {
+      background: rgba(18, 11, 7, 0.56);
+      border: 1px solid rgba(201, 156, 76, 0.35);
+      border-radius: 7px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .walnut-tile.is-maple {
+      background: linear-gradient(160deg, #f2e6cf 0%, #e4d1af 100%);
+      color: #23160f;
+      border-color: #c99c4c;
+    }
+    .walnut-lbl {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #c9b089;
+    }
+    .walnut-tile.is-maple .walnut-lbl { color: #5b3e24; }
+    .walnut-val {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 25px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+    .walnut-w { color: #6ee7b7; }
+    .walnut-d { color: #f2e6cf; }
+    .walnut-l { color: #f87171; }
+    .walnut-r { color: #23160f; }
+    .walnut-chg {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 3px;
+      margin-left: 3px;
+      background: #2a1b12;
+    }
+    .walnut-chg:empty { display: none; }
+    .walnut-chg.cs-pos { color: #6ee7b7; }
+    .walnut-chg.cs-neg { color: #fca5a5; }
+    .walnut-chg.cs-neu { color: #e7dcc7; }
+
+    .walnut-ratio {
+      height: 6px;
+      width: 100%;
+      background: #140c08;
+      border: 1px solid rgba(201, 156, 76, 0.35);
+      border-radius: 999px;
+      display: flex;
+      overflow: hidden;
+    }
+    .walnut-seg { height: 100%; transition: width 0.55s ease; }
+    .walnut-bw { background: #34d399; }
+    .walnut-bd { background: #d6c5a3; }
+    .walnut-bl { background: #dc2626; }
+
+    .walnut-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #e4d4b7;
+    }
+    .walnut-streak {
+      background: rgba(201, 156, 76, 0.14);
+      border: 1px solid rgba(201, 156, 76, 0.48);
+      color: #f3d28f;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .walnut-goal {
+      background: rgba(16, 10, 6, 0.48);
+      border: 1px solid rgba(201, 156, 76, 0.32);
+      border-radius: 7px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #eadcc4;
+    }
+    .walnut-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .walnut-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-size: 9.5px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #bba27b;
+      border-top: 1px solid rgba(201, 156, 76, 0.25);
+      padding-top: 6px;
+    }
+
+    .walnut-card .cs-dot { border-radius: 3px; border: 1px solid rgba(201, 156, 76, 0.55); box-shadow: none; }
+    .walnut-card .cs-dot-win { background: #34d399; color: #0b261b; }
+    .walnut-card .cs-dot-draw { background: #e7dcc7; color: #2a1b12; }
+    .walnut-card .cs-dot-loss { background: #ef4444; color: #240707; }
+
+    .walnut-card .cs-tc-pill,
+    .walnut-card .cs-acc-pill {
+      background: rgba(18, 11, 7, 0.62);
+      border: 1px solid rgba(201, 156, 76, 0.38);
+      border-radius: 6px;
+      color: #f2e6cf;
+    }
+    .walnut-card .cs-tc-pill.is-active,
+    .walnut-card .cs-acc-pill.is-active {
+      border-color: #f3d28f;
+      background: rgba(201, 156, 76, 0.18);
+      box-shadow: none;
+    }
+    .walnut-card.cs-mode-separate .cs-tc-pill {
+      border-radius: 8px;
+      padding: 9px 10px;
+      border-color: rgba(201, 156, 76, 0.42);
+    }
+    .walnut-card.cs-mode-separate .cs-tc-pill.is-active {
+      border-color: #f3d28f;
+      box-shadow: inset 0 0 0 1px rgba(243, 210, 143, 0.3);
+    }
+    .walnut-card .cs-tc-name { color: #d5bc92; opacity: 1; }
+    .walnut-card .cs-tc-rtg { color: #f3d28f; font-family: 'Playfair Display', Georgia, serif; }
+    .walnut-card .cs-tc-live-dot { background: #f3d28f; box-shadow: 0 0 6px rgba(243, 210, 143, 0.6); }
+    .walnut-card .cs-tc-ratio { background: #140c08; border: 1px solid rgba(201, 156, 76, 0.3); height: 5px; }
+    .walnut-card .cs-tc-bar-w { background: #34d399; }
+    .walnut-card .cs-tc-bar-d { background: #d6c5a3; }
+    .walnut-card .cs-tc-bar-l { background: #dc2626; }
+    .walnut-card .cs-goal-track {
+      background: #140c08;
+      border: 1px solid rgba(201, 156, 76, 0.35);
+      height: 6px;
+    }
+    .walnut-card .cs-goal-fill {
+      background: linear-gradient(90deg, #9d7132, #f3d28f);
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="walnut-card" data-cs-root>
+      <div class="walnut-check-strip" aria-hidden="true"></div>
+      <div class="walnut-hdr" data-cs-section="header">
+        <div class="walnut-ident">
+          <span class="walnut-title-badge cs-hidden" data-cs="account-title"></span>
+          <span class="walnut-name" data-cs="account-name">Staunton Club</span>
+        </div>
+        <span class="walnut-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="walnut-grid">
+        <div class="walnut-tile">
+          <span class="walnut-lbl">Wins</span>
+          <div id="wins" class="walnut-val walnut-w cs-num" data-cs="wins">0</div>
+        </div>
+        <div class="walnut-tile">
+          <span class="walnut-lbl">Draws</span>
+          <div id="draws" class="walnut-val walnut-d cs-num" data-cs="draws">0</div>
+        </div>
+        <div class="walnut-tile">
+          <span class="walnut-lbl">Losses</span>
+          <div id="losses" class="walnut-val walnut-l cs-num" data-cs="losses">0</div>
+        </div>
+        <div class="walnut-tile is-maple">
+          <span class="walnut-lbl">Rating</span>
+          <div class="walnut-val walnut-r">
+            <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="walnut-chg cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="walnut-ratio">
+        <div id="bar-win" class="walnut-seg walnut-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="walnut-seg walnut-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="walnut-seg walnut-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="walnut-meta" data-cs-group>
+        <span class="walnut-streak" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+        <span data-cs-section="accuracy">ACC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="walnut-goal" data-cs-section="goal">
+        <div class="walnut-goal-top">
+          <span data-cs="goal-title">Road to 2000</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-remaining"></span></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="walnut-foot" data-cs-section="updated">
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

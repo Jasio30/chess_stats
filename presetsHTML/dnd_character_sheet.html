@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tabletop RPG Character Sheet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Crimson+Pro:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .dnd-sheet {
+      --cs-win: #276749;
+      --cs-draw: #5c4b3a;
+      --cs-loss: #9b2c2c;
+      --cs-rating: #3d2817;
+
+      font-family: 'Crimson Pro', Georgia, serif;
+      background:
+        radial-gradient(ellipse at 12% 18%, rgba(125, 88, 46, 0.1) 0%, transparent 45%),
+        radial-gradient(ellipse at 90% 85%, rgba(125, 88, 46, 0.12) 0%, transparent 48%),
+        #f2e6cf;
+      color: #2f1f12;
+      border: 3px solid #3d2817;
+      outline: 1.5px solid #8a643d;
+      outline-offset: -7px;
+      border-radius: 8px;
+      padding: 15px 19px;
+      min-width: 400px;
+      max-width: 462px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 12px 32px rgba(24, 15, 7, 0.45);
+    }
+    .dnd-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 2px solid #3d2817;
+      padding-bottom: 7px;
+    }
+    .dnd-ident {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .dnd-title-badge {
+      background: #7f1d1d;
+      color: #f2e6cf;
+      font-family: 'Cinzel', serif;
+      font-size: 9px;
+      padding: 2px 5px;
+      border-radius: 3px;
+    }
+    .dnd-name {
+      font-family: 'Cinzel', serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: #2c1b0e;
+    }
+    .dnd-tc {
+      background: #3d2817;
+      color: #f2e6cf;
+      font-family: 'Cinzel', serif;
+      font-size: 9.5px;
+      padding: 2px 8px;
+      letter-spacing: 0.7px;
+    }
+    .dnd-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.4fr;
+      gap: 7px;
+    }
+    .dnd-shield {
+      background: #faf2e1;
+      border: 2px solid #3d2817;
+      clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+      padding: 7px 5px;
+      text-align: center;
+    }
+    .dnd-shield.is-elo {
+      background: #e9d6b1;
+      border-color: #7f1d1d;
+    }
+    .dnd-lbl {
+      display: block;
+      font-family: 'Cinzel', serif;
+      font-size: 8px;
+      font-weight: 700;
+      color: #6b4c32;
+      letter-spacing: 0.7px;
+    }
+    .dnd-val {
+      font-family: 'Cinzel', serif;
+      font-size: 23px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+    .dnd-w { color: #276749; }
+    .dnd-d { color: #4a3928; }
+    .dnd-l { color: #9b2c2c; }
+    .dnd-r { color: #2f1f12; }
+    .dnd-chg {
+      font-family: 'Crimson Pro', serif;
+      font-size: 13px;
+      font-weight: 700;
+      margin-left: 2px;
+    }
+    .dnd-chg:empty { display: none; }
+
+    .dnd-ratio {
+      height: 6px;
+      width: 100%;
+      background: #d8c7a8;
+      border: 1.5px solid #3d2817;
+      display: flex;
+      overflow: hidden;
+    }
+    .dnd-seg { height: 100%; transition: width 0.5s ease; }
+    .dnd-bw { background: #276749; }
+    .dnd-bd { background: #8c765c; }
+    .dnd-bl { background: #9b2c2c; }
+
+    .dnd-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #3d2817;
+    }
+    .dnd-dice {
+      background: #faf2e1;
+      border: 1.5px solid #3d2817;
+      padding: 1px 8px;
+      font-size: 12px;
+    }
+    .dnd-goal {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .dnd-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .dnd-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-family: 'Cinzel', serif;
+      font-size: 8.5px;
+      color: #6b4c32;
+      border-top: 1px solid #8a643d;
+      padding-top: 5px;
+    }
+
+    .dnd-sheet .cs-dot { border-radius: 0; transform: rotate(45deg) scale(0.84); border: 1.5px solid #3d2817; box-shadow: none; }
+    .dnd-sheet .cs-dot-win { background: #276749; color: #f2e6cf; }
+    .dnd-sheet .cs-dot-draw { background: #e6d5b8; color: #2f1f12; }
+    .dnd-sheet .cs-dot-loss { background: #9b2c2c; color: #f2e6cf; }
+
+    .dnd-sheet .cs-tc-pill,
+    .dnd-sheet .cs-acc-pill {
+      font-family: 'Crimson Pro', serif;
+      font-size: 12px;
+      background: #faf2e1;
+      border: 1.5px solid #6b4c32;
+      border-radius: 4px;
+      color: #2f1f12;
+    }
+    .dnd-sheet .cs-tc-pill.is-active,
+    .dnd-sheet .cs-acc-pill.is-active {
+      border-color: #7f1d1d;
+      background: #e9d6b1;
+      box-shadow: none;
+    }
+    .dnd-sheet .cs-tc-rtg { font-family: 'Cinzel', serif; }
+    .dnd-sheet .cs-tc-live-dot { background: #7f1d1d; border-radius: 0; transform: rotate(45deg); box-shadow: none; }
+    .dnd-sheet .cs-tc-ratio { background: #d8c7a8; border: 1px solid #3d2817; border-radius: 0; height: 4px; }
+    .dnd-sheet .cs-tc-bar-w { background: #276749; }
+    .dnd-sheet .cs-tc-bar-d { background: #8c765c; }
+    .dnd-sheet .cs-tc-bar-l { background: #9b2c2c; }
+    .dnd-sheet .cs-goal-track {
+      background: #d8c7a8;
+      border: 1.5px solid #3d2817;
+      border-radius: 2px;
+      height: 8px;
+    }
+    .dnd-sheet .cs-goal-fill {
+      background: linear-gradient(90deg, #7f1d1d, #b45309, #d97706);
+      border-radius: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="dnd-sheet" data-cs-root>
+      <div class="dnd-hdr" data-cs-section="header">
+        <div class="dnd-ident">
+          <span class="dnd-title-badge cs-hidden" data-cs="account-title"></span>
+          <span class="dnd-name" data-cs="account-name">Grand Tactician</span>
+        </div>
+        <span class="dnd-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="dnd-grid">
+        <div class="dnd-shield">
+          <span class="dnd-lbl">WIN</span>
+          <div id="wins" class="dnd-val dnd-w cs-num" data-cs="wins">0</div>
+        </div>
+        <div class="dnd-shield">
+          <span class="dnd-lbl">DRW</span>
+          <div id="draws" class="dnd-val dnd-d cs-num" data-cs="draws">0</div>
+        </div>
+        <div class="dnd-shield">
+          <span class="dnd-lbl">LSS</span>
+          <div id="losses" class="dnd-val dnd-l cs-num" data-cs="losses">0</div>
+        </div>
+        <div class="dnd-shield is-elo">
+          <span class="dnd-lbl">CR / ELO</span>
+          <div class="dnd-val dnd-r">
+            <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="dnd-chg cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dnd-ratio">
+        <div id="bar-win" class="dnd-seg dnd-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="dnd-seg dnd-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="dnd-seg dnd-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="dnd-meta" data-cs-group>
+        <span class="dnd-dice" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+        <span data-cs-section="accuracy">ACC <span class="cs-num" data-cs="accuracy">--</span></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="dnd-goal" data-cs-section="goal">
+        <div class="dnd-goal-top">
+          <span data-cs="goal-title">XP to Next Rank</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-remaining"></span></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="dnd-foot" data-cs-section="updated">
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

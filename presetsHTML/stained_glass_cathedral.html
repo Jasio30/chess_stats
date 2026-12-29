@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Stained Glass Gothic</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .gothic-card {
+      --cs-win: #4ade80;
+      --cs-draw: #93c5fd;
+      --cs-loss: #fb7185;
+      --cs-rating: #fbbf24;
+
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      background: #0b0b0e;
+      color: #f8fafc;
+      border: 4px solid #0b0b0e;
+      outline: 2px solid #d4af37;
+      outline-offset: -2px;
+      border-radius: 14px 14px 6px 6px;
+      padding: 6px;
+      min-width: 400px;
+      max-width: 462px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 5px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78);
+    }
+    .gothic-hdr {
+      background: linear-gradient(135deg, #2e1d5c 0%, #1d2d6b 50%, #3d1d4d 100%);
+      border: 2px solid #0b0b0e;
+      border-radius: 8px 8px 2px 2px;
+      padding: 9px 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .gothic-ident {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .gothic-title-badge {
+      background: #fbbf24;
+      color: #0b0b0e;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border: 1.5px solid #0b0b0e;
+    }
+    .gothic-name {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #fef3c7;
+      letter-spacing: 0.7px;
+    }
+    .gothic-tc {
+      background: rgba(11, 11, 14, 0.55);
+      border: 1.5px solid #fbbf24;
+      color: #fde68a;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      letter-spacing: 1px;
+    }
+    .gothic-arch {
+      width: 100%;
+      height: 12px;
+      display: block;
+    }
+    .gothic-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.4fr;
+      gap: 5px;
+    }
+    .gothic-pane {
+      border: 2px solid #0b0b0e;
+      padding: 8px 5px;
+      text-align: center;
+      box-shadow: inset 0 0 18px rgba(255, 255, 255, 0.14);
+    }
+    .gothic-pane.is-w { background: linear-gradient(160deg, #0e6f4f 0%, #094531 100%); }
+    .gothic-pane.is-d { background: linear-gradient(160deg, #1d4e89 0%, #123158 100%); }
+    .gothic-pane.is-l { background: linear-gradient(160deg, #9b1c31 0%, #5c101d 100%); }
+    .gothic-pane.is-r { background: linear-gradient(160deg, #b47812 0%, #6d460a 100%); }
+    .gothic-lbl {
+      display: block;
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.85);
+    }
+    .gothic-val {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 23px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.1;
+      margin-top: 2px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+    }
+    .gothic-chg {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 10.5px;
+      font-weight: 800;
+      margin-left: 3px;
+      background: rgba(11, 11, 14, 0.6);
+      padding: 0 4px;
+    }
+    .gothic-chg:empty { display: none; }
+
+    .gothic-ratio {
+      height: 7px;
+      width: 100%;
+      background: #18181f;
+      border: 2px solid #0b0b0e;
+      display: flex;
+      overflow: hidden;
+    }
+    .gothic-seg { height: 100%; transition: width 0.5s ease; }
+    .gothic-bw { background: #10b981; }
+    .gothic-bd { background: #3b82f6; }
+    .gothic-bl { background: #e11d48; }
+
+    .gothic-meta {
+      background: #171722;
+      border: 2px solid #0b0b0e;
+      padding: 6px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .gothic-streak {
+      background: #3d1d4d;
+      border: 1px solid #d4af37;
+      color: #fde68a;
+      padding: 1px 8px;
+    }
+    .gothic-goal {
+      background: #171722;
+      border: 2px solid #0b0b0e;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #fef3c7;
+    }
+    .gothic-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .gothic-foot {
+      background: #12121a;
+      border: 2px solid #0b0b0e;
+      padding: 4px 10px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-size: 9px;
+      letter-spacing: 1px;
+      color: #d4af37;
+      text-transform: uppercase;
+    }
+
+    .gothic-card .cs-dot { border-radius: 0; transform: rotate(45deg) scale(0.86); border: 1.5px solid #0b0b0e; box-shadow: none; }
+    .gothic-card .cs-dot-win { background: #10b981; color: #052216; }
+    .gothic-card .cs-dot-draw { background: #3b82f6; color: #ffffff; }
+    .gothic-card .cs-dot-loss { background: #e11d48; color: #ffffff; }
+
+    .gothic-card .cs-tc-pill,
+    .gothic-card .cs-acc-pill {
+      background: #1b1c29;
+      border: 2px solid #0b0b0e;
+      outline: 1px solid rgba(212, 175, 55, 0.38);
+      outline-offset: -3px;
+      border-radius: 0;
+      color: #f8fafc;
+    }
+    .gothic-card .cs-tc-pill.is-active,
+    .gothic-card .cs-acc-pill.is-active {
+      background: #2b2147;
+      outline-color: #fbbf24;
+      box-shadow: none;
+    }
+    .gothic-card .cs-tc-rtg { color: #fde68a; font-family: 'Cinzel', Georgia, serif; }
+    .gothic-card .cs-tc-live-dot { background: #fbbf24; border-radius: 0; transform: rotate(45deg); box-shadow: none; }
+    .gothic-card .cs-tc-ratio { background: #0b0b0e; border-radius: 0; height: 5px; }
+    .gothic-card .cs-tc-bar-w { background: #10b981; }
+    .gothic-card .cs-tc-bar-d { background: #3b82f6; }
+    .gothic-card .cs-tc-bar-l { background: #e11d48; }
+    .gothic-card .cs-goal-track {
+      background: #0b0b0e;
+      border: 1px solid #d4af37;
+      border-radius: 0;
+      height: 7px;
+    }
+    .gothic-card .cs-goal-fill {
+      background: linear-gradient(90deg, #9b1c31, #fbbf24, #10b981);
+      border-radius: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="gothic-card" data-cs-root>
+      <div class="gothic-hdr" data-cs-section="header">
+        <div class="gothic-ident">
+          <span class="gothic-title-badge cs-hidden" data-cs="account-title"></span>
+          <span class="gothic-name" data-cs="account-name">Cathedral</span>
+        </div>
+        <span class="gothic-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <svg class="gothic-arch" viewBox="0 0 400 12" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 6 L160 6 Q180 6 200 1 Q220 6 240 6 L400 6" stroke="#d4af37" stroke-width="1.3" fill="none"/>
+        <circle cx="200" cy="6" r="2.6" fill="#fbbf24"/>
+      </svg>
+
+      <div class="gothic-grid">
+        <div class="gothic-pane is-w">
+          <span class="gothic-lbl">Wins</span>
+          <div id="wins" class="gothic-val cs-num" data-cs="wins">0</div>
+        </div>
+        <div class="gothic-pane is-d">
+          <span class="gothic-lbl">Draws</span>
+          <div id="draws" class="gothic-val cs-num" data-cs="draws">0</div>
+        </div>
+        <div class="gothic-pane is-l">
+          <span class="gothic-lbl">Losses</span>
+          <div id="losses" class="gothic-val cs-num" data-cs="losses">0</div>
+        </div>
+        <div class="gothic-pane is-r">
+          <span class="gothic-lbl">Rating</span>
+          <div class="gothic-val">
+            <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="gothic-chg cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="gothic-ratio">
+        <div id="bar-win" class="gothic-seg gothic-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="gothic-seg gothic-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="gothic-seg gothic-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="gothic-meta" data-cs-group>
+        <span class="gothic-streak" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+        <span data-cs-section="accuracy">ACC <span class="cs-num" data-cs="accuracy">--</span></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="gothic-goal" data-cs-section="goal">
+        <div class="gothic-goal-top">
+          <span data-cs="goal-title">Sanctum Goal</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-remaining"></span></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="gothic-foot" data-cs-section="updated">
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

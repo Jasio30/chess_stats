@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Celestial Tarot Star-Chart</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .tarot-card {
+      --cs-win: #6ee7b7;
+      --cs-draw: #e5d5f8;
+      --cs-loss: #f472b6;
+      --cs-rating: #e2c06b;
+
+      font-family: 'Cinzel', Georgia, serif;
+      background:
+        radial-gradient(circle at 20% 25%, rgba(226, 192, 107, 0.1) 0%, transparent 40%),
+        radial-gradient(circle at 80% 75%, rgba(167, 139, 250, 0.14) 0%, transparent 45%),
+        #0c0a1d;
+      color: #f3e8c8;
+      border: 2px solid #e2c06b;
+      outline: 1px solid rgba(226, 192, 107, 0.45);
+      outline-offset: -7px;
+      border-radius: 14px;
+      padding: 16px 20px;
+      min-width: 398px;
+      max-width: 460px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      box-shadow: 0 14px 36px rgba(4, 3, 14, 0.78);
+    }
+    .tarot-star {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      pointer-events: none;
+    }
+    .tarot-star.tl { top: 9px; left: 9px; }
+    .tarot-star.tr { top: 9px; right: 9px; }
+    .tarot-star.bl { bottom: 9px; left: 9px; }
+    .tarot-star.br { bottom: 9px; right: 9px; }
+
+    .tarot-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 0 8px 8px;
+      border-bottom: 1px solid rgba(226, 192, 107, 0.35);
+    }
+    .tarot-ident {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .tarot-moon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+    .tarot-title-badge {
+      background: #e2c06b;
+      color: #0c0a1d;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 5px;
+    }
+    .tarot-name {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      color: #f6e4aa;
+    }
+    .tarot-tc {
+      border: 1px solid #e2c06b;
+      color: #e2c06b;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 1px;
+    }
+    .tarot-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.4fr;
+      gap: 8px;
+    }
+    .tarot-cell {
+      background: rgba(25, 20, 52, 0.58);
+      border: 1px solid rgba(226, 192, 107, 0.35);
+      border-radius: 8px;
+      padding: 7px 5px;
+      text-align: center;
+    }
+    .tarot-cell.is-elo {
+      border-color: #e2c06b;
+      background: rgba(226, 192, 107, 0.1);
+    }
+    .tarot-lbl {
+      display: block;
+      font-size: 8px;
+      letter-spacing: 1.2px;
+      color: #c8b8df;
+    }
+    .tarot-val {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.02;
+      margin-top: 2px;
+    }
+    .tarot-w { color: #6ee7b7; }
+    .tarot-d { color: #e5d5f8; }
+    .tarot-l { color: #f472b6; }
+    .tarot-r { color: #f6e4aa; }
+    .tarot-chg {
+      font-size: 13px;
+      margin-left: 3px;
+    }
+    .tarot-chg:empty { display: none; }
+
+    .tarot-ratio {
+      height: 4px;
+      width: 100%;
+      background: rgba(226, 192, 107, 0.15);
+      border: 1px solid rgba(226, 192, 107, 0.32);
+      display: flex;
+      overflow: hidden;
+    }
+    .tarot-seg { height: 100%; transition: width 0.55s ease; }
+    .tarot-bw { background: #6ee7b7; }
+    .tarot-bd { background: #c4b5fd; }
+    .tarot-bl { background: #f472b6; }
+
+    .tarot-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: #e9d9b4;
+    }
+    .tarot-streak {
+      border: 1px solid rgba(226, 192, 107, 0.5);
+      background: rgba(226, 192, 107, 0.1);
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+    .tarot-goal {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .tarot-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tarot-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-size: 8.5px;
+      letter-spacing: 1.4px;
+      color: #c2b086;
+      border-top: 1px solid rgba(226, 192, 107, 0.25);
+      padding: 5px 8px 0;
+    }
+
+    .tarot-card .cs-dot { border-radius: 0; transform: rotate(45deg) scale(0.84); box-shadow: none; }
+    .tarot-card .cs-dot-win { background: #6ee7b7; color: #0c0a1d; }
+    .tarot-card .cs-dot-draw { background: #c4b5fd; color: #0c0a1d; }
+    .tarot-card .cs-dot-loss { background: #f472b6; color: #0c0a1d; }
+
+    .tarot-card .cs-tc-pill,
+    .tarot-card .cs-acc-pill {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 12px;
+      background: rgba(25, 20, 52, 0.65);
+      border: 1px solid rgba(226, 192, 107, 0.35);
+      border-radius: 6px;
+      color: #f3e8c8;
+    }
+    .tarot-card .cs-tc-pill.is-active,
+    .tarot-card .cs-acc-pill.is-active {
+      border-color: #e2c06b;
+      background: rgba(226, 192, 107, 0.16);
+      box-shadow: none;
+    }
+    .tarot-card .cs-tc-rtg { color: #f6e4aa; }
+    .tarot-card .cs-tc-live-dot { background: #e2c06b; border-radius: 0; transform: rotate(45deg); box-shadow: none; }
+    .tarot-card .cs-tc-ratio { background: rgba(226, 192, 107, 0.14); height: 4px; }
+    .tarot-card .cs-tc-bar-w { background: #6ee7b7; }
+    .tarot-card .cs-tc-bar-d { background: #c4b5fd; }
+    .tarot-card .cs-tc-bar-l { background: #f472b6; }
+    .tarot-card .cs-goal-track {
+      background: rgba(226, 192, 107, 0.15);
+      height: 5px;
+    }
+    .tarot-card .cs-goal-fill {
+      background: linear-gradient(90deg, #a78bfa, #e2c06b);
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="tarot-card" data-cs-root>
+      <svg class="tarot-star tl" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0L9.8 6.2L16 8L9.8 9.8L8 16L6.2 9.8L0 8L6.2 6.2Z" fill="#e2c06b"/></svg>
+      <svg class="tarot-star tr" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0L9.8 6.2L16 8L9.8 9.8L8 16L6.2 9.8L0 8L6.2 6.2Z" fill="#e2c06b"/></svg>
+      <svg class="tarot-star bl" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0L9.8 6.2L16 8L9.8 9.8L8 16L6.2 9.8L0 8L6.2 6.2Z" fill="#e2c06b"/></svg>
+      <svg class="tarot-star br" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0L9.8 6.2L16 8L9.8 9.8L8 16L6.2 9.8L0 8L6.2 6.2Z" fill="#e2c06b"/></svg>
+
+      <div class="tarot-hdr" data-cs-section="header">
+        <div class="tarot-ident">
+          <svg class="tarot-moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5Z" fill="#e2c06b"/>
+          </svg>
+          <span class="tarot-title-badge cs-hidden" data-cs="account-title"></span>
+          <span class="tarot-name" data-cs="account-name">Arcana LXIV</span>
+        </div>
+        <span class="tarot-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="tarot-grid">
+        <div class="tarot-cell">
+          <span class="tarot-lbl">Wins</span>
+          <div id="wins" class="tarot-val tarot-w cs-num" data-cs="wins">0</div>
+        </div>
+        <div class="tarot-cell">
+          <span class="tarot-lbl">Draws</span>
+          <div id="draws" class="tarot-val tarot-d cs-num" data-cs="draws">0</div>
+        </div>
+        <div class="tarot-cell">
+          <span class="tarot-lbl">Losses</span>
+          <div id="losses" class="tarot-val tarot-l cs-num" data-cs="losses">0</div>
+        </div>
+        <div class="tarot-cell is-elo">
+          <span class="tarot-lbl">Rating</span>
+          <div class="tarot-val tarot-r">
+            <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="tarot-chg cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tarot-ratio">
+        <div id="bar-win" class="tarot-seg tarot-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="tarot-seg tarot-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="tarot-seg tarot-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="tarot-meta" data-cs-group>
+        <span class="tarot-streak" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+        <span data-cs-section="accuracy">ACC <span class="cs-num" data-cs="accuracy">--</span></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="tarot-goal" data-cs-section="goal">
+        <div class="tarot-goal-top">
+          <span data-cs="goal-title">Astral Destiny</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-remaining"></span></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="tarot-foot" data-cs-section="updated">
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

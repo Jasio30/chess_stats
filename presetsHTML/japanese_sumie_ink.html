@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sumi-e Ink &amp; Hanko Seal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .sumie-card {
+      --cs-win: #2f6b4f;
+      --cs-draw: #5c574d;
+      --cs-loss: #b5342a;
+      --cs-rating: #1d1c19;
+
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      background:
+        radial-gradient(ellipse at 18% 12%, rgba(28, 25, 22, 0.05) 0%, transparent 45%),
+        radial-gradient(ellipse at 85% 90%, rgba(181, 52, 42, 0.04) 0%, transparent 48%),
+        #f4efe4;
+      color: #1f1d19;
+      border: 1.5px solid #35302a;
+      border-radius: 6px;
+      padding: 15px 19px;
+      min-width: 396px;
+      max-width: 458px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 12px 30px rgba(32, 26, 18, 0.2);
+    }
+    .sumie-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .sumie-ident {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .sumie-hanko {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .sumie-title-badge {
+      background: #b5342a;
+      color: #f4efe4;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 2px;
+    }
+    .sumie-name {
+      font-family: 'Shippori Mincho', Georgia, serif;
+      font-size: 21px;
+      font-weight: 800;
+      color: #1c1a17;
+      line-height: 1.1;
+    }
+    .sumie-tc {
+      border: 1px solid #35302a;
+      background: #eae2d2;
+      color: #1c1a17;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 2px 8px;
+      border-radius: 2px;
+    }
+    .sumie-brush {
+      width: 100%;
+      height: 8px;
+      display: block;
+    }
+    .sumie-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.4fr;
+      gap: 8px;
+    }
+    .sumie-cell {
+      border-bottom: 1.5px solid rgba(31, 29, 25, 0.22);
+      padding: 4px 4px 6px;
+      text-align: center;
+    }
+    .sumie-cell.is-elo {
+      border-bottom-color: #b5342a;
+      background: rgba(181, 52, 42, 0.05);
+      border-radius: 4px 4px 0 0;
+    }
+    .sumie-lbl {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #6b6357;
+    }
+    .sumie-val {
+      font-family: 'Shippori Mincho', Georgia, serif;
+      font-size: 27px;
+      font-weight: 800;
+      line-height: 1.08;
+      margin-top: 2px;
+    }
+    .sumie-w { color: #2f6b4f; }
+    .sumie-d { color: #4d483f; }
+    .sumie-l { color: #b5342a; }
+    .sumie-r { color: #1c1a17; }
+    .sumie-chg {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 3px;
+    }
+    .sumie-chg:empty { display: none; }
+
+    .sumie-ratio {
+      height: 4px;
+      width: 100%;
+      background: #ded6c6;
+      display: flex;
+      overflow: hidden;
+    }
+    .sumie-seg { height: 100%; transition: width 0.55s ease; }
+    .sumie-bw { background: #2f6b4f; }
+    .sumie-bd { background: #8f8778; }
+    .sumie-bl { background: #b5342a; }
+
+    .sumie-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #3d3830;
+    }
+    .sumie-streak {
+      background: #eae2d2;
+      border: 1px solid #b5342a;
+      color: #8f231b;
+      padding: 1px 8px;
+      border-radius: 2px;
+      font-weight: 700;
+    }
+    .sumie-goal {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #2f2b25;
+    }
+    .sumie-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sumie-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-size: 9.5px;
+      color: #6b6357;
+      border-top: 1px solid rgba(53, 48, 42, 0.25);
+      padding-top: 5px;
+    }
+
+    .sumie-card .cs-dot { border-radius: 2px; border: 1px solid #2b2722; box-shadow: none; }
+    .sumie-card .cs-dot-win { background: #2f6b4f; color: #f4efe4; }
+    .sumie-card .cs-dot-draw { background: #ddd4c2; color: #1c1a17; }
+    .sumie-card .cs-dot-loss { background: #b5342a; color: #f4efe4; border-color: #8f231b; }
+
+    .sumie-card .cs-tc-pill,
+    .sumie-card .cs-acc-pill {
+      background: #ede6d8;
+      border: 1px solid rgba(53, 48, 42, 0.42);
+      border-radius: 3px;
+      color: #1f1d19;
+    }
+    .sumie-card .cs-tc-pill.is-active,
+    .sumie-card .cs-acc-pill.is-active {
+      border-color: #b5342a;
+      background: rgba(181, 52, 42, 0.1);
+      box-shadow: none;
+    }
+    .sumie-card .cs-tc-rtg { font-family: 'Shippori Mincho', Georgia, serif; }
+    .sumie-card .cs-tc-live-dot { background: #b5342a; border-radius: 2px; box-shadow: none; }
+    .sumie-card .cs-tc-ratio { background: #ddd4c2; border-radius: 0; height: 4px; }
+    .sumie-card .cs-tc-bar-w { background: #2f6b4f; }
+    .sumie-card .cs-tc-bar-d { background: #8f8778; }
+    .sumie-card .cs-tc-bar-l { background: #b5342a; }
+    .sumie-card .cs-goal-track {
+      background: #ded6c6;
+      border-radius: 0;
+      height: 5px;
+    }
+    .sumie-card .cs-goal-fill {
+      background: linear-gradient(90deg, #2b2722, #b5342a);
+      border-radius: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="sumie-card" data-cs-root>
+      <div class="sumie-hdr" data-cs-section="header">
+        <div class="sumie-ident">
+          <svg class="sumie-hanko" viewBox="0 0 28 28" aria-hidden="true">
+            <rect x="1.5" y="1.5" width="25" height="25" rx="3" fill="#b5342a"/>
+            <rect x="3.5" y="3.5" width="21" height="21" rx="2" fill="none" stroke="#f4efe4" stroke-width="0.9" opacity="0.65"/>
+            <text x="14" y="19.5" text-anchor="middle" fill="#f4efe4" font-size="14" font-family="'Shippori Mincho', serif" font-weight="800">棋</text>
+          </svg>
+          <span class="sumie-title-badge cs-hidden" data-cs="account-title"></span>
+          <span class="sumie-name" data-cs="account-name">Sumi-e Ink</span>
+        </div>
+        <span class="sumie-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <svg class="sumie-brush" viewBox="0 0 380 10" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M2 6 C80 2, 190 9, 300 4 C335 2.5, 360 6, 378 5" stroke="#1f1d19" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.82"/>
+        <path d="M12 7.5 C95 5.5, 220 9, 365 6.5" stroke="#1f1d19" stroke-width="0.8" stroke-linecap="round" fill="none" opacity="0.35"/>
+      </svg>
+
+      <div class="sumie-grid">
+        <div class="sumie-cell">
+          <span class="sumie-lbl">Wins</span>
+          <div id="wins" class="sumie-val sumie-w cs-num" data-cs="wins">0</div>
+        </div>
+        <div class="sumie-cell">
+          <span class="sumie-lbl">Draws</span>
+          <div id="draws" class="sumie-val sumie-d cs-num" data-cs="draws">0</div>
+        </div>
+        <div class="sumie-cell">
+          <span class="sumie-lbl">Losses</span>
+          <div id="losses" class="sumie-val sumie-l cs-num" data-cs="losses">0</div>
+        </div>
+        <div class="sumie-cell is-elo">
+          <span class="sumie-lbl">Rating</span>
+          <div class="sumie-val sumie-r">
+            <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="sumie-chg cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sumie-ratio">
+        <div id="bar-win" class="sumie-seg sumie-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="sumie-seg sumie-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="sumie-seg sumie-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="sumie-meta" data-cs-group>
+        <span class="sumie-streak" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+        <span data-cs-section="accuracy">ACC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="sumie-goal" data-cs-section="goal">
+        <div class="sumie-goal-top">
+          <span data-cs="goal-title">Path to Mastery</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-remaining"></span></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="sumie-foot" data-cs-section="updated">
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

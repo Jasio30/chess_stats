@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Graph Paper Study Pad</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Space+Mono:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .graph-pad {
+      --cs-win: #0f766e;
+      --cs-draw: #475569;
+      --cs-loss: #be123c;
+      --cs-rating: #1e293b;
+
+      font-family: 'Space Mono', monospace;
+      background:
+        linear-gradient(90deg, transparent 29px, rgba(244, 63, 94, 0.45) 29px 31px, transparent 31px),
+        linear-gradient(0deg, rgba(56, 189, 248, 0.2) 1px, transparent 1px) 0 0 / 14px 14px,
+        linear-gradient(90deg, rgba(56, 189, 248, 0.2) 1px, transparent 1px) 0 0 / 14px 14px,
+        #fbfaf4;
+      color: #1e293b;
+      border: 2px solid #334155;
+      border-radius: 8px;
+      padding: 13px 16px 13px 40px;
+      min-width: 404px;
+      max-width: 468px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 9px;
+      position: relative;
+      box-shadow: 4px 5px 0 rgba(51, 65, 85, 0.3), 0 12px 26px rgba(0, 0, 0, 0.16);
+    }
+    .graph-holes {
+      position: absolute;
+      top: 16px;
+      bottom: 16px;
+      left: 9px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .graph-hole {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.2);
+      border: 1px solid rgba(15, 23, 42, 0.35);
+    }
+    .graph-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 2px solid #334155;
+      padding-bottom: 6px;
+    }
+    .graph-ident {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .graph-title-badge {
+      background: #fef08a;
+      color: #1e293b;
+      border: 1px solid #854d0e;
+      font-size: 9px;
+      padding: 1px 5px;
+    }
+    .graph-name {
+      font-family: 'Architects Daughter', cursive, sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1;
+    }
+    .graph-tc {
+      background: #a7f3d0;
+      border: 1.5px solid #065f46;
+      color: #064e3b;
+      font-size: 9.5px;
+      padding: 1px 7px;
+      border-radius: 3px;
+    }
+    .graph-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.4fr;
+      gap: 6px;
+    }
+    .graph-cell {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1.5px solid #475569;
+      border-radius: 4px;
+      padding: 6px 4px;
+      text-align: center;
+    }
+    .graph-cell.is-hi {
+      background: #fef9c3;
+      border-color: #854d0e;
+    }
+    .graph-lbl {
+      display: block;
+      font-size: 8.5px;
+      color: #475569;
+    }
+    .graph-val {
+      font-family: 'Architects Daughter', cursive, sans-serif;
+      font-size: 24px;
+      line-height: 1.05;
+      margin-top: 2px;
+    }
+    .graph-w { color: #0f766e; }
+    .graph-d { color: #334155; }
+    .graph-l { color: #be123c; }
+    .graph-r { color: #0f172a; }
+    .graph-chg {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      margin-left: 2px;
+    }
+    .graph-chg:empty { display: none; }
+
+    .graph-ratio {
+      height: 6px;
+      width: 100%;
+      background: #e2e8f0;
+      border: 1.5px solid #334155;
+      display: flex;
+      overflow: hidden;
+    }
+    .graph-seg { height: 100%; transition: width 0.5s ease; }
+    .graph-bw { background: #10b981; }
+    .graph-bd { background: #94a3b8; }
+    .graph-bl { background: #f43f5e; }
+
+    .graph-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 7px;
+      font-size: 10px;
+      color: #1e293b;
+    }
+    .graph-streak {
+      background: #fecdd3;
+      border: 1px solid #be123c;
+      color: #881337;
+      padding: 1px 6px;
+    }
+    .graph-goal {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10px;
+    }
+    .graph-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .graph-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-size: 9px;
+      color: #64748b;
+      border-top: 1px dashed #64748b;
+      padding-top: 4px;
+    }
+
+    .graph-pad .cs-dot { border-radius: 50%; border: 1.5px solid #1e293b; box-shadow: none; }
+    .graph-pad .cs-dot-win { background: #6ee7b7; color: #064e3b; }
+    .graph-pad .cs-dot-draw { background: #e2e8f0; color: #1e293b; }
+    .graph-pad .cs-dot-loss { background: #fda4af; color: #881337; }
+
+    .graph-pad .cs-tc-pill,
+    .graph-pad .cs-acc-pill {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1.5px solid #475569;
+      border-radius: 3px;
+      color: #1e293b;
+    }
+    .graph-pad .cs-tc-pill.is-active,
+    .graph-pad .cs-acc-pill.is-active {
+      background: #fef08a;
+      border-color: #1e293b;
+      box-shadow: none;
+    }
+    .graph-pad .cs-tc-rtg { font-family: 'Architects Daughter', cursive, sans-serif; color: #0f172a; }
+    .graph-pad .cs-tc-live-dot { background: #0f766e; box-shadow: none; }
+    .graph-pad .cs-tc-ratio { background: #e2e8f0; border: 1px solid #475569; border-radius: 0; height: 4px; }
+    .graph-pad .cs-tc-bar-w { background: #10b981; }
+    .graph-pad .cs-tc-bar-d { background: #94a3b8; }
+    .graph-pad .cs-tc-bar-l { background: #f43f5e; }
+    .graph-pad .cs-goal-track {
+      background: #e2e8f0;
+      border: 1.5px solid #334155;
+      border-radius: 0;
+      height: 7px;
+    }
+    .graph-pad .cs-goal-fill {
+      background: #fde047;
+      border-right: 2px solid #334155;
+      border-radius: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="graph-pad" data-cs-root>
+      <div class="graph-holes" aria-hidden="true">
+        <span class="graph-hole"></span>
+        <span class="graph-hole"></span>
+        <span class="graph-hole"></span>
+      </div>
+
+      <div class="graph-hdr" data-cs-section="header">
+        <div class="graph-ident">
+          <span class="graph-title-badge cs-hidden" data-cs="account-title"></span>
+          <span class="graph-name" data-cs="account-name">Study Notes</span>
+        </div>
+        <span class="graph-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="graph-grid">
+        <div class="graph-cell">
+          <span class="graph-lbl">WIN</span>
+          <div id="wins" class="graph-val graph-w cs-num" data-cs="wins">0</div>
+        </div>
+        <div class="graph-cell">
+          <span class="graph-lbl">DRW</span>
+          <div id="draws" class="graph-val graph-d cs-num" data-cs="draws">0</div>
+        </div>
+        <div class="graph-cell">
+          <span class="graph-lbl">LSS</span>
+          <div id="losses" class="graph-val graph-l cs-num" data-cs="losses">0</div>
+        </div>
+        <div class="graph-cell is-hi">
+          <span class="graph-lbl">ELO</span>
+          <div class="graph-val graph-r">
+            <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="graph-chg cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="graph-ratio">
+        <div id="bar-win" class="graph-seg graph-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="graph-seg graph-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="graph-seg graph-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="graph-meta" data-cs-group>
+        <span class="graph-streak" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+        <span data-cs-section="accuracy">AC <span class="cs-num" data-cs="accuracy">--</span></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="graph-goal" data-cs-section="goal">
+        <div class="graph-goal-top">
+          <span data-cs="goal-title">Study Goal</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-pct">0%</span></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="graph-foot" data-cs-section="updated">
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

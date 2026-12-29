@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Nothing Dot-Matrix OS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Space+Mono:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .dot-os {
+      --cs-win: #ffffff;
+      --cs-draw: #a1a1aa;
+      --cs-loss: #ff2828;
+      --cs-rating: #ffffff;
+
+      font-family: 'Space Mono', monospace;
+      background:
+        radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px) 0 0 / 10px 10px,
+        #121316;
+      color: #f4f4f5;
+      border: 1px solid #30333a;
+      border-radius: 22px;
+      padding: 14px 18px;
+      min-width: 396px;
+      max-width: 458px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
+    }
+    .dot-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .dot-ident {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .dot-rec {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff2828;
+      box-shadow: 0 0 8px rgba(255, 40, 40, 0.75);
+      flex-shrink: 0;
+    }
+    .dot-title-badge {
+      background: #ff2828;
+      color: #ffffff;
+      font-size: 9px;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .dot-name {
+      font-family: 'DotGothic16', monospace;
+      font-size: 19px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+    .dot-tc {
+      border: 1px solid #3f424a;
+      background: #1b1d22;
+      color: #f4f4f5;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      letter-spacing: 1px;
+    }
+    .dot-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.4fr;
+      gap: 7px;
+    }
+    .dot-pill {
+      background: #1b1d22;
+      border: 1px solid #2e3138;
+      border-radius: 14px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .dot-pill.is-red {
+      background: rgba(255, 40, 40, 0.14);
+      border-color: rgba(255, 40, 40, 0.65);
+    }
+    .dot-lbl {
+      display: block;
+      font-size: 8.5px;
+      color: #9ca3af;
+      letter-spacing: 1px;
+    }
+    .dot-val {
+      font-family: 'DotGothic16', monospace;
+      font-size: 25px;
+      line-height: 1.05;
+      margin-top: 2px;
+      color: #ffffff;
+    }
+    .dot-l { color: #ff4545; }
+    .dot-chg {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      margin-left: 3px;
+    }
+    .dot-chg:empty { display: none; }
+
+    .dot-ratio {
+      height: 5px;
+      width: 100%;
+      background: #23262c;
+      border-radius: 999px;
+      display: flex;
+      overflow: hidden;
+    }
+    .dot-seg { height: 100%; transition: width 0.5s ease; }
+    .dot-bw { background: #ffffff; }
+    .dot-bd { background: #71717a; }
+    .dot-bl { background: #ff2828; }
+
+    .dot-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 10px;
+      color: #d4d4d8;
+    }
+    .dot-streak {
+      background: #1b1d22;
+      border: 1px solid #3f424a;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .dot-goal {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10px;
+      color: #d4d4d8;
+    }
+    .dot-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .dot-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-size: 9px;
+      color: #8b909a;
+      border-top: 1px dashed #2e3138;
+      padding-top: 5px;
+    }
+
+    .dot-os .cs-dot { border-radius: 50%; box-shadow: none; }
+    .dot-os .cs-dot-win { background: #ffffff; color: #121316; }
+    .dot-os .cs-dot-draw { background: #52525b; color: #ffffff; }
+    .dot-os .cs-dot-loss { background: #ff2828; color: #ffffff; }
+
+    .dot-os .cs-tc-pill,
+    .dot-os .cs-acc-pill {
+      background: #1b1d22;
+      border: 1px solid #2e3138;
+      border-radius: 12px;
+      color: #f4f4f5;
+    }
+    .dot-os .cs-tc-pill.is-active,
+    .dot-os .cs-acc-pill.is-active {
+      border-color: #ff2828;
+      background: rgba(255, 40, 40, 0.12);
+      box-shadow: none;
+    }
+    .dot-os .cs-tc-rtg { font-family: 'DotGothic16', monospace; color: #ffffff; }
+    .dot-os .cs-tc-live-dot { background: #ff2828; box-shadow: 0 0 6px #ff2828; }
+    .dot-os .cs-tc-ratio { background: #262930; height: 4px; }
+    .dot-os .cs-tc-bar-w { background: #ffffff; }
+    .dot-os .cs-tc-bar-d { background: #71717a; }
+    .dot-os .cs-tc-bar-l { background: #ff2828; }
+    .dot-os .cs-goal-track {
+      background: #23262c;
+      height: 6px;
+    }
+    .dot-os .cs-goal-fill {
+      background: repeating-linear-gradient(90deg, #ff2828 0 6px, transparent 6px 9px);
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="dot-os" data-cs-root>
+      <div class="dot-hdr" data-cs-section="header">
+        <div class="dot-ident">
+          <span class="dot-rec" aria-hidden="true"></span>
+          <span class="dot-title-badge cs-hidden" data-cs="account-title"></span>
+          <span class="dot-name" data-cs="account-name">CHESS (2)</span>
+        </div>
+        <span class="dot-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="dot-grid">
+        <div class="dot-pill">
+          <span class="dot-lbl">WIN</span>
+          <div id="wins" class="dot-val cs-num" data-cs="wins">0</div>
+        </div>
+        <div class="dot-pill">
+          <span class="dot-lbl">DRW</span>
+          <div id="draws" class="dot-val cs-num" data-cs="draws">0</div>
+        </div>
+        <div class="dot-pill">
+          <span class="dot-lbl">LSS</span>
+          <div id="losses" class="dot-val dot-l cs-num" data-cs="losses">0</div>
+        </div>
+        <div class="dot-pill is-red">
+          <span class="dot-lbl">ELO</span>
+          <div class="dot-val">
+            <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="dot-chg cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dot-ratio">
+        <div id="bar-win" class="dot-seg dot-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="dot-seg dot-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="dot-seg dot-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="dot-meta" data-cs-group>
+        <span class="dot-streak" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+        <span data-cs-section="accuracy">AC <span class="cs-num" data-cs="accuracy">--</span></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="dot-goal" data-cs-section="goal">
+        <div class="dot-goal-top">
+          <span data-cs="goal-title">TARGET</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-pct">0%</span></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="dot-foot" data-cs-section="updated">
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

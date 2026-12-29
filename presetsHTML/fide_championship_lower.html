@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>FIDE Championship Lower-Third</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .fide-bar {
+      --cs-win: #22c55e;
+      --cs-draw: #cbd5e1;
+      --cs-loss: #f43f5e;
+      --cs-rating: #facc15;
+
+      font-family: 'Barlow Condensed', 'Inter', sans-serif;
+      background: linear-gradient(95deg, rgba(10, 20, 42, 0.96) 0%, rgba(15, 29, 58, 0.94) 100%);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-left: 5px solid #e6b83a;
+      border-bottom: 2px solid rgba(230, 184, 58, 0.55);
+      border-radius: 5px;
+      padding: 10px 16px;
+      min-width: 530px;
+      max-width: 650px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 7px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    }
+    .fide-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .fide-player {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .fide-title-badge {
+      background: linear-gradient(135deg, #facc15, #ca8a04);
+      color: #0b1428;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 3px;
+      letter-spacing: 0.6px;
+    }
+    .fide-name {
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+    .fide-tc {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(230, 184, 58, 0.45);
+      color: #fde047;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      padding: 2px 7px;
+      border-radius: 3px;
+    }
+    .fide-headline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .fide-scores {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fide-box {
+      background: rgba(0, 0, 0, 0.36);
+      border-top: 2px solid transparent;
+      padding: 3px 9px;
+      border-radius: 3px;
+      text-align: center;
+      min-width: 40px;
+    }
+    .fide-box.is-w { border-top-color: #22c55e; }
+    .fide-box.is-d { border-top-color: #cbd5e1; }
+    .fide-box.is-l { border-top-color: #f43f5e; }
+    .fide-k { display: block; font-size: 9px; color: #94a3b8; font-weight: 700; line-height: 1; }
+    .fide-v { font-size: 21px; font-weight: 800; line-height: 1.1; }
+    .fide-elo {
+      background: rgba(230, 184, 58, 0.14);
+      border: 1px solid rgba(230, 184, 58, 0.48);
+      padding: 4px 11px;
+      border-radius: 4px;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .fide-elo-num { font-size: 26px; font-weight: 800; color: #fde047; line-height: 1; }
+    .fide-chg { font-size: 14px; font-weight: 800; }
+    .fide-chg:empty { display: none; }
+
+    .fide-ratio {
+      height: 4px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.12);
+      display: flex;
+      overflow: hidden;
+      border-radius: 2px;
+    }
+    .fide-seg { height: 100%; transition: width 0.55s ease; }
+    .fide-bw { background: #22c55e; }
+    .fide-bd { background: #cbd5e1; }
+    .fide-bl { background: #f43f5e; }
+
+    .fide-lower {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      color: #cbd5e1;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 6px;
+    }
+    .fide-lower strong { color: #f8fafc; }
+    .fide-tpr {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 10.5px;
+      color: #fde047;
+    }
+    .fide-goal {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .fide-bar .cs-goal-track {
+      width: 88px;
+      flex-shrink: 0;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 2px;
+    }
+    .fide-bar .cs-goal-fill {
+      background: linear-gradient(90deg, #ca8a04, #fde047);
+      border-radius: 2px;
+    }
+
+    .fide-bar .cs-dot { border-radius: 2px; box-shadow: none; }
+    .fide-bar .cs-dot-win { background: #22c55e; color: #05220f; }
+    .fide-bar .cs-dot-draw { background: #cbd5e1; color: #0c162c; }
+    .fide-bar .cs-dot-loss { background: #f43f5e; color: #2b050d; }
+
+    .fide-bar .cs-tc-pill,
+    .fide-bar .cs-acc-pill {
+      font-family: 'Barlow Condensed', sans-serif;
+      background: rgba(0, 0, 0, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-left: 2.5px solid #e6b83a;
+      border-radius: 3px;
+      color: #f8fafc;
+      font-size: 13px;
+    }
+    .fide-bar .cs-tc-pill.is-active,
+    .fide-bar .cs-acc-pill.is-active {
+      background: rgba(230, 184, 58, 0.16);
+      border-color: #facc15;
+      box-shadow: none;
+    }
+    .fide-bar .cs-tc-name { color: #fde047; opacity: 1; }
+    .fide-bar .cs-tc-rtg { color: #fde047; }
+    .fide-bar .cs-tc-live-dot { background: #facc15; box-shadow: 0 0 6px rgba(250, 204, 21, 0.7); }
+    .fide-bar .cs-tc-ratio { background: rgba(255, 255, 255, 0.14); border-radius: 2px; height: 4px; }
+    .fide-bar .cs-tc-bar-w { background: #22c55e; }
+    .fide-bar .cs-tc-bar-d { background: #cbd5e1; }
+    .fide-bar .cs-tc-bar-l { background: #f43f5e; }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="fide-bar" data-cs-root>
+      <div class="fide-top">
+        <div class="fide-player" data-cs-section="header">
+          <span class="fide-title-badge cs-hidden" data-cs="account-title"></span>
+          <span class="fide-name" data-cs="account-name">Championship</span>
+          <span class="fide-tc" data-cs="active-tc">BLITZ</span>
+        </div>
+        <div class="fide-headline">
+          <div class="fide-scores">
+            <div class="fide-box is-w"><span class="fide-k">W</span><span id="wins" class="fide-v cs-num" data-cs="wins">0</span></div>
+            <div class="fide-box is-d"><span class="fide-k">D</span><span id="draws" class="fide-v cs-num" data-cs="draws">0</span></div>
+            <div class="fide-box is-l"><span class="fide-k">L</span><span id="losses" class="fide-v cs-num" data-cs="losses">0</span></div>
+          </div>
+          <div class="fide-elo">
+            <span id="rating" class="fide-elo-num cs-num" data-cs="rating">----</span>
+            <span id="rating-change" class="fide-chg cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="fide-ratio">
+        <div id="bar-win" class="fide-seg fide-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="fide-seg fide-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="fide-seg fide-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="fide-lower" data-cs-group>
+        <span data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+        <span data-cs-section="accuracy">ACC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+        <span class="fide-tpr">TPR <strong class="cs-num" data-cs="perf-rating">----</strong></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+        <div class="fide-goal" data-cs-section="goal">
+          <span data-cs="goal-title">GOAL</span>
+          <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+          <span class="cs-num" data-cs="goal-numbers">---- / 2000</span>
+        </div>
+        <span id="updated" class="cs-num" data-cs-section="updated" data-cs="updated" style="opacity:0.72;">--:--</span>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+    </div>
+  </div>
+</body>
+</html>

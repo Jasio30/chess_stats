@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Nordic Frost Glass</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .nordic-card {
+      --cs-win: #0f766e;
+      --cs-draw: #475569;
+      --cs-loss: #be123c;
+      --cs-rating: #0c4a6e;
+
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: linear-gradient(155deg, rgba(242, 248, 254, 0.9) 0%, rgba(225, 238, 250, 0.86) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: #172433;
+      border: 1px solid rgba(125, 178, 224, 0.62);
+      border-radius: 18px;
+      padding: 15px 19px;
+      min-width: 392px;
+      max-width: 454px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: 0 12px 32px rgba(15, 45, 76, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    .nordic-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid rgba(100, 148, 192, 0.28);
+    }
+    .nordic-ident {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .nordic-title-badge {
+      background: #0c4a6e;
+      color: #f0f9ff;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 5px;
+      letter-spacing: 0.4px;
+    }
+    .nordic-name {
+      font-size: 17px;
+      font-weight: 800;
+      color: #102030;
+      letter-spacing: -0.2px;
+    }
+    .nordic-tc {
+      background: rgba(13, 148, 136, 0.12);
+      border: 1px solid rgba(13, 148, 136, 0.35);
+      color: #0f766e;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.7px;
+    }
+    .nordic-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.38fr;
+      gap: 8px;
+    }
+    .nordic-tile {
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid rgba(125, 178, 224, 0.36);
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .nordic-tile.is-elo {
+      background: rgba(224, 242, 254, 0.72);
+      border-color: rgba(56, 142, 206, 0.42);
+    }
+    .nordic-lbl {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #4f6b86;
+    }
+    .nordic-val {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+    .nordic-w { color: #0f766e; }
+    .nordic-d { color: #475569; }
+    .nordic-l { color: #be123c; }
+    .nordic-r { color: #0c4a6e; }
+    .nordic-chg {
+      font-size: 11px;
+      font-weight: 800;
+      margin-left: 3px;
+    }
+    .nordic-chg:empty { display: none; }
+
+    .nordic-ratio {
+      height: 6px;
+      width: 100%;
+      background: rgba(148, 184, 218, 0.34);
+      border-radius: 999px;
+      display: flex;
+      overflow: hidden;
+    }
+    .nordic-seg { height: 100%; transition: width 0.55s ease; }
+    .nordic-bw { background: #0d9488; }
+    .nordic-bd { background: #94a3b8; }
+    .nordic-bl { background: #d9465f; }
+
+    .nordic-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #334e68;
+    }
+    .nordic-streak {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(125, 178, 224, 0.42);
+      color: #102a43;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .nordic-goal {
+      background: rgba(255, 255, 255, 0.54);
+      border: 1px solid rgba(125, 178, 224, 0.34);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #243b53;
+    }
+    .nordic-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .nordic-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-size: 9.5px;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: #5a7794;
+      border-top: 1px solid rgba(100, 148, 192, 0.24);
+      padding-top: 6px;
+    }
+
+    .nordic-card .cs-dot { box-shadow: none; }
+    .nordic-card .cs-dot-win { background: #0d9488; color: #f0fdfa; }
+    .nordic-card .cs-dot-draw { background: #cbd5e1; color: #172433; }
+    .nordic-card .cs-dot-loss { background: #d9465f; color: #fff1f2; }
+
+    .nordic-card .cs-tc-pill,
+    .nordic-card .cs-acc-pill {
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(125, 178, 224, 0.42);
+      border-radius: 10px;
+      color: #172433;
+    }
+    .nordic-card .cs-tc-pill.is-active,
+    .nordic-card .cs-acc-pill.is-active {
+      border-color: #0d9488;
+      background: rgba(204, 251, 241, 0.68);
+      box-shadow: none;
+    }
+    .nordic-card.cs-mode-separate .cs-tc-pill {
+      padding: 9px 10px;
+      border-radius: 12px;
+    }
+    .nordic-card.cs-mode-separate .cs-tc-pill.is-active {
+      border-color: #0d9488;
+      box-shadow: 0 0 0 1px rgba(13, 148, 136, 0.3);
+    }
+    .nordic-card .cs-tc-name { color: #4f6b86; opacity: 1; }
+    .nordic-card .cs-tc-pill.is-active .cs-tc-name { color: #0f766e; }
+    .nordic-card .cs-tc-rtg { color: #0c4a6e; }
+    .nordic-card .cs-tc-live-dot { background: #0d9488; box-shadow: none; }
+    .nordic-card .cs-tc-ratio { background: rgba(148, 184, 218, 0.35); height: 4px; }
+    .nordic-card .cs-tc-bar-w { background: #0d9488; }
+    .nordic-card .cs-tc-bar-d { background: #94a3b8; }
+    .nordic-card .cs-tc-bar-l { background: #d9465f; }
+    .nordic-card .cs-goal-track {
+      background: rgba(148, 184, 218, 0.38);
+      height: 6px;
+    }
+    .nordic-card .cs-goal-fill {
+      background: linear-gradient(90deg, #0ea5e9, #0d9488);
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="nordic-card" data-cs-root>
+      <div class="nordic-hdr" data-cs-section="header">
+        <div class="nordic-ident">
+          <span class="nordic-title-badge cs-hidden" data-cs="account-title"></span>
+          <span class="nordic-name" data-cs="account-name">Nordic Frost</span>
+        </div>
+        <span class="nordic-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="nordic-grid">
+        <div class="nordic-tile">
+          <span class="nordic-lbl">Wins</span>
+          <div id="wins" class="nordic-val nordic-w cs-num" data-cs="wins">0</div>
+        </div>
+        <div class="nordic-tile">
+          <span class="nordic-lbl">Draws</span>
+          <div id="draws" class="nordic-val nordic-d cs-num" data-cs="draws">0</div>
+        </div>
+        <div class="nordic-tile">
+          <span class="nordic-lbl">Losses</span>
+          <div id="losses" class="nordic-val nordic-l cs-num" data-cs="losses">0</div>
+        </div>
+        <div class="nordic-tile is-elo">
+          <span class="nordic-lbl">Rating</span>
+          <div class="nordic-val nordic-r">
+            <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="nordic-chg cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="nordic-ratio">
+        <div id="bar-win" class="nordic-seg nordic-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="nordic-seg nordic-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="nordic-seg nordic-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="nordic-meta" data-cs-group>
+        <span class="nordic-streak" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+        <span data-cs-section="accuracy">ACC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="nordic-goal" data-cs-section="goal">
+        <div class="nordic-goal-top">
+          <span data-cs="goal-title">Road to 2000</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-remaining"></span></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="nordic-foot" data-cs-section="updated">
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

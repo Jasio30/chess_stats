@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cyber Telemetry Sidebar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .cyber-rail-shadow {
+      display: inline-block;
+      filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.72));
+    }
+    .cyber-rail {
+      --cs-win: #00f5d4;
+      --cs-draw: #cbd5e1;
+      --cs-loss: #ff2a85;
+      --cs-rating: #00e5ff;
+
+      font-family: 'Chakra Petch', sans-serif;
+      background: linear-gradient(180deg, #0b0e1a 0%, #111528 100%);
+      color: #f1f5f9;
+      border-left: 3px solid #00e5ff;
+      border-right: 1px solid rgba(255, 42, 133, 0.45);
+      border-top: 2px solid #ff2a85;
+      border-bottom: 1px solid rgba(0, 229, 255, 0.4);
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+      padding: 14px 14px;
+      width: 250px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .cr-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 1px solid rgba(0, 229, 255, 0.3);
+      padding-bottom: 7px;
+    }
+    .cr-acc {
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #e0f2fe;
+    }
+    .cr-title-badge {
+      background: #ff2a85;
+      color: #ffffff;
+      font-size: 9px;
+      padding: 1px 4px;
+      margin-right: 4px;
+    }
+    .cr-tc {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 700;
+      background: rgba(0, 229, 255, 0.14);
+      border: 1px solid #00e5ff;
+      color: #00e5ff;
+      padding: 2px 6px;
+      flex-shrink: 0;
+    }
+    .cr-hero {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .cr-k {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5px;
+      color: #94a3b8;
+      letter-spacing: 0.9px;
+      display: block;
+    }
+    .cr-elo {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 24px;
+      font-weight: 700;
+      color: #00e5ff;
+      text-shadow: 0 0 10px rgba(0, 229, 255, 0.45);
+      line-height: 1.05;
+    }
+    .cr-chg { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; }
+    .cr-chg:empty { display: none; }
+
+    .cr-wdl {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+    .cr-cell {
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 5px 4px;
+      text-align: center;
+    }
+    .cr-v { font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 700; line-height: 1.1; }
+    .cr-w { color: #00f5d4; }
+    .cr-d { color: #e2e8f0; }
+    .cr-l { color: #ff2a85; }
+
+    .cr-ratio {
+      height: 5px;
+      width: 100%;
+      background: #070912;
+      border: 1px solid rgba(0, 229, 255, 0.3);
+      display: flex;
+      overflow: hidden;
+    }
+    .cr-seg { height: 100%; transition: width 0.5s ease; }
+    .cr-bw { background: #00f5d4; }
+    .cr-bd { background: #94a3b8; }
+    .cr-bl { background: #ff2a85; }
+
+    .cr-stats {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 42, 133, 0.32);
+      background: rgba(255, 42, 133, 0.08);
+      padding: 4px 7px;
+    }
+    .cr-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      color: #e2e8f0;
+    }
+    .cr-goal {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+    }
+    .cr-goal-top { display: flex; justify-content: space-between; gap: 6px; }
+    .cr-foot {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: #67e8f9;
+      text-align: right;
+      border-top: 1px solid rgba(0, 229, 255, 0.2);
+      padding-top: 4px;
+    }
+
+    .cyber-rail .cs-dot { border-radius: 0; box-shadow: none; }
+    .cyber-rail .cs-dot-win { background: #00f5d4; color: #05221f; }
+    .cyber-rail .cs-dot-draw { background: #64748b; color: #f8fafc; }
+    .cyber-rail .cs-dot-loss { background: #ff2a85; color: #ffffff; }
+
+    .cyber-rail .cs-tc-row { flex-direction: column; align-items: stretch; gap: 5px; }
+    .cyber-rail .cs-tc-pill,
+    .cyber-rail .cs-acc-pill {
+      font-family: 'JetBrains Mono', monospace;
+      background: rgba(0, 0, 0, 0.44);
+      border: 1px solid rgba(0, 229, 255, 0.3);
+      border-left: 2.5px solid #00e5ff;
+      border-radius: 0;
+      color: #f1f5f9;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .cyber-rail .cs-tc-pill.is-active,
+    .cyber-rail .cs-acc-pill.is-active {
+      border-color: #ff2a85;
+      border-left-color: #ff2a85;
+      background: rgba(255, 42, 133, 0.16);
+      box-shadow: none;
+    }
+    .cyber-rail.cs-mode-separate .cs-tc-pill {
+      flex: 0 0 auto;
+      min-width: 0;
+      width: 100%;
+      padding: 8px 9px;
+    }
+    .cyber-rail .cs-tc-rtg { color: #00e5ff; }
+    .cyber-rail .cs-tc-live-dot { background: #00f5d4; border-radius: 0; box-shadow: 0 0 6px #00f5d4; }
+    .cyber-rail .cs-tc-ratio { background: #070912; border-radius: 0; height: 4px; }
+    .cyber-rail .cs-tc-bar-w { background: #00f5d4; }
+    .cyber-rail .cs-tc-bar-d { background: #94a3b8; }
+    .cyber-rail .cs-tc-bar-l { background: #ff2a85; }
+    .cyber-rail .cs-goal-track { background: #070912; border: 1px solid rgba(0, 229, 255, 0.35); border-radius: 0; height: 6px; }
+    .cyber-rail .cs-goal-fill { background: linear-gradient(90deg, #00e5ff, #ff2a85); border-radius: 0; }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="cyber-rail-shadow">
+      <div class="cyber-rail" data-cs-root>
+        <div class="cr-hdr" data-cs-section="header">
+          <span class="cr-acc"><span class="cr-title-badge cs-hidden" data-cs="account-title"></span><span data-cs="account-name">CYBER_RAIL</span></span>
+          <span class="cr-tc" data-cs="active-tc">BLITZ</span>
+        </div>
+
+        <div class="cr-hero">
+          <div>
+            <span class="cr-k">LIVE_ELO</span>
+            <div id="rating" class="cr-elo cs-num" data-cs="rating">----</div>
+          </div>
+          <span id="rating-change" class="cr-chg cs-num" data-cs="rating-change"></span>
+        </div>
+
+        <div class="cr-wdl">
+          <div class="cr-cell"><span class="cr-k">W</span><div id="wins" class="cr-v cr-w cs-num" data-cs="wins">0</div></div>
+          <div class="cr-cell"><span class="cr-k">D</span><div id="draws" class="cr-v cr-d cs-num" data-cs="draws">0</div></div>
+          <div class="cr-cell"><span class="cr-k">L</span><div id="losses" class="cr-v cr-l cs-num" data-cs="losses">0</div></div>
+        </div>
+
+        <div class="cr-ratio">
+          <div id="bar-win" class="cr-seg cr-bw" data-cs="ratio-win"></div>
+          <div id="bar-draw" class="cr-seg cr-bd" data-cs="ratio-draw"></div>
+          <div id="bar-loss" class="cr-seg cr-bl" data-cs="ratio-loss"></div>
+        </div>
+
+        <div class="cr-stats cs-num">
+          <span>PEAK <strong style="color:#00e5ff;" data-cs="peak-rating">----</strong></span>
+          <span>TPR <strong style="color:#ff2a85;" data-cs="perf-rating">----</strong></span>
+        </div>
+
+        <div class="cr-meta" data-cs-group>
+          <span data-cs-section="streak" data-cs="streak">No Streak</span>
+          <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+          <span data-cs-section="accuracy">AC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+        </div>
+
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+        <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+        <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+        <div class="cr-goal" data-cs-section="goal">
+          <div class="cr-goal-top">
+            <span data-cs="goal-title">TARGET</span>
+            <span class="cs-num" data-cs="goal-numbers">---- / 2000</span>
+          </div>
+          <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+        </div>
+
+        <div class="cr-foot" data-cs-section="updated">
+          SYNC <span id="updated" class="cs-num" data-cs="updated">--:--</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

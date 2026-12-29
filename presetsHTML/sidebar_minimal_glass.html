@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Minimal Frost Sidebar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .mfrost-sb {
+      --cs-win: #34d399;
+      --cs-draw: #e2e8f0;
+      --cs-loss: #fb7185;
+      --cs-rating: #93c5fd;
+
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: rgba(15, 19, 28, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 14px 15px;
+      width: 244px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .mf-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 8px;
+    }
+    .mf-acc {
+      font-size: 14px;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .mf-title-badge {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-size: 9px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      margin-right: 4px;
+    }
+    .mf-tc {
+      background: rgba(147, 197, 253, 0.16);
+      color: #bfdbfe;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .mf-hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 2px 0;
+    }
+    .mf-k {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #94a3b8;
+      display: block;
+    }
+    .mf-elo { font-size: 29px; font-weight: 800; color: #93c5fd; line-height: 1; }
+    .mf-chg { font-size: 12.5px; font-weight: 700; }
+    .mf-chg:empty { display: none; }
+
+    .mf-wdl {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 8px 0;
+    }
+    .mf-cell { text-align: center; }
+    .mf-v { font-size: 19px; font-weight: 800; line-height: 1.15; }
+    .mf-w { color: #34d399; }
+    .mf-d { color: #e2e8f0; }
+    .mf-l { color: #fb7185; }
+
+    .mf-ratio {
+      height: 4px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      display: flex;
+      overflow: hidden;
+    }
+    .mf-seg { height: 100%; transition: width 0.55s ease; }
+    .mf-bw { background: #34d399; }
+    .mf-bd { background: #cbd5e1; }
+    .mf-bl { background: #fb7185; }
+
+    .mf-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+    .mf-goal {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      color: #dbe4f0;
+    }
+    .mf-goal-top { display: flex; justify-content: space-between; gap: 6px; }
+    .mf-foot { font-size: 9px; color: #94a3b8; text-align: right; }
+
+    .mfrost-sb .cs-dot { box-shadow: none; width: 10px; height: 10px; }
+    .mfrost-sb .cs-dot-win { background: #34d399; color: #052216; }
+    .mfrost-sb .cs-dot-draw { background: #cbd5e1; color: #0f172a; }
+    .mfrost-sb .cs-dot-loss { background: #fb7185; color: #2b0610; }
+
+    .mfrost-sb .cs-tc-row { flex-direction: column; align-items: stretch; gap: 5px; }
+    .mfrost-sb .cs-tc-pill,
+    .mfrost-sb .cs-acc-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      color: #f8fafc;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .mfrost-sb .cs-tc-pill.is-active,
+    .mfrost-sb .cs-acc-pill.is-active {
+      border-color: rgba(147, 197, 253, 0.6);
+      background: rgba(147, 197, 253, 0.14);
+      box-shadow: none;
+    }
+    .mfrost-sb.cs-mode-separate .cs-tc-pill {
+      flex: 0 0 auto;
+      min-width: 0;
+      width: 100%;
+      padding: 8px 10px;
+    }
+    .mfrost-sb .cs-tc-rtg { color: #93c5fd; }
+    .mfrost-sb .cs-tc-live-dot { background: #34d399; box-shadow: none; }
+    .mfrost-sb .cs-tc-ratio { background: rgba(255, 255, 255, 0.12); height: 3px; }
+    .mfrost-sb .cs-tc-bar-w { background: #34d399; }
+    .mfrost-sb .cs-tc-bar-d { background: #cbd5e1; }
+    .mfrost-sb .cs-tc-bar-l { background: #fb7185; }
+    .mfrost-sb .cs-goal-track { background: rgba(255, 255, 255, 0.12); height: 5px; }
+    .mfrost-sb .cs-goal-fill { background: linear-gradient(90deg, #93c5fd, #34d399); }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="mfrost-sb" data-cs-root>
+      <div class="mf-hdr" data-cs-section="header">
+        <span class="mf-acc"><span class="mf-title-badge cs-hidden" data-cs="account-title"></span><span data-cs="account-name">Session</span></span>
+        <span class="mf-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="mf-hero">
+        <div>
+          <span class="mf-k">Live Rating</span>
+          <div id="rating" class="mf-elo cs-num" data-cs="rating">----</div>
+        </div>
+        <span id="rating-change" class="mf-chg cs-num" data-cs="rating-change"></span>
+      </div>
+
+      <div class="mf-wdl">
+        <div class="mf-cell"><span class="mf-k">Win</span><div id="wins" class="mf-v mf-w cs-num" data-cs="wins">0</div></div>
+        <div class="mf-cell"><span class="mf-k">Draw</span><div id="draws" class="mf-v mf-d cs-num" data-cs="draws">0</div></div>
+        <div class="mf-cell"><span class="mf-k">Loss</span><div id="losses" class="mf-v mf-l cs-num" data-cs="losses">0</div></div>
+      </div>
+
+      <div class="mf-ratio">
+        <div id="bar-win" class="mf-seg mf-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="mf-seg mf-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="mf-seg mf-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="mf-meta" data-cs-group>
+        <span data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+        <span data-cs-section="accuracy">AC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+      </div>
+
+      <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="mf-goal" data-cs-section="goal">
+        <div class="mf-goal-top">
+          <span data-cs="goal-title">Goal</span>
+          <span class="cs-num" data-cs="goal-numbers">---- / 2000</span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="mf-foot" data-cs-section="updated">
+        Synced <span id="updated" class="cs-num" data-cs="updated">--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

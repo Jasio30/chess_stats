@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Kyoto Matcha Ceremony</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .matcha-card {
+      --cs-win: #4b6b43;
+      --cs-draw: #706253;
+      --cs-loss: #9e4738;
+      --cs-rating: #3c5436;
+
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      background: linear-gradient(160deg, #f5f0e6 0%, #ebe4d5 100%);
+      color: #362e26;
+      border: 2px solid #5a4434;
+      border-top: 6px solid #4b6b43;
+      border-radius: 12px;
+      padding: 14px 18px;
+      min-width: 396px;
+      max-width: 458px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 12px 30px rgba(48, 36, 24, 0.22);
+    }
+    .matcha-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(90, 68, 52, 0.24);
+    }
+    .matcha-ident {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .matcha-title-badge {
+      background: #4b6b43;
+      color: #f5f0e6;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .matcha-name {
+      font-family: 'Shippori Mincho', Georgia, serif;
+      font-size: 20px;
+      font-weight: 800;
+      color: #2f3e2a;
+    }
+    .matcha-tc {
+      background: #dfe6d8;
+      border: 1px solid #96ab8c;
+      color: #364e30;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.8px;
+    }
+    .matcha-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.38fr;
+      gap: 8px;
+    }
+    .matcha-tile {
+      background: rgba(255, 252, 245, 0.72);
+      border: 1px solid rgba(90, 68, 52, 0.22);
+      border-radius: 8px;
+      padding: 7px 6px;
+      text-align: center;
+    }
+    .matcha-tile.is-matcha {
+      background: #4b6b43;
+      color: #f5f0e6;
+      border-color: #3c5436;
+    }
+    .matcha-lbl {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #706253;
+    }
+    .matcha-tile.is-matcha .matcha-lbl { color: #dbe7d5; }
+    .matcha-val {
+      font-family: 'Shippori Mincho', Georgia, serif;
+      font-size: 25px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+    .matcha-w { color: #4b6b43; }
+    .matcha-d { color: #5a4e42; }
+    .matcha-l { color: #9e4738; }
+    .matcha-r { color: #f5f0e6; }
+    .matcha-chg {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      margin-left: 3px;
+      padding: 0 4px;
+      border-radius: 3px;
+      background: #2f3e2a;
+    }
+    .matcha-chg:empty { display: none; }
+    .matcha-chg.cs-pos { color: #bbf7d0; }
+    .matcha-chg.cs-neg { color: #fecaca; }
+    .matcha-chg.cs-neu { color: #e7e5e4; }
+
+    .matcha-ratio {
+      height: 5px;
+      width: 100%;
+      background: #dcd4c3;
+      border-radius: 999px;
+      display: flex;
+      overflow: hidden;
+    }
+    .matcha-seg { height: 100%; transition: width 0.55s ease; }
+    .matcha-bw { background: #4b6b43; }
+    .matcha-bd { background: #a89985; }
+    .matcha-bl { background: #9e4738; }
+
+    .matcha-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #4f4235;
+    }
+    .matcha-streak {
+      background: #dfe6d8;
+      border: 1px solid #96ab8c;
+      color: #2f4529;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .matcha-goal {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #362e26;
+    }
+    .matcha-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .matcha-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-size: 9.5px;
+      color: #706253;
+      border-top: 1px solid rgba(90, 68, 52, 0.22);
+      padding-top: 5px;
+    }
+
+    .matcha-card .cs-dot { box-shadow: none; }
+    .matcha-card .cs-dot-win { background: #4b6b43; color: #f5f0e6; }
+    .matcha-card .cs-dot-draw { background: #cfc5b4; color: #362e26; }
+    .matcha-card .cs-dot-loss { background: #9e4738; color: #f5f0e6; }
+
+    .matcha-card .cs-tc-pill,
+    .matcha-card .cs-acc-pill {
+      background: rgba(255, 252, 245, 0.72);
+      border: 1px solid rgba(90, 68, 52, 0.26);
+      border-radius: 8px;
+      color: #362e26;
+    }
+    .matcha-card .cs-tc-pill.is-active,
+    .matcha-card .cs-acc-pill.is-active {
+      border-color: #4b6b43;
+      background: #dfe6d8;
+      box-shadow: none;
+    }
+    .matcha-card .cs-tc-rtg { font-family: 'Shippori Mincho', Georgia, serif; color: #2f3e2a; }
+    .matcha-card .cs-tc-live-dot { background: #4b6b43; box-shadow: none; }
+    .matcha-card .cs-tc-ratio { background: #dcd4c3; height: 4px; }
+    .matcha-card .cs-tc-bar-w { background: #4b6b43; }
+    .matcha-card .cs-tc-bar-d { background: #a89985; }
+    .matcha-card .cs-tc-bar-l { background: #9e4738; }
+    .matcha-card .cs-goal-track {
+      background: #dcd4c3;
+      height: 6px;
+    }
+    .matcha-card .cs-goal-fill {
+      background: linear-gradient(90deg, #6b8e5e, #4b6b43);
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="matcha-card" data-cs-root>
+      <div class="matcha-hdr" data-cs-section="header">
+        <div class="matcha-ident">
+          <span class="matcha-title-badge cs-hidden" data-cs="account-title"></span>
+          <span class="matcha-name" data-cs="account-name">Kyoto Matcha</span>
+        </div>
+        <span class="matcha-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="matcha-grid">
+        <div class="matcha-tile">
+          <span class="matcha-lbl">Wins</span>
+          <div id="wins" class="matcha-val matcha-w cs-num" data-cs="wins">0</div>
+        </div>
+        <div class="matcha-tile">
+          <span class="matcha-lbl">Draws</span>
+          <div id="draws" class="matcha-val matcha-d cs-num" data-cs="draws">0</div>
+        </div>
+        <div class="matcha-tile">
+          <span class="matcha-lbl">Losses</span>
+          <div id="losses" class="matcha-val matcha-l cs-num" data-cs="losses">0</div>
+        </div>
+        <div class="matcha-tile is-matcha">
+          <span class="matcha-lbl">Rating</span>
+          <div class="matcha-val matcha-r">
+            <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="matcha-chg cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="matcha-ratio">
+        <div id="bar-win" class="matcha-seg matcha-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="matcha-seg matcha-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="matcha-seg matcha-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="matcha-meta" data-cs-group>
+        <span class="matcha-streak" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+        <span data-cs-section="accuracy">ACC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="matcha-goal" data-cs-section="goal">
+        <div class="matcha-goal-top">
+          <span data-cs="goal-title">Tea Room Goal</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-remaining"></span></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="matcha-foot" data-cs-section="updated">
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

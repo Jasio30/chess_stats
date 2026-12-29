@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Multi-TC Command Banner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .cmd-banner {
+      --cs-win: #34d399;
+      --cs-draw: #cbd5e1;
+      --cs-loss: #fb7185;
+      --cs-rating: #38bdf8;
+
+      font-family: 'Rajdhani', sans-serif;
+      background: linear-gradient(95deg, rgba(12, 16, 24, 0.95) 0%, rgba(18, 24, 38, 0.94) 100%);
+      color: #f8fafc;
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      border-top: 2.5px solid #38bdf8;
+      border-radius: 10px;
+      padding: 10px 16px;
+      min-width: 540px;
+      max-width: 680px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 7px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    }
+    .cmd-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .cmd-ident {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .cmd-title-badge {
+      background: #38bdf8;
+      color: #081220;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+    .cmd-name { font-size: 20px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; }
+    .cmd-tc {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      color: #7dd3fc;
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+    .cmd-scores {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .cmd-w { color: #34d399; }
+    .cmd-d { color: #cbd5e1; }
+    .cmd-l { color: #fb7185; }
+    .cmd-elo {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 6px;
+      padding: 2px 9px;
+      color: #38bdf8;
+      font-size: 17px;
+    }
+    .cmd-chg { font-size: 11.5px; margin-left: 4px; }
+    .cmd-chg:empty { display: none; }
+
+    .cmd-ratio {
+      height: 4px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      display: flex;
+      overflow: hidden;
+    }
+    .cmd-seg { height: 100%; transition: width 0.5s ease; }
+    .cmd-bw { background: #34d399; }
+    .cmd-bd { background: #94a3b8; }
+    .cmd-bl { background: #fb7185; }
+
+    .cmd-lower {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 9px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: #cbd5e1;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      padding-top: 6px;
+    }
+    .cmd-chip {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 4px;
+      padding: 1px 6px;
+      color: #e2e8f0;
+    }
+    .cmd-goal { display: inline-flex; align-items: center; gap: 6px; }
+    .cmd-banner .cs-goal-track {
+      width: 90px;
+      flex-shrink: 0;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .cmd-banner .cs-goal-fill {
+      background: linear-gradient(90deg, #38bdf8, #34d399);
+    }
+
+    .cmd-banner .cs-dot { border-radius: 3px; box-shadow: none; }
+    .cmd-banner .cs-dot-win { background: #34d399; color: #052216; }
+    .cmd-banner .cs-dot-draw { background: #64748b; color: #f8fafc; }
+    .cmd-banner .cs-dot-loss { background: #fb7185; color: #2b0610; }
+
+    .cmd-banner .cs-tc-pill,
+    .cmd-banner .cs-acc-pill {
+      font-family: 'JetBrains Mono', monospace;
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-left: 2.5px solid #38bdf8;
+      border-radius: 5px;
+      color: #f8fafc;
+    }
+    .cmd-banner .cs-tc-pill.is-active,
+    .cmd-banner .cs-acc-pill.is-active {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.16);
+      box-shadow: none;
+    }
+    .cmd-banner .cs-tc-rtg { color: #38bdf8; }
+    .cmd-banner .cs-tc-live-dot { background: #34d399; box-shadow: 0 0 6px #34d399; }
+    .cmd-banner .cs-tc-ratio { background: rgba(255, 255, 255, 0.14); height: 4px; }
+    .cmd-banner .cs-tc-bar-w { background: #34d399; }
+    .cmd-banner .cs-tc-bar-d { background: #94a3b8; }
+    .cmd-banner .cs-tc-bar-l { background: #fb7185; }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="cmd-banner" data-cs-root>
+      <div class="cmd-top">
+        <div class="cmd-ident" data-cs-section="header">
+          <span class="cmd-title-badge cs-hidden" data-cs="account-title"></span>
+          <span class="cmd-name" data-cs="account-name">Command Center</span>
+          <span class="cmd-tc" data-cs="active-tc">BLITZ</span>
+        </div>
+        <div class="cmd-scores cs-num">
+          <span class="cmd-w"><span id="wins" data-cs="wins">0</span>W</span>
+          <span class="cmd-d"><span id="draws" data-cs="draws">0</span>D</span>
+          <span class="cmd-l"><span id="losses" data-cs="losses">0</span>L</span>
+          <span class="cmd-elo"><span id="rating" data-cs="rating">----</span><span id="rating-change" class="cmd-chg" data-cs="rating-change"></span></span>
+        </div>
+      </div>
+
+      <div class="cmd-ratio">
+        <div id="bar-win" class="cmd-seg cmd-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="cmd-seg cmd-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="cmd-seg cmd-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="cmd-lower" data-cs-group>
+        <span data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span class="cmd-chip">PEAK <strong style="color:#7dd3fc;" data-cs="peak-rating">----</strong></span>
+        <span class="cmd-chip">TPR <strong style="color:#fde68a;" data-cs="perf-rating">----</strong></span>
+        <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+        <span data-cs-section="accuracy">AC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+        <div class="cmd-goal" data-cs-section="goal">
+          <span data-cs="goal-title">Goal</span>
+          <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+          <span class="cs-num" data-cs="goal-numbers">---- / 2000</span>
+        </div>
+        <span id="updated" class="cs-num" data-cs-section="updated" data-cs="updated" style="opacity:0.7;">--:--</span>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Catppuccin Mocha IDE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .mocha-ide {
+      --cs-win: #a6e3a1;
+      --cs-draw: #cdd6f4;
+      --cs-loss: #f38ba8;
+      --cs-rating: #89b4fa;
+
+      font-family: 'JetBrains Mono', monospace;
+      background: #1e1e2e;
+      color: #cdd6f4;
+      border: 1px solid #45475a;
+      border-radius: 12px;
+      min-width: 404px;
+      max-width: 468px;
+      overflow: hidden;
+      display: inline-flex;
+      flex-direction: column;
+      box-shadow: 0 14px 36px rgba(10, 10, 18, 0.72);
+    }
+    .mocha-tabbar {
+      background: #181825;
+      border-bottom: 1px solid #313244;
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .mocha-lights {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .mocha-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .mocha-dot.r { background: #f38ba8; }
+    .mocha-dot.y { background: #f9e2af; }
+    .mocha-dot.g { background: #a6e3a1; }
+    .mocha-tab {
+      background: #1e1e2e;
+      border: 1px solid #313244;
+      border-top: 2px solid #cba6f7;
+      border-radius: 6px 6px 0 0;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #cdd6f4;
+    }
+    .mocha-title-badge {
+      background: #f9e2af;
+      color: #11111b;
+      font-size: 9px;
+      padding: 0 4px;
+      border-radius: 3px;
+    }
+    .mocha-tc {
+      color: #cba6f7;
+      font-size: 10px;
+      font-weight: 700;
+      background: #313244;
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+    .mocha-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .mocha-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.4fr;
+      gap: 7px;
+    }
+    .mocha-cell {
+      background: #313244;
+      border: 1px solid #45475a;
+      border-radius: 8px;
+      padding: 7px 6px;
+      text-align: center;
+    }
+    .mocha-lbl {
+      display: block;
+      font-size: 9px;
+      color: #a6adc8;
+    }
+    .mocha-val {
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+    .mocha-w { color: #a6e3a1; }
+    .mocha-d { color: #cdd6f4; }
+    .mocha-l { color: #f38ba8; }
+    .mocha-r { color: #89b4fa; }
+    .mocha-chg {
+      font-size: 10.5px;
+      margin-left: 3px;
+    }
+    .mocha-chg:empty { display: none; }
+
+    .mocha-ratio {
+      height: 5px;
+      width: 100%;
+      background: #11111b;
+      border-radius: 999px;
+      display: flex;
+      overflow: hidden;
+    }
+    .mocha-seg { height: 100%; transition: width 0.5s ease; }
+    .mocha-bw { background: #a6e3a1; }
+    .mocha-bd { background: #7f849c; }
+    .mocha-bl { background: #f38ba8; }
+
+    .mocha-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 7px;
+      font-size: 10px;
+      color: #bac2de;
+    }
+    .mocha-streak {
+      background: #313244;
+      border: 1px solid #cba6f7;
+      color: #cba6f7;
+      padding: 1px 7px;
+      border-radius: 5px;
+    }
+    .mocha-goal {
+      background: #181825;
+      border: 1px solid #313244;
+      border-radius: 8px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 10px;
+    }
+    .mocha-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: #cdd6f4;
+    }
+    .mocha-foot {
+      background: #11111b;
+      border-top: 1px solid #313244;
+      padding: 4px 12px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-size: 9.5px;
+      color: #89b4fa;
+    }
+
+    .mocha-ide .cs-dot { border-radius: 4px; box-shadow: none; }
+    .mocha-ide .cs-dot-win { background: #a6e3a1; color: #11111b; }
+    .mocha-ide .cs-dot-draw { background: #6c7086; color: #cdd6f4; }
+    .mocha-ide .cs-dot-loss { background: #f38ba8; color: #11111b; }
+
+    .mocha-ide .cs-tc-pill,
+    .mocha-ide .cs-acc-pill {
+      background: #181825;
+      border: 1px solid #313244;
+      border-radius: 7px;
+      color: #cdd6f4;
+    }
+    .mocha-ide .cs-tc-pill.is-active,
+    .mocha-ide .cs-acc-pill.is-active {
+      border-color: #cba6f7;
+      background: rgba(203, 166, 247, 0.14);
+      box-shadow: none;
+    }
+    .mocha-ide .cs-tc-name { color: #cba6f7; opacity: 1; }
+    .mocha-ide .cs-tc-rtg { color: #89b4fa; }
+    .mocha-ide .cs-tc-live-dot { background: #a6e3a1; box-shadow: 0 0 6px #a6e3a1; }
+    .mocha-ide .cs-tc-ratio { background: #11111b; height: 4px; }
+    .mocha-ide .cs-tc-bar-w { background: #a6e3a1; }
+    .mocha-ide .cs-tc-bar-d { background: #7f849c; }
+    .mocha-ide .cs-tc-bar-l { background: #f38ba8; }
+    .mocha-ide .cs-goal-track {
+      background: #313244;
+      height: 6px;
+    }
+    .mocha-ide .cs-goal-fill {
+      background: linear-gradient(90deg, #89b4fa, #cba6f7, #a6e3a1);
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="mocha-ide" data-cs-root>
+      <div class="mocha-tabbar" data-cs-section="header">
+        <span class="mocha-lights" aria-hidden="true">
+          <span class="mocha-dot r"></span>
+          <span class="mocha-dot y"></span>
+          <span class="mocha-dot g"></span>
+        </span>
+        <span class="mocha-tab">
+          <span class="mocha-title-badge cs-hidden" data-cs="account-title"></span>
+          <span data-cs="account-name">session.pgn</span>
+        </span>
+        <span class="mocha-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="mocha-body">
+        <div class="mocha-grid">
+          <div class="mocha-cell">
+            <span class="mocha-lbl">wins</span>
+            <div id="wins" class="mocha-val mocha-w cs-num" data-cs="wins">0</div>
+          </div>
+          <div class="mocha-cell">
+            <span class="mocha-lbl">draws</span>
+            <div id="draws" class="mocha-val mocha-d cs-num" data-cs="draws">0</div>
+          </div>
+          <div class="mocha-cell">
+            <span class="mocha-lbl">losses</span>
+            <div id="losses" class="mocha-val mocha-l cs-num" data-cs="losses">0</div>
+          </div>
+          <div class="mocha-cell">
+            <span class="mocha-lbl">elo</span>
+            <div class="mocha-val mocha-r">
+              <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="mocha-chg cs-num" data-cs="rating-change"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mocha-ratio">
+          <div id="bar-win" class="mocha-seg mocha-bw" data-cs="ratio-win"></div>
+          <div id="bar-draw" class="mocha-seg mocha-bd" data-cs="ratio-draw"></div>
+          <div id="bar-loss" class="mocha-seg mocha-bl" data-cs="ratio-loss"></div>
+        </div>
+
+        <div class="mocha-meta" data-cs-group>
+          <span class="mocha-streak" data-cs-section="streak" data-cs="streak">No Streak</span>
+          <span data-cs-section="winrate">wr:<span style="color:#a6e3a1;" class="cs-num" data-cs="winrate">0%</span></span>
+          <span data-cs-section="accuracy">acc:<span style="color:#f9e2af;" class="cs-num" data-cs="accuracy">--</span></span>
+          <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+        </div>
+
+        <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+        <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+        <div class="mocha-goal" data-cs-section="goal">
+          <div class="mocha-goal-top">
+            <span style="color:#cba6f7;" data-cs="goal-title">target</span>
+            <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-pct">0%</span></span>
+          </div>
+          <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="mocha-foot" data-cs-section="updated">
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

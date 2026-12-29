@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Soviet 1960 Wallboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=IBM+Plex+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .soviet-board {
+      --cs-win: #1d6a3c;
+      --cs-draw: #4a4d47;
+      --cs-loss: #b91c1c;
+      --cs-rating: #1d221e;
+
+      font-family: 'Oswald', sans-serif;
+      background: linear-gradient(170deg, #353b35 0%, #262b27 100%);
+      border: 3px solid #1a1e1b;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(239, 230, 208, 0.14);
+      border-radius: 4px;
+      padding: 12px 14px;
+      color: #efe6d0;
+      min-width: 404px;
+      max-width: 468px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .soviet-banner {
+      background: #b91c1c;
+      color: #efe6d0;
+      border: 2px solid #181a18;
+      padding: 5px 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+    }
+    .soviet-ident {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .soviet-title-badge {
+      background: #efe6d0;
+      color: #b91c1c;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+    }
+    .soviet-name {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .soviet-tc {
+      background: #1c1f1c;
+      color: #efe6d0;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      letter-spacing: 1px;
+    }
+    .soviet-plaques {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.38fr;
+      gap: 7px;
+    }
+    .soviet-plaque {
+      background: linear-gradient(180deg, #f3ecda 0%, #e4d9be 100%);
+      color: #1f2420;
+      border: 2px solid #171a18;
+      box-shadow: 0 2px 0 #141715, inset 0 1px 0 #ffffff;
+      padding: 6px 5px;
+      text-align: center;
+      position: relative;
+    }
+    .soviet-plaque::before {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 50%;
+      width: 14px;
+      height: 2px;
+      margin-left: -7px;
+      background: rgba(31, 36, 32, 0.25);
+    }
+    .soviet-lbl {
+      display: block;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #4f544e;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+    .soviet-val {
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.05;
+    }
+    .soviet-w { color: #1d6a3c; }
+    .soviet-d { color: #3d403b; }
+    .soviet-l { color: #b91c1c; }
+    .soviet-r { color: #171a18; }
+    .soviet-chg {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 3px;
+    }
+    .soviet-chg:empty { display: none; }
+
+    .soviet-ratio {
+      height: 6px;
+      width: 100%;
+      background: #1b1e1b;
+      border: 1px solid #4d544d;
+      display: flex;
+      overflow: hidden;
+    }
+    .soviet-seg { height: 100%; transition: width 0.45s ease; }
+    .soviet-bw { background: #3da35d; }
+    .soviet-bd { background: #c5bea9; }
+    .soviet-bl { background: #c92a2a; }
+
+    .soviet-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #efe6d0;
+      text-transform: uppercase;
+    }
+    .soviet-streak {
+      background: #efe6d0;
+      color: #1f2420;
+      padding: 1px 8px;
+      border: 1px solid #171a18;
+    }
+    .soviet-goal {
+      background: #202421;
+      border: 1px solid #4c524c;
+      padding: 6px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .soviet-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .soviet-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9.5px;
+      color: #c7bfa8;
+      letter-spacing: 0.9px;
+      border-top: 1px solid #464d46;
+      padding-top: 5px;
+    }
+
+    .soviet-board .cs-dot { border-radius: 0; border: 1px solid #171a18; box-shadow: none; }
+    .soviet-board .cs-dot-win { background: #3da35d; color: #0e1e12; }
+    .soviet-board .cs-dot-draw { background: #efe6d0; color: #1f2420; }
+    .soviet-board .cs-dot-loss { background: #b91c1c; color: #efe6d0; }
+
+    .soviet-board .cs-tc-pill,
+    .soviet-board .cs-acc-pill {
+      font-family: 'IBM Plex Mono', monospace;
+      background: #efe6d0;
+      border: 2px solid #171a18;
+      border-radius: 0;
+      color: #1f2420;
+      box-shadow: none;
+    }
+    .soviet-board .cs-tc-pill.is-active,
+    .soviet-board .cs-acc-pill.is-active {
+      border-color: #b91c1c;
+      background: #f8f1e0;
+      box-shadow: inset 0 0 0 1px #b91c1c;
+    }
+    .soviet-board .cs-tc-live-dot { background: #b91c1c; border-radius: 0; box-shadow: none; }
+    .soviet-board .cs-tc-ratio { background: #c5bea9; border-radius: 0; height: 5px; }
+    .soviet-board .cs-tc-bar-w { background: #1d6a3c; }
+    .soviet-board .cs-tc-bar-d { background: #5a5d56; }
+    .soviet-board .cs-tc-bar-l { background: #b91c1c; }
+    .soviet-board .cs-goal-track {
+      background: #141715;
+      border: 1px solid #596059;
+      border-radius: 0;
+      height: 7px;
+    }
+    .soviet-board .cs-goal-fill {
+      background: #b91c1c;
+      border-radius: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="soviet-board" data-cs-root>
+      <div class="soviet-banner" data-cs-section="header">
+        <div class="soviet-ident">
+          <span class="soviet-title-badge cs-hidden" data-cs="account-title"></span>
+          <span class="soviet-name" data-cs="account-name">MOSCOW 1960</span>
+        </div>
+        <span class="soviet-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="soviet-plaques">
+        <div class="soviet-plaque">
+          <span class="soviet-lbl">WIN</span>
+          <div id="wins" class="soviet-val soviet-w cs-num" data-cs="wins">0</div>
+        </div>
+        <div class="soviet-plaque">
+          <span class="soviet-lbl">DRW</span>
+          <div id="draws" class="soviet-val soviet-d cs-num" data-cs="draws">0</div>
+        </div>
+        <div class="soviet-plaque">
+          <span class="soviet-lbl">LSS</span>
+          <div id="losses" class="soviet-val soviet-l cs-num" data-cs="losses">0</div>
+        </div>
+        <div class="soviet-plaque">
+          <span class="soviet-lbl">ELO</span>
+          <div class="soviet-val soviet-r">
+            <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="soviet-chg cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="soviet-ratio">
+        <div id="bar-win" class="soviet-seg soviet-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="soviet-seg soviet-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="soviet-seg soviet-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="soviet-meta" data-cs-group>
+        <span class="soviet-streak" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+        <span data-cs-section="accuracy">ACC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="soviet-goal" data-cs-section="goal">
+        <div class="soviet-goal-top">
+          <span data-cs="goal-title">MATCH TARGET</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-remaining"></span></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="soviet-foot" data-cs-section="updated">
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Frosted Glass Mini Bar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .fmini-bar {
+      --cs-win: #34d399;
+      --cs-draw: #cbd5e1;
+      --cs-loss: #fb7185;
+      --cs-rating: #60a5fa;
+
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: rgba(18, 22, 32, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      padding: 9px 15px;
+      min-width: 520px;
+      max-width: 646px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    .fmini-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .fmini-ident { display: flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 700; }
+    .fmini-title-badge {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 9.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .fmini-tc {
+      background: rgba(96, 165, 250, 0.18);
+      color: #bfdbfe;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .fmini-scores {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .fmini-w { color: #34d399; }
+    .fmini-d { color: #cbd5e1; }
+    .fmini-l { color: #fb7185; }
+    .fmini-r { color: #60a5fa; }
+    .fmini-chg { font-size: 12px; margin-left: 3px; }
+    .fmini-chg:empty { display: none; }
+
+    .fmini-ratio {
+      height: 4px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      display: flex;
+      overflow: hidden;
+    }
+    .fmini-seg { height: 100%; transition: width 0.55s ease; }
+    .fmini-bw { background: #34d399; }
+    .fmini-bd { background: #cbd5e1; }
+    .fmini-bl { background: #fb7185; }
+
+    .fmini-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 9px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #dbe4f0;
+    }
+    .fmini-goal { display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; }
+    .fmini-bar .cs-goal-track {
+      width: 84px;
+      flex-shrink: 0;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+    .fmini-bar .cs-goal-fill {
+      background: linear-gradient(90deg, #60a5fa, #34d399);
+    }
+
+    .fmini-bar .cs-dot { box-shadow: none; width: 10px; height: 10px; }
+    .fmini-bar .cs-dot-win { background: #34d399; color: #052216; }
+    .fmini-bar .cs-dot-draw { background: #cbd5e1; color: #0f172a; }
+    .fmini-bar .cs-dot-loss { background: #fb7185; color: #2b0610; }
+
+    .fmini-bar .cs-tc-pill,
+    .fmini-bar .cs-acc-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      color: #f8fafc;
+    }
+    .fmini-bar .cs-tc-pill.is-active,
+    .fmini-bar .cs-acc-pill.is-active {
+      border-color: rgba(96, 165, 250, 0.65);
+      background: rgba(96, 165, 250, 0.18);
+      box-shadow: none;
+    }
+    .fmini-bar .cs-tc-rtg { color: #93c5fd; }
+    .fmini-bar .cs-tc-live-dot { background: #34d399; box-shadow: none; }
+    .fmini-bar .cs-tc-ratio { background: rgba(255, 255, 255, 0.15); height: 3px; }
+    .fmini-bar .cs-tc-bar-w { background: #34d399; }
+    .fmini-bar .cs-tc-bar-d { background: #cbd5e1; }
+    .fmini-bar .cs-tc-bar-l { background: #fb7185; }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="fmini-bar" data-cs-root>
+      <div class="fmini-top">
+        <div class="fmini-ident" data-cs-section="header">
+          <span class="fmini-title-badge cs-hidden" data-cs="account-title"></span>
+          <span data-cs="account-name">Session</span>
+          <span class="fmini-tc" data-cs="active-tc">BLITZ</span>
+        </div>
+        <div class="fmini-scores cs-num">
+          <span class="fmini-w"><span id="wins" data-cs="wins">0</span>W</span>
+          <span class="fmini-d"><span id="draws" data-cs="draws">0</span>D</span>
+          <span class="fmini-l"><span id="losses" data-cs="losses">0</span>L</span>
+          <span style="opacity:0.3;">·</span>
+          <span><span id="rating" class="fmini-r" data-cs="rating">----</span><span id="rating-change" class="fmini-chg" data-cs="rating-change"></span></span>
+        </div>
+      </div>
+
+      <div class="fmini-ratio">
+        <div id="bar-win" class="fmini-seg fmini-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="fmini-seg fmini-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="fmini-seg fmini-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="fmini-meta" data-cs-group>
+        <span data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+        <span data-cs-section="accuracy">ACC <span class="cs-num" data-cs="accuracy">--</span></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+        <div class="fmini-goal" data-cs-section="goal">
+          <span data-cs="goal-title">Goal</span>
+          <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+          <span class="cs-num" data-cs="goal-numbers">---- / 2000</span>
+        </div>
+        <span id="updated" class="cs-num" data-cs-section="updated" data-cs="updated" style="opacity:0.7;">--:--</span>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+    </div>
+  </div>
+</body>
+</html>

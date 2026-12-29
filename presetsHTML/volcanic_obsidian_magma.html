@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Volcanic Magma Forge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .magma-card {
+      --cs-win: #fbbf24;
+      --cs-draw: #d6c5bc;
+      --cs-loss: #ff5a1f;
+      --cs-rating: #ff9f43;
+
+      font-family: 'Chakra Petch', 'Outfit', sans-serif;
+      background:
+        radial-gradient(ellipse at 50% 110%, rgba(255, 90, 31, 0.28) 0%, transparent 56%),
+        linear-gradient(165deg, #1a1412 0%, #120e0d 65%, #0c0807 100%);
+      color: #f8ece4;
+      border: 1.5px solid #4a2d21;
+      border-bottom: 3px solid #ff5a1f;
+      border-radius: 10px;
+      padding: 14px 18px;
+      min-width: 398px;
+      max-width: 460px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78), 0 4px 18px rgba(255, 90, 31, 0.16);
+    }
+    .magma-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 90, 31, 0.42);
+    }
+    .magma-ident {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .magma-title-badge {
+      background: linear-gradient(135deg, #ff5a1f, #fbbf24);
+      color: #120e0d;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+    .magma-name {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #ffe8d6;
+    }
+    .magma-tc {
+      background: rgba(255, 90, 31, 0.16);
+      border: 1px solid #ff5a1f;
+      color: #fbbf24;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      letter-spacing: 0.9px;
+    }
+    .magma-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.4fr;
+      gap: 7px;
+    }
+    .magma-tile {
+      background: #1c1614;
+      border: 1px solid #3f2920;
+      border-top: 2px solid #5a3829;
+      border-radius: 5px;
+      padding: 7px 6px;
+      text-align: center;
+    }
+    .magma-tile.is-elo {
+      border-color: #ff5a1f;
+      border-top-color: #fbbf24;
+      background: rgba(255, 90, 31, 0.12);
+    }
+    .magma-lbl {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: #c2a596;
+    }
+    .magma-val {
+      font-family: 'Outfit', sans-serif;
+      font-size: 25px;
+      font-weight: 800;
+      line-height: 1.08;
+      margin-top: 2px;
+    }
+    .magma-w { color: #fbbf24; }
+    .magma-d { color: #e2d4cc; }
+    .magma-l { color: #ff5a1f; }
+    .magma-r { color: #ffcf70; text-shadow: 0 0 10px rgba(255, 90, 31, 0.45); }
+    .magma-chg {
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 3px;
+    }
+    .magma-chg:empty { display: none; }
+
+    .magma-ratio {
+      height: 6px;
+      width: 100%;
+      background: #0b0807;
+      border: 1px solid #4a2d21;
+      border-radius: 3px;
+      display: flex;
+      overflow: hidden;
+    }
+    .magma-seg { height: 100%; transition: width 0.5s ease; }
+    .magma-bw { background: linear-gradient(90deg, #f59e0b, #fde047); }
+    .magma-bd { background: #a89990; }
+    .magma-bl { background: #dc2626; }
+
+    .magma-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #e6d3c7;
+    }
+    .magma-streak {
+      background: rgba(255, 90, 31, 0.2);
+      border: 1px solid #ff5a1f;
+      color: #fde68a;
+      padding: 1px 8px;
+      border-radius: 3px;
+    }
+    .magma-goal {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .magma-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .magma-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-size: 9.5px;
+      color: #b89888;
+      border-top: 1px solid rgba(255, 90, 31, 0.26);
+      padding-top: 5px;
+    }
+
+    .magma-card .cs-dot { border-radius: 2px; border: 1px solid #120e0d; box-shadow: none; }
+    .magma-card .cs-dot-win { background: #fbbf24; color: #1a110a; }
+    .magma-card .cs-dot-draw { background: #9a8b82; color: #120e0d; }
+    .magma-card .cs-dot-loss { background: #ff5a1f; color: #1a0803; }
+
+    .magma-card .cs-tc-pill,
+    .magma-card .cs-acc-pill {
+      background: #1a1412;
+      border: 1px solid #4a2d21;
+      border-radius: 5px;
+      color: #f8ece4;
+    }
+    .magma-card .cs-tc-pill.is-active,
+    .magma-card .cs-acc-pill.is-active {
+      border-color: #ff5a1f;
+      background: rgba(255, 90, 31, 0.16);
+      box-shadow: 0 0 8px rgba(255, 90, 31, 0.2);
+    }
+    .magma-card .cs-tc-rtg { color: #ffcf70; }
+    .magma-card .cs-tc-live-dot { background: #ff5a1f; box-shadow: 0 0 6px #ff5a1f; }
+    .magma-card .cs-tc-ratio { background: #0c0807; height: 4px; }
+    .magma-card .cs-tc-bar-w { background: #fbbf24; }
+    .magma-card .cs-tc-bar-d { background: #a89990; }
+    .magma-card .cs-tc-bar-l { background: #dc2626; }
+    .magma-card .cs-goal-track {
+      background: #0c0807;
+      border: 1px solid #4a2d21;
+      border-radius: 3px;
+      height: 7px;
+    }
+    .magma-card .cs-goal-fill {
+      background: linear-gradient(90deg, #b91c1c, #ff5a1f, #fbbf24);
+      border-radius: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="magma-card" data-cs-root>
+      <div class="magma-hdr" data-cs-section="header">
+        <div class="magma-ident">
+          <span class="magma-title-badge cs-hidden" data-cs="account-title"></span>
+          <span class="magma-name" data-cs="account-name">Magma Forge</span>
+        </div>
+        <span class="magma-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="magma-grid">
+        <div class="magma-tile">
+          <span class="magma-lbl">Win</span>
+          <div id="wins" class="magma-val magma-w cs-num" data-cs="wins">0</div>
+        </div>
+        <div class="magma-tile">
+          <span class="magma-lbl">Draw</span>
+          <div id="draws" class="magma-val magma-d cs-num" data-cs="draws">0</div>
+        </div>
+        <div class="magma-tile">
+          <span class="magma-lbl">Loss</span>
+          <div id="losses" class="magma-val magma-l cs-num" data-cs="losses">0</div>
+        </div>
+        <div class="magma-tile is-elo">
+          <span class="magma-lbl">Elo</span>
+          <div class="magma-val magma-r">
+            <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="magma-chg cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="magma-ratio">
+        <div id="bar-win" class="magma-seg magma-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="magma-seg magma-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="magma-seg magma-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="magma-meta" data-cs-group>
+        <span class="magma-streak" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+        <span data-cs-section="accuracy">ACC <span class="cs-num" data-cs="accuracy">--</span></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="magma-goal" data-cs-section="goal">
+        <div class="magma-goal-top">
+          <span data-cs="goal-title">Forge Milestone</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-remaining"></span></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="magma-foot" data-cs-section="updated">
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

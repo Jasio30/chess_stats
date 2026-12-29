@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Casino Felt Playing Card</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .felt-card {
+      --cs-win: #166534;
+      --cs-draw: #1f2937;
+      --cs-loss: #b91c1c;
+      --cs-rating: #facc15;
+
+      font-family: 'Space Grotesk', -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 50% 30%, #155537 0%, #0e3b26 68%, #092719 100%);
+      color: #f8f3e6;
+      border: 3px solid #6b4322;
+      outline: 1.5px dashed rgba(234, 179, 8, 0.65);
+      outline-offset: -8px;
+      border-radius: 18px;
+      padding: 16px 20px;
+      min-width: 400px;
+      max-width: 462px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.68), inset 0 0 28px rgba(0, 0, 0, 0.3);
+    }
+    .felt-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(250, 204, 21, 0.35);
+    }
+    .felt-ident {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .felt-title-badge {
+      background: #eab308;
+      color: #0b291a;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+    .felt-name {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 20px;
+      font-weight: 800;
+      color: #fef3c7;
+    }
+    .felt-tc {
+      background: #b91c1c;
+      color: #fef3c7;
+      border: 2px dashed #fef3c7;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      letter-spacing: 0.7px;
+    }
+    .felt-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.42fr;
+      gap: 8px;
+    }
+    .felt-tile {
+      background: #fcfaf4;
+      color: #18181b;
+      border: 1.5px solid #d6cbb5;
+      border-radius: 8px;
+      padding: 7px 5px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.32);
+    }
+    .felt-suit {
+      position: absolute;
+      top: 3px;
+      left: 5px;
+      font-size: 10px;
+      line-height: 1;
+    }
+    .felt-suit.is-red { color: #b91c1c; }
+    .felt-suit.is-blk { color: #18181b; }
+    .felt-suit.is-grn { color: #15803d; }
+    .felt-suit.is-gld { color: #b45309; }
+    .felt-lbl {
+      display: block;
+      font-size: 8.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #6b7280;
+    }
+    .felt-val {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.08;
+      margin-top: 2px;
+    }
+    .felt-w { color: #15803d; }
+    .felt-d { color: #1f2937; }
+    .felt-l { color: #b91c1c; }
+    .felt-r { color: #0b291a; }
+    .felt-chg {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      margin-left: 2px;
+    }
+    .felt-chg:empty { display: none; }
+
+    .felt-ratio {
+      height: 6px;
+      width: 100%;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      border-radius: 999px;
+      display: flex;
+      overflow: hidden;
+    }
+    .felt-seg { height: 100%; transition: width 0.55s ease; }
+    .felt-bw { background: #22c55e; }
+    .felt-bd { background: #f3ead3; }
+    .felt-bl { background: #dc2626; }
+
+    .felt-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #f3ead3;
+    }
+    .felt-chip {
+      background: #1d4ed8;
+      border: 2px dashed #f8fafc;
+      color: #f8fafc;
+      padding: 1px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+    }
+    .felt-goal {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #fef3c7;
+    }
+    .felt-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .felt-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-size: 9.5px;
+      color: #cbd5c0;
+      border-top: 1px solid rgba(250, 204, 21, 0.28);
+      padding-top: 5px;
+    }
+
+    .felt-card .cs-dot { border: 1.5px dashed #ffffff; box-shadow: none; width: 12px; height: 12px; font-size: 7px; }
+    .felt-card .cs-dot-win { background: #16a34a; color: #ffffff; }
+    .felt-card .cs-dot-draw { background: #475569; color: #ffffff; }
+    .felt-card .cs-dot-loss { background: #dc2626; color: #ffffff; }
+
+    .felt-card .cs-tc-pill,
+    .felt-card .cs-acc-pill {
+      background: #fcfaf4;
+      border: 1.5px solid #d6cbb5;
+      border-radius: 7px;
+      color: #18181b;
+    }
+    .felt-card .cs-tc-pill.is-active,
+    .felt-card .cs-acc-pill.is-active {
+      border-color: #eab308;
+      background: #fef9e7;
+      box-shadow: 0 0 0 1px #eab308;
+    }
+    .felt-card .cs-tc-rtg { font-family: 'Playfair Display', Georgia, serif; color: #0e3b26; }
+    .felt-card .cs-tc-live-dot { background: #dc2626; box-shadow: none; }
+    .felt-card .cs-tc-ratio { background: #e5decb; height: 4px; }
+    .felt-card .cs-tc-bar-w { background: #15803d; }
+    .felt-card .cs-tc-bar-d { background: #6b7280; }
+    .felt-card .cs-tc-bar-l { background: #b91c1c; }
+    .felt-card .cs-goal-track {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      height: 7px;
+    }
+    .felt-card .cs-goal-fill {
+      background: linear-gradient(90deg, #eab308, #fde047);
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="felt-card" data-cs-root>
+      <div class="felt-hdr" data-cs-section="header">
+        <div class="felt-ident">
+          <span class="felt-title-badge cs-hidden" data-cs="account-title"></span>
+          <span class="felt-name" data-cs="account-name">High Stakes</span>
+        </div>
+        <span class="felt-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <div class="felt-grid">
+        <div class="felt-tile">
+          <span class="felt-suit is-grn" aria-hidden="true">♠</span>
+          <span class="felt-lbl">Wins</span>
+          <div id="wins" class="felt-val felt-w cs-num" data-cs="wins">0</div>
+        </div>
+        <div class="felt-tile">
+          <span class="felt-suit is-blk" aria-hidden="true">♣</span>
+          <span class="felt-lbl">Draws</span>
+          <div id="draws" class="felt-val felt-d cs-num" data-cs="draws">0</div>
+        </div>
+        <div class="felt-tile">
+          <span class="felt-suit is-red" aria-hidden="true">♥</span>
+          <span class="felt-lbl">Losses</span>
+          <div id="losses" class="felt-val felt-l cs-num" data-cs="losses">0</div>
+        </div>
+        <div class="felt-tile">
+          <span class="felt-suit is-gld" aria-hidden="true">♦</span>
+          <span class="felt-lbl">Rating</span>
+          <div class="felt-val felt-r">
+            <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="felt-chg cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="felt-ratio">
+        <div id="bar-win" class="felt-seg felt-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="felt-seg felt-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="felt-seg felt-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="felt-meta" data-cs-group>
+        <span class="felt-chip" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <span class="cs-num" data-cs="winrate">0%</span></span>
+        <span data-cs-section="accuracy">ACC <span class="cs-num" data-cs="accuracy">--</span></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="felt-goal" data-cs-section="goal">
+        <div class="felt-goal-top">
+          <span data-cs="goal-title">Pot Target</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-remaining"></span></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="felt-foot" data-cs-section="updated">
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
