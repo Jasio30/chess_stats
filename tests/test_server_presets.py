@@ -49,13 +49,12 @@ NEW_54_PRESET_SLUGS: tuple[str, ...] = (
     "ivory_porcelain_serif",
     "midnight_sapphire_gold",
     "nordic_frost_glass",
-    # Broadcast & Esports (7)
+    # Broadcast & Esports (6)
     "fide_championship_lower",
     "f1_pitwall_telemetry",
     "boxing_fight_night",
     "tournament_vinyl_mat",
     "soviet_1960_wallboard",
-    "stockfish_engine_eval",
     "esports_valorant_hud",
     # Graphic & High-Contrast (6)
     "monochrome_ink_noir",
@@ -73,7 +72,7 @@ NEW_54_PRESET_SLUGS: tuple[str, ...] = (
     "nothing_dot_matrix",
     "mech_keycap_deck",
     "catppuccin_mocha_ide",
-    # Stylized & Atmospheric (8)
+    # Stylized & Atmospheric (9)
     "japanese_sumie_ink",
     "ukiyoe_great_wave",
     "aurora_borealis_night",
@@ -82,6 +81,7 @@ NEW_54_PRESET_SLUGS: tuple[str, ...] = (
     "volcanic_obsidian_magma",
     "mediterranean_azulejo",
     "matcha_kyoto_tea",
+    "egyptian_papyrus",
     # Creative & Fun (8)
     "poker_felt_balatro",
     "dnd_character_sheet",
@@ -505,10 +505,6 @@ class TestServerAndPresets(unittest.TestCase):
                 self.assertIn('data-cs="updated"', spans[0], slug)
 
         # Theme-specific feature assertions
-        eval_html = html_by_slug["stockfish_engine_eval"]
-        self.assertIn("onChessStatsUpdate", eval_html)
-        self.assertIn('data-cs="perf-rating"', eval_html)
-
         apro_html = html_by_slug["analytics_pro_dashboard"]
         for hook in ('data-cs="perf-rating"', 'data-cs="peak-rating"', 'data-cs="best-streak"'):
             self.assertIn(hook, apro_html)
@@ -520,6 +516,7 @@ class TestServerAndPresets(unittest.TestCase):
             "stained_glass_cathedral",
             "celestial_tarot_gold",
             "mediterranean_azulejo",
+            "egyptian_papyrus",
         ):
             self.assertIn("<svg", html_by_slug[svg_slug], f"{svg_slug} missing inline SVG")
 
@@ -532,7 +529,7 @@ class TestServerAndPresets(unittest.TestCase):
             )
 
         # Hot swap to new presets via POST /api/preset
-        for swap_slug in ("stockfish_engine_eval", "gameboy_dmg_lcd"):
+        for swap_slug in ("egyptian_papyrus", "gameboy_dmg_lcd"):
             req = Request(
                 self.server.base_url() + "/api/preset",
                 data=json.dumps({"preset": swap_slug}).encode("utf-8"),

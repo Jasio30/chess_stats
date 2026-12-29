@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Egyptian Papyrus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/overlay_base.css" />
+  <script src="/static/overlay_core.js" defer></script>
+  <style>
+    .papyrus-card {
+      --cs-win: #1c7c54;
+      --cs-draw: #5c442c;
+      --cs-loss: #a83226;
+      --cs-rating: #1b4978;
+
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(138, 102, 46, 0.055) 0px,
+          rgba(138, 102, 46, 0.055) 1px,
+          transparent 1px,
+          transparent 5px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          rgba(160, 120, 56, 0.048) 0px,
+          rgba(160, 120, 56, 0.048) 1px,
+          transparent 1px,
+          transparent 6px
+        ),
+        radial-gradient(ellipse at 50% 45%, rgba(255, 248, 224, 0.45) 0%, rgba(168, 125, 58, 0.16) 100%),
+        linear-gradient(160deg, #efe0ba 0%, #e7d2a2 52%, #dfc48e 100%);
+      color: #2f2214;
+      border: 2px solid #b98727;
+      outline: 1px solid rgba(185, 135, 39, 0.42);
+      outline-offset: -7px;
+      border-radius: 10px;
+      padding: 18px 20px;
+      min-width: 404px;
+      max-width: 468px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+      box-shadow:
+        0 14px 34px rgba(24, 16, 8, 0.52),
+        inset 0 0 26px rgba(133, 94, 34, 0.24);
+    }
+
+    /* Decorative Egyptian polychrome temple frieze bands */
+    .papyrus-card::before,
+    .papyrus-card::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: repeating-linear-gradient(
+        90deg,
+        #1b4978 0px 10px,
+        #b98727 10px 14px,
+        #a83226 14px 24px,
+        #b98727 24px 28px,
+        #1c7c54 28px 38px,
+        #b98727 38px 42px
+      );
+      pointer-events: none;
+    }
+    .papyrus-card::before {
+      top: 0;
+      border-bottom: 1px solid rgba(112, 78, 22, 0.45);
+    }
+    .papyrus-card::after {
+      bottom: 0;
+      border-top: 1px solid rgba(112, 78, 22, 0.45);
+    }
+
+    .papyrus-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 2px 4px 0;
+    }
+    .papyrus-ident {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .papyrus-ankh {
+      width: 20px;
+      height: 22px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 1px 0 rgba(255, 245, 214, 0.7));
+    }
+    .papyrus-title-badge {
+      background: #1b4978;
+      color: #f6e7bd;
+      border: 1px solid #b98727;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 3px;
+      letter-spacing: 0.6px;
+    }
+    .papyrus-name {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: #2f2214;
+      line-height: 1.08;
+    }
+    .papyrus-tc {
+      background: rgba(27, 73, 120, 0.1);
+      border: 1.5px solid #1b4978;
+      color: #1b4978;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .papyrus-divider {
+      width: 100%;
+      height: 12px;
+      display: block;
+    }
+
+    .papyrus-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.52fr;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .papyrus-cell {
+      background: rgba(255, 248, 226, 0.42);
+      border: 1px solid rgba(145, 108, 46, 0.38);
+      border-radius: 6px;
+      padding: 7px 5px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    /* Royal Egyptian cartouche frame for Rating */
+    .papyrus-cell.is-cartouche {
+      position: relative;
+      background: linear-gradient(180deg, rgba(255, 246, 214, 0.72), rgba(226, 194, 122, 0.46));
+      border: 2px solid #b98727;
+      border-radius: 999px;
+      padding: 7px 10px 8px;
+      box-shadow:
+        inset 0 0 0 1.5px rgba(255, 249, 226, 0.68),
+        0 2px 6px rgba(82, 56, 18, 0.16);
+    }
+    .papyrus-cell.is-cartouche::after {
+      content: "";
+      position: absolute;
+      bottom: -4px;
+      left: 22%;
+      right: 22%;
+      height: 2.5px;
+      border-radius: 999px;
+      background: #9f701d;
+    }
+    .papyrus-lbl {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: #6b4e2b;
+    }
+    .papyrus-val {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 25px;
+      font-weight: 800;
+      line-height: 1.08;
+      margin-top: 2px;
+    }
+    .papyrus-w { color: #1c7c54; }
+    .papyrus-d { color: #5c442c; }
+    .papyrus-l { color: #a83226; }
+    .papyrus-r { color: #1b4978; }
+    .papyrus-chg {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 3px;
+    }
+    .papyrus-chg:empty { display: none; }
+
+    .papyrus-ratio {
+      height: 5px;
+      width: 100%;
+      background: rgba(116, 84, 34, 0.18);
+      border: 1px solid rgba(154, 114, 42, 0.35);
+      border-radius: 999px;
+      display: flex;
+      overflow: hidden;
+    }
+    .papyrus-seg { height: 100%; transition: width 0.55s ease; }
+    .papyrus-bw { background: #1c7c54; }
+    .papyrus-bd { background: #8c6b43; }
+    .papyrus-bl { background: #a83226; }
+
+    .papyrus-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #3d2c19;
+    }
+    .papyrus-streak {
+      background: rgba(185, 135, 39, 0.16);
+      border: 1px solid #b98727;
+      color: #4b3315;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .papyrus-goal {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #3d2c19;
+    }
+    .papyrus-goal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .papyrus-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #6b4e2b;
+      border-top: 1px solid rgba(154, 114, 42, 0.35);
+      padding-top: 5px;
+    }
+
+    /* Strictly root-scoped shared widget overrides */
+    .papyrus-card .cs-dot {
+      border-radius: 0;
+      transform: rotate(45deg) scale(0.84);
+      border: 1px solid rgba(47, 34, 20, 0.4);
+      box-shadow: none;
+    }
+    .papyrus-card .cs-dot-win { background: #1c7c54; color: #f7ecd0; }
+    .papyrus-card .cs-dot-draw { background: #d5b982; color: #2f2214; }
+    .papyrus-card .cs-dot-loss { background: #a83226; color: #f7ecd0; }
+
+    .papyrus-card .cs-tc-pill,
+    .papyrus-card .cs-acc-pill {
+      background: rgba(255, 248, 224, 0.56);
+      border: 1px solid rgba(162, 119, 41, 0.48);
+      border-radius: 5px;
+      color: #2f2214;
+      box-shadow: none;
+    }
+    .papyrus-card .cs-tc-pill.is-active,
+    .papyrus-card .cs-acc-pill.is-active {
+      border-color: #1b4978;
+      background: rgba(27, 73, 120, 0.12);
+      box-shadow: none;
+    }
+    .papyrus-card.cs-mode-separate .cs-tc-pill {
+      background: rgba(255, 248, 224, 0.62);
+      border: 1.5px solid rgba(185, 135, 39, 0.6);
+      border-radius: 8px;
+      padding: 9px 11px;
+    }
+    .papyrus-card.cs-mode-separate .cs-tc-pill.is-active {
+      background: rgba(27, 73, 120, 0.12);
+      border-color: #1b4978;
+      box-shadow: inset 0 0 0 1px rgba(185, 135, 39, 0.45);
+    }
+    .papyrus-card .cs-tc-name { color: #6b4e2b; opacity: 1; }
+    .papyrus-card .cs-tc-pill.is-active .cs-tc-name { color: #1b4978; }
+    .papyrus-card .cs-tc-rtg {
+      font-family: 'Cinzel', Georgia, serif;
+      color: #1b4978;
+    }
+    .papyrus-card .cs-tc-live-dot {
+      background: #1b4978;
+      border-radius: 0;
+      transform: rotate(45deg);
+      box-shadow: none;
+    }
+    .papyrus-card .cs-tc-ratio {
+      background: rgba(116, 84, 34, 0.18);
+      border-radius: 999px;
+      height: 4px;
+    }
+    .papyrus-card .cs-tc-bar-w { background: #1c7c54; }
+    .papyrus-card .cs-tc-bar-d { background: #8c6b43; }
+    .papyrus-card .cs-tc-bar-l { background: #a83226; }
+
+    .papyrus-card .cs-goal-track {
+      background: rgba(116, 84, 34, 0.2);
+      border: 1px solid rgba(185, 135, 39, 0.48);
+      border-radius: 999px;
+      height: 6px;
+    }
+    .papyrus-card .cs-goal-fill {
+      background: linear-gradient(90deg, #1b4978, #b98727);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-stage">
+    <div class="papyrus-card" data-cs-root>
+      <div class="papyrus-hdr" data-cs-section="header">
+        <div class="papyrus-ident">
+          <svg class="papyrus-ankh" viewBox="0 0 24 28" aria-hidden="true">
+            <path d="M12 2.5C8.9 2.5 6.8 4.8 6.8 7.7C6.8 10.6 9.1 13.4 12 15.2C14.9 13.4 17.2 10.6 17.2 7.7C17.2 4.8 15.1 2.5 12 2.5ZM12 5.4C13.5 5.4 14.3 6.4 14.3 7.8C14.3 9.2 13.2 10.9 12 12.1C10.8 10.9 9.7 9.2 9.7 7.8C9.7 6.4 10.5 5.4 12 5.4Z" fill="#b98727" stroke="#5e4012" stroke-width="0.9"/>
+            <path d="M5 14.6H19V17.4H13.5V25.5H10.5V17.4H5V14.6Z" fill="#1b4978" stroke="#5e4012" stroke-width="0.8"/>
+          </svg>
+          <span class="papyrus-title-badge cs-hidden" data-cs="account-title"></span>
+          <span class="papyrus-name" data-cs="account-name">Papyrus Scroll</span>
+        </div>
+        <span class="papyrus-tc" data-cs="active-tc">BLITZ</span>
+      </div>
+
+      <svg class="papyrus-divider" viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="2" y1="7" x2="178" y2="7" stroke="#b98727" stroke-width="1.3" opacity="0.8"/>
+        <line x1="222" y1="7" x2="398" y2="7" stroke="#b98727" stroke-width="1.3" opacity="0.8"/>
+        <path d="M200 1.5L206 7L200 12.5L194 7Z" fill="#1b4978" stroke="#b98727" stroke-width="1"/>
+        <path d="M185 7L189.5 4.2L189.5 9.8Z" fill="#a83226" opacity="0.88"/>
+        <path d="M215 7L210.5 4.2L210.5 9.8Z" fill="#1c7c54" opacity="0.88"/>
+      </svg>
+
+      <div class="papyrus-grid">
+        <div class="papyrus-cell">
+          <span class="papyrus-lbl">Wins</span>
+          <div id="wins" class="papyrus-val papyrus-w cs-num" data-cs="wins">0</div>
+        </div>
+        <div class="papyrus-cell">
+          <span class="papyrus-lbl">Draws</span>
+          <div id="draws" class="papyrus-val papyrus-d cs-num" data-cs="draws">0</div>
+        </div>
+        <div class="papyrus-cell">
+          <span class="papyrus-lbl">Losses</span>
+          <div id="losses" class="papyrus-val papyrus-l cs-num" data-cs="losses">0</div>
+        </div>
+        <div class="papyrus-cell is-cartouche">
+          <span class="papyrus-lbl">Rating</span>
+          <div class="papyrus-val papyrus-r">
+            <span id="rating" class="cs-num" data-cs="rating">----</span><span id="rating-change" class="papyrus-chg cs-num" data-cs="rating-change"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="papyrus-ratio">
+        <div id="bar-win" class="papyrus-seg papyrus-bw" data-cs="ratio-win"></div>
+        <div id="bar-draw" class="papyrus-seg papyrus-bd" data-cs="ratio-draw"></div>
+        <div id="bar-loss" class="papyrus-seg papyrus-bl" data-cs="ratio-loss"></div>
+      </div>
+
+      <div class="papyrus-meta" data-cs-group>
+        <span class="papyrus-streak" data-cs-section="streak" data-cs="streak">No Streak</span>
+        <span data-cs-section="winrate">WR <strong class="cs-num" data-cs="winrate">0%</strong></span>
+        <span data-cs-section="accuracy">ACC <strong class="cs-num" data-cs="accuracy">--</strong></span>
+        <div class="cs-form" data-cs-section="form" data-cs="form"></div>
+      </div>
+
+      <div class="cs-tc-row" data-cs-section="tc" data-cs="tc-breakdown"></div>
+      <div class="cs-acc-row" data-cs-section="accounts" data-cs="accounts-breakdown"></div>
+
+      <div class="papyrus-goal" data-cs-section="goal">
+        <div class="papyrus-goal-top">
+          <span data-cs="goal-title">Royal Ascent</span>
+          <span class="cs-num"><span data-cs="goal-numbers">---- / 2000</span> · <span data-cs="goal-remaining"></span></span>
+        </div>
+        <div class="cs-goal-track"><div class="cs-goal-fill" data-cs="goal-fill"></div></div>
+      </div>
+
+      <div class="papyrus-foot" data-cs-section="updated">
+        <span id="updated" class="cs-num" data-cs="updated">--:--:--</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

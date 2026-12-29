@@ -4,6 +4,39 @@
 
 A local OBS Browser Source overlay server and Web Studio for tracking live [Chess.com](https://www.chess.com) session statistics.
 
+## Theme Previews
+
+Preview 5 of the **100 built-in transparent OBS overlay themes** — browse, preview with live or mock data, and hot-swap all of them in the **Style Gallery** (`/gallery`).
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/previews/modern_dark_card.png" alt="Modern Dark Card overlay theme" width="100%" /><br />
+      <strong>Modern Dark Card</strong> <em>(Classic)</em>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/previews/royal_marble_gold.png" alt="Royal Marble &amp; Gold overlay theme" width="100%" /><br />
+      <strong>Royal Marble &amp; Gold</strong> <em>(Classic)</em>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/previews/cyberpunk_neon_edgy.png" alt="Cyberpunk Neon Edgy overlay theme" width="100%" /><br />
+      <strong>Cyberpunk Neon Edgy</strong> <em>(Creative &amp; Fun)</em>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/previews/gameboy_dmg_lcd.png" alt="Game Boy DMG-01 LCD overlay theme" width="100%" /><br />
+      <strong>Game Boy DMG-01 LCD</strong> <em>(Retro &amp; Tech)</em>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2">
+      <img src="docs/previews/grandmaster_broadcast.png" alt="Grandmaster Broadcast lower-third overlay theme" width="100%" /><br />
+      <strong>Grandmaster Broadcast</strong> <em>(Broadcast Lower-Third)</em>
+    </td>
+  </tr>
+</table>
+
 ## Features
 
 - **Unified Web Studio (`http://127.0.0.1:8001`)**: Configure accounts, session start times, Road-to-Elo goals, overlay layout, and API settings alongside a live OBS preview and API telemetry monitor.

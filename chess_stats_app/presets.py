@@ -379,12 +379,6 @@ _BUILTIN_META: dict[str, tuple[str, str, str, str]] = {
         "Mid-century demonstration wallboard with cream slide plaques and stenciled numerals.",
         "card",
     ),
-    "stockfish_engine_eval": (
-        "Engine Eval HUD",
-        "Broadcast & Esports",
-        "Analysis engine card with live session advantage evaluation bar, TPR and accuracy.",
-        "card",
-    ),
     "esports_valorant_hud": (
         "Tactical Arena Esports",
         "Broadcast & Esports",
@@ -521,6 +515,12 @@ _BUILTIN_META: dict[str, tuple[str, str, str, str]] = {
         "Kyoto Matcha Ceremony",
         "Stylized & Atmospheric",
         "Warm bamboo cream paired with ceremonial matcha green, hojicha brown and serif ink.",
+        "card",
+    ),
+    "egyptian_papyrus": (
+        "Egyptian Papyrus",
+        "Stylized & Atmospheric",
+        "Sun-baked woven papyrus scroll with lapis lazuli, carnelian and burnished gold cartouche accents.",
         "card",
     ),
     "poker_felt_balatro": (
