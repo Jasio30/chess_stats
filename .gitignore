@@ -60,3 +60,5 @@ version.json
 ._*
 Thumbs.db
 desktop.ini
+
+.agents/
