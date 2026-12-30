@@ -81,6 +81,7 @@ class TestWebStudioApi(unittest.TestCase):
             html = raw.decode("utf-8")
             self.assertIn("ChessStatsOBS", html)
             if route == "/":
+                self.assertNotIn("brand-version", html)
                 self.assertNotIn("set-legacy-url", html)
                 self.assertNotIn("Legacy Overlay", html)
                 self.assertIn('id="tos-details"', html)

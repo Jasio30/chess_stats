@@ -366,12 +366,20 @@
     if (isFitMode) {
       const fitScale = Math.max(
         0.2,
-        Math.min(0.82, (window.innerWidth - 8) / natW, (window.innerHeight - 8) / natH)
+        Math.min(1.05, (window.innerWidth - 16) / natW, (window.innerHeight - 16) / natH)
       );
+      const offsetX = Math.max(0, Math.floor((window.innerWidth - natW * fitScale) / 2));
+      const offsetY = Math.max(0, Math.floor((window.innerHeight - natH * fitScale) / 2));
       document.documentElement.style.setProperty("--cs-scale", fitScale.toFixed(4));
+      stage.style.position = "absolute";
+      stage.style.left = offsetX + "px";
+      stage.style.top = offsetY + "px";
       document.body.style.minWidth = "";
       document.body.style.minHeight = "";
     } else {
+      stage.style.position = "";
+      stage.style.left = "";
+      stage.style.top = "";
       document.body.style.minWidth = Math.ceil(natW * activeScale) + "px";
       document.body.style.minHeight = Math.ceil(natH * activeScale) + "px";
     }

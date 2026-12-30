@@ -4,15 +4,22 @@
 
   const VALID_TCS = ["bullet", "blitz", "rapid", "daily"];
   const VALID_VIEWS = ["studio", "gallery", "monitor", "settings"];
+  const SVG_NS = "http://www.w3.org/2000/svg";
   const MODE_DESCS = {
-    auto: "Shows only the single time control you played most recently — W-D-L, rating & streaks auto-switch together.",
-    combined: "Merges W-D-L, win rate, streaks & form into one combined scoreboard across all selected time controls.",
-    separate: "Replaces the combined total with individual side-by-side cards (rating, delta, W-D-L & win rate) per time control.",
+    auto: "Shows only the time control played most recently so record, rating, and streak stay paired",
+    combined: "Merges record, win rate, streak, and form across all selected time controls",
+    separate: "Displays individual cards with rating, delta, record, and win rate per time control",
   };
   const MODE_NAMES = {
-    auto: "Auto-Switch",
-    combined: "Combined Total",
-    separate: "Separate Breakdown",
+    auto: "Auto-switch",
+    combined: "Combined",
+    separate: "Separate",
+  };
+  const STATUS_LABELS = {
+    ok: "Live",
+    rate_limited: "Rate limited",
+    error: "Error",
+    idle: "Idle",
   };
 
   const state = {
@@ -31,6 +38,8 @@
     failCount: 0,
     shutdownRequested: false,
     lastStudioPreviewUrl: "",
+    lastChartData: null,
+    lastChartWidth: 0,
     preview: {
       bg: "bg-checker",
       mock: false,
@@ -51,6 +60,14 @@
     while (node.firstChild) {
       node.removeChild(node.firstChild);
     }
+  }
+
+  function svgEl(tag, attrs = {}) {
+    const el = document.createElementNS(SVG_NS, tag);
+    Object.entries(attrs).forEach(([key, val]) => {
+      el.setAttribute(key, String(val));
+    });
+    return el;
   }
 
   function showToast(msg, kind = "ok") {
@@ -102,7 +119,7 @@
     try {
       if (navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(text);
-        showToast(successMsg || ("Copied: " + text));
+        showToast(successMsg || "Copied OBS URL");
         return true;
       }
     } catch (_err) {
@@ -119,7 +136,7 @@
       const ok = document.execCommand("copy");
       document.body.removeChild(ta);
       if (ok) {
-        showToast(successMsg || ("Copied: " + text));
+        showToast(successMsg || "Copied OBS URL");
         return true;
       }
     } catch (_err) {
@@ -134,6 +151,12 @@
     if (n > 0) return "+" + n;
     if (n < 0) return String(n);
     return "+0";
+  }
+
+  function formatPct(val) {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return "0%";
+    return n.toFixed(1).replace(/\.0$/, "") + "%";
   }
 
   function formatLocalSyncTime(isoStr) {
@@ -177,7 +200,14 @@
 
   function titleCase(str) {
     const s = String(str || "");
-    return s ? s.charAt(0).toUpperCase() + s.slice(1) : "";
+    return s ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : "";
+  }
+
+  function makeStatusDot() {
+    const dot = document.createElement("span");
+    dot.className = "status-dot-sm";
+    dot.setAttribute("aria-hidden", "true");
+    return dot;
   }
 
   async function apiPost(path, body = null) {
@@ -234,6 +264,13 @@
     if (target === "gallery" && !state.gallery.renderedOnce && state.presets.length > 0) {
       renderGalleryGrid();
     }
+    if (target === "monitor" && state.lastChartData) {
+      requestAnimationFrame(() => {
+        if (state.view === "monitor" && state.lastChartData) {
+          renderMonitorRatingChart(state.lastChartData.formList, state.lastChartData.activeTc);
+        }
+      });
+    }
   }
 
   function findPresetInfo(slug) {
@@ -250,7 +287,7 @@
 
     const optDefault = document.createElement("option");
     optDefault.value = "";
-    optDefault.textContent = "Use Active";
+    optDefault.textContent = "Use active";
     customSelect.appendChild(optDefault);
 
     const grouped = new Map();
@@ -326,7 +363,7 @@
     $("studio-preview-open").href = "/overlay?" + openParams.toString();
 
     const badge = $("preview-mode-badge");
-    badge.textContent = state.preview.mock ? "MOCK" : "LIVE";
+    badge.textContent = state.preview.mock ? "Mock" : "Live";
     badge.classList.toggle("is-mock", state.preview.mock);
 
     const stage = $("studio-preview-stage");
@@ -421,24 +458,24 @@
       ident.appendChild(nameLine);
       row.appendChild(ident);
 
-      const statusPill = document.createElement("span");
-      statusPill.className = "acc-status-pill";
+      const statusText = document.createElement("span");
+      statusText.className = "acc-status-text mono";
       const liveInfo = liveByUser.get(String(acc.username).toLowerCase());
       if (!acc.enabled) {
-        statusPill.textContent = "Disabled";
+        statusText.textContent = "Disabled";
       } else if (liveInfo && liveInfo.error) {
-        statusPill.textContent = "Error: " + liveInfo.error;
-        statusPill.classList.add("is-err");
+        statusText.textContent = "Error: " + liveInfo.error;
+        statusText.classList.add("is-err");
       } else if (liveInfo && liveInfo.rating > 0) {
-        const tc = String(liveInfo.active_tc || "").toUpperCase();
-        statusPill.textContent = tc + " " + liveInfo.rating + " (" + formatDelta(liveInfo.rating_change) + ")";
-        statusPill.classList.add("is-live");
+        const tc = titleCase(liveInfo.active_tc || "");
+        statusText.textContent = tc + " " + liveInfo.rating + " (" + formatDelta(liveInfo.rating_change) + ")";
+        statusText.classList.add("is-live");
       } else if (liveInfo) {
-        statusPill.textContent = "No games yet";
+        statusText.textContent = "No games yet";
       } else {
-        statusPill.textContent = "Pending sync";
+        statusText.textContent = "Pending sync";
       }
-      row.appendChild(statusPill);
+      row.appendChild(statusText);
 
       const removeBtn = document.createElement("button");
       removeBtn.type = "button";
@@ -461,7 +498,7 @@
       clearNode(goalSel);
       const autoOpt = document.createElement("option");
       autoOpt.value = "";
-      autoOpt.textContent = "Auto (Active Account)";
+      autoOpt.textContent = "Auto (active account)";
       goalSel.appendChild(autoOpt);
 
       enabled.forEach((a) => {
@@ -480,7 +517,7 @@
     clearNode(urlAccSel);
     const allOpt = document.createElement("option");
     allOpt.value = "";
-    allOpt.textContent = "All Enabled";
+    allOpt.textContent = "All enabled";
     urlAccSel.appendChild(allOpt);
     enabled.forEach((a) => {
       const opt = document.createElement("option");
@@ -496,7 +533,7 @@
     clearNode(galAccSel);
     const galAllOpt = document.createElement("option");
     galAllOpt.value = "";
-    galAllOpt.textContent = "Account: All Enabled";
+    galAllOpt.textContent = "Account: All enabled";
     galAccSel.appendChild(galAllOpt);
     enabled.forEach((a) => {
       const opt = document.createElement("option");
@@ -506,18 +543,18 @@
     });
     galAccSel.value = enabled.some((a) => a.username === prevGalAcc) ? prevGalAcc : "";
 
-    // Sidebar account pill
+    // Sidebar account readout
     const pill = $("sidebar-accounts-pill");
     if (!enabled.length) {
       pill.textContent = "No active accounts";
-      pill.className = "meta-val accent-gold";
+      pill.className = "meta-val accent-brass";
     } else if (enabled.length === 1) {
       pill.textContent = enabled[0].label || enabled[0].username;
-      pill.className = "meta-val accent-blue";
+      pill.className = "meta-val";
     } else {
       const first = enabled[0].label || enabled[0].username;
       pill.textContent = first + " +" + (enabled.length - 1);
-      pill.className = "meta-val accent-blue";
+      pill.className = "meta-val";
     }
   }
 
@@ -544,11 +581,11 @@
     let modeSummary;
     if (isSingle) {
       const tcTitle = titleCase(selectedTcs[0]);
-      modeHint.textContent = "Single time control active: showing " + tcTitle + " only (W-D-L, rating & streaks).";
+      modeHint.textContent = "Single time control active: showing " + tcTitle + " only";
       modeSummary = tcTitle + " only";
     } else {
       modeHint.textContent = MODE_DESCS[state.lastMultiMode] || "";
-      modeSummary = selectedTcs.map(titleCase).join(" + ") + " · " + (MODE_NAMES[state.lastMultiMode] || "Combined Total");
+      modeSummary = selectedTcs.map(titleCase).join(" + ") + " · " + (MODE_NAMES[state.lastMultiMode] || "Combined");
     }
 
     const ratedOnly = filters.rated_only !== false;
@@ -558,8 +595,8 @@
 
     const fullSummary = [
       modeSummary,
-      ratedOnly ? "Rated" : "Rated + Unrated",
-      standardOnly ? "Standard" : "All Variants",
+      ratedOnly ? "Rated" : "All games",
+      standardOnly ? "Standard" : "All variants",
     ].join(" · ");
 
     $("filter-summary").textContent = fullSummary;
@@ -593,10 +630,12 @@
       if (key === "show_tc_breakdown" && isSeparateMode) {
         chk.checked = true;
         chk.disabled = true;
-        if (chk.parentElement) chk.parentElement.title = "Always enabled in Separate Breakdown mode";
+        if (chk.parentElement) chk.parentElement.title = "Always enabled in Separate mode";
       } else {
         chk.disabled = false;
-        chk.checked = cfg.display ? cfg.display[key] === true || (key !== "show_tc_breakdown" && cfg.display[key] !== false) : key !== "show_tc_breakdown";
+        chk.checked = cfg.display
+          ? cfg.display[key] === true || (key !== "show_tc_breakdown" && cfg.display[key] !== false)
+          : key !== "show_tc_breakdown";
         if (chk.parentElement) chk.parentElement.title = "";
       }
     });
@@ -648,6 +687,248 @@
     $("port-restart-note").classList.toggle("hidden", !mismatch);
   }
 
+  function renderMonitorRatingChart(formList, activeTc) {
+    const container = $("monitor-rating-chart");
+    clearNode(container);
+
+    const points = (Array.isArray(formList) ? formList : [])
+      .map((item, idx) => ({
+        idx,
+        rating: Number(item && item.rating) || 0,
+        outcome: (item && item.outcome) || "draw",
+        tc: String((item && item.tc) || "").toLowerCase(),
+      }))
+      .filter((pt) => pt.rating > 0);
+
+    if (!points.length) {
+      const empty = document.createElement("div");
+      empty.className = "chart-empty";
+      empty.textContent = "No rated games in this session window yet";
+      container.appendChild(empty);
+      return;
+    }
+
+    const activeNorm = String(activeTc || "").toLowerCase();
+    const tcSet = new Set(points.map((pt) => pt.tc).filter(Boolean));
+    const hasMultipleTcs = tcSet.size > 1;
+    const leadTc = activeNorm && tcSet.has(activeNorm) ? activeNorm : points[points.length - 1].tc;
+
+    const cw = container.clientWidth || container.getBoundingClientRect().width || 680;
+    const width = Math.max(480, Math.min(1280, Math.round(cw)));
+    const height = 220;
+    state.lastChartWidth = Math.round(cw);
+    const padLeft = 48;
+    const padRight = 24;
+    const padTop = 24;
+    const padBottom = 28;
+    const plotW = width - padLeft - padRight;
+    const plotH = height - padTop - padBottom;
+
+    const ratings = points.map((pt) => pt.rating);
+    let minR = Math.min(...ratings);
+    let maxR = Math.max(...ratings);
+    if (maxR - minR < 20) {
+      const mid = Math.round((minR + maxR) / 2);
+      minR = mid - 12;
+      maxR = mid + 12;
+    } else {
+      const pad = Math.max(4, Math.round((maxR - minR) * 0.14));
+      minR -= pad;
+      maxR += pad;
+    }
+    const span = Math.max(1, maxR - minR);
+
+    const xAt = (i) => {
+      if (points.length === 1) return padLeft + plotW / 2;
+      return padLeft + (i / (points.length - 1)) * plotW;
+    };
+    const yAt = (r) => padTop + (1 - (r - minR) / span) * plotH;
+
+    const svg = svgEl("svg", {
+      viewBox: `0 0 ${width} ${height}`,
+      class: "rating-chart-svg",
+      role: "img",
+      "aria-label": "Session rating trajectory across recent games",
+    });
+
+    const defs = svgEl("defs");
+    const areaGrad = svgEl("linearGradient", {
+      id: "cs-rating-area",
+      x1: "0",
+      y1: "0",
+      x2: "0",
+      y2: "1",
+    });
+    areaGrad.appendChild(svgEl("stop", { offset: "0%", "stop-color": "#d49b3c", "stop-opacity": "0.14" }));
+    areaGrad.appendChild(svgEl("stop", { offset: "100%", "stop-color": "#d49b3c", "stop-opacity": "0" }));
+    defs.appendChild(areaGrad);
+    svg.appendChild(defs);
+
+    // Horizontal gridlines and mono Y labels
+    const tickCount = 4;
+    for (let t = 0; t < tickCount; t++) {
+      const ratio = t / (tickCount - 1);
+      const val = Math.round(maxR - ratio * span);
+      const y = padTop + ratio * plotH;
+      svg.appendChild(svgEl("line", {
+        x1: padLeft,
+        y1: y.toFixed(1),
+        x2: width - padRight,
+        y2: y.toFixed(1),
+        stroke: "rgba(237, 237, 237, 0.06)",
+        "stroke-width": 1,
+      }));
+      const lbl = svgEl("text", {
+        x: padLeft - 10,
+        y: (y + 3.5).toFixed(1),
+        "text-anchor": "end",
+        fill: "#85858b",
+        "font-family": "IBM Plex Mono, ui-monospace, monospace",
+        "font-size": 11,
+      });
+      lbl.textContent = String(val);
+      svg.appendChild(lbl);
+    }
+
+    // Group points by TC so mixed time controls do not draw misleading jumps
+    const groups = new Map();
+    points.forEach((pt, pos) => {
+      const key = pt.tc || leadTc || "default";
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push({ ...pt, x: xAt(pos), y: yAt(pt.rating), pos });
+    });
+
+    // Secondary TC series first (quiet dashed neutral)
+    groups.forEach((pts, tcKey) => {
+      if (tcKey === leadTc || pts.length < 2) return;
+      const d = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+      svg.appendChild(svgEl("path", {
+        d,
+        fill: "none",
+        stroke: "#5c5c63",
+        "stroke-width": 1.5,
+        "stroke-dasharray": "3 3",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      }));
+    });
+
+    // Active/primary TC series (brass line + subtle vertical fill)
+    const leadPoints = groups.get(leadTc) || [];
+    if (leadPoints.length >= 2) {
+      const lineD = leadPoints
+        .map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`)
+        .join(" ");
+      const baseY = padTop + plotH;
+      const firstX = leadPoints[0].x.toFixed(1);
+      const lastX = leadPoints[leadPoints.length - 1].x.toFixed(1);
+      const areaD = `${lineD} L${lastX},${baseY.toFixed(1)} L${firstX},${baseY.toFixed(1)} Z`;
+
+      svg.appendChild(svgEl("path", {
+        d: areaD,
+        fill: "url(#cs-rating-area)",
+      }));
+      svg.appendChild(svgEl("path", {
+        d: lineD,
+        fill: "none",
+        stroke: "#d49b3c",
+        "stroke-width": 2,
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      }));
+    }
+
+    // X-axis game labels
+    points.forEach((_pt, pos) => {
+      const showLabel = points.length <= 10 || pos === 0 || pos === points.length - 1 || pos % 2 === 0;
+      if (!showLabel) return;
+      const xLbl = svgEl("text", {
+        x: xAt(pos).toFixed(1),
+        y: height - 8,
+        "text-anchor": "middle",
+        fill: "#85858b",
+        "font-family": "IBM Plex Mono, ui-monospace, monospace",
+        "font-size": 11,
+      });
+      xLbl.textContent = "G" + (pos + 1);
+      svg.appendChild(xLbl);
+    });
+
+    // Focus point ring & rating label on latest active-TC point (or latest overall)
+    const focusPt = leadPoints.length
+      ? leadPoints[leadPoints.length - 1]
+      : { ...points[points.length - 1], x: xAt(points.length - 1), y: yAt(points[points.length - 1].rating) };
+
+    svg.appendChild(svgEl("circle", {
+      cx: focusPt.x.toFixed(1),
+      cy: focusPt.y.toFixed(1),
+      r: 8,
+      fill: "none",
+      stroke: "rgba(212, 155, 60, 0.45)",
+      "stroke-width": 1.5,
+    }));
+
+    const focusLabelY = focusPt.y < padTop + 18 ? focusPt.y + 20 : focusPt.y - 12;
+    const focusAnchor = focusPt.x > width - padRight - 28 ? "end" : "middle";
+    const focusText = svgEl("text", {
+      x: focusPt.x.toFixed(1),
+      y: focusLabelY.toFixed(1),
+      "text-anchor": focusAnchor,
+      fill: "#ededed",
+      "font-family": "IBM Plex Mono, ui-monospace, monospace",
+      "font-size": 11,
+      "font-weight": 500,
+    });
+    focusText.textContent = String(focusPt.rating);
+    svg.appendChild(focusText);
+
+    // Outcome markers with native hover tooltips
+    points.forEach((pt, pos) => {
+      const fill = pt.outcome === "win" ? "#4cc38a" : pt.outcome === "loss" ? "#e5484d" : "#85858b";
+      const circle = svgEl("circle", {
+        cx: xAt(pos).toFixed(1),
+        cy: yAt(pt.rating).toFixed(1),
+        r: 4.5,
+        fill,
+        stroke: "#19191b",
+        "stroke-width": 2,
+      });
+      const tip = svgEl("title");
+      const tcPart = pt.tc ? " · " + titleCase(pt.tc) : "";
+      tip.textContent = `Game ${pos + 1} · ${titleCase(pt.outcome)}${tcPart} · ${pt.rating}`;
+      circle.appendChild(tip);
+      svg.appendChild(circle);
+    });
+
+    container.appendChild(svg);
+
+    // Quiet legend
+    const legend = document.createElement("div");
+    legend.className = "chart-legend";
+
+    const addLegend = (cls, text, isLine = false) => {
+      const item = document.createElement("span");
+      item.className = "legend-item";
+      const swatch = document.createElement("span");
+      swatch.className = (isLine ? "legend-line " : "legend-dot ") + cls;
+      swatch.setAttribute("aria-hidden", "true");
+      const label = document.createElement("span");
+      label.textContent = text;
+      item.appendChild(swatch);
+      item.appendChild(label);
+      legend.appendChild(item);
+    };
+
+    if (hasMultipleTcs) {
+      addLegend("is-active", titleCase(leadTc || "Active"), true);
+      addLegend("is-other", "Other time controls", true);
+    }
+    addLegend("is-win", "Win");
+    addLegend("is-draw", "Draw");
+    addLegend("is-loss", "Loss");
+    container.appendChild(legend);
+  }
+
   function renderMonitor(snap, health, serverTime) {
     const p = (snap && snap.primary) || {};
     const wins = Number(p.wins || 0);
@@ -655,39 +936,34 @@
     const losses = Number(p.losses || 0);
     const total = Number(p.total_games || wins + draws + losses);
 
-    $("mon-record").textContent = wins + "W - " + draws + "D - " + losses + "L";
-    const wr = total > 0 ? Number(p.win_rate || 0).toFixed(1).replace(/\.0$/, "") + "%" : "0%";
-    $("mon-winrate").textContent = "Win Rate: " + wr + " · " + total + " Game" + (total === 1 ? "" : "s");
-
-    const denom = total > 0 ? total : 1;
-    $("mon-bar-win").style.width = (total > 0 ? (wins / denom) * 100 : 0) + "%";
-    $("mon-bar-draw").style.width = (total > 0 ? (draws / denom) * 100 : 0) + "%";
-    $("mon-bar-loss").style.width = (total > 0 ? (losses / denom) * 100 : 0) + "%";
+    $("mon-record").textContent = wins + "W – " + draws + "D – " + losses + "L";
+    const wr = total > 0 ? formatPct(p.win_rate || 0) : "0%";
+    $("mon-winrate").textContent = wr + " win rate · " + total + " game" + (total === 1 ? "" : "s");
 
     const rating = Number(p.rating || 0);
     const rChange = Number(p.rating_change || 0);
     $("mon-rating").textContent = rating > 0 ? String(rating) : "----";
     const deltaEl = $("mon-rating-delta");
     deltaEl.textContent = rating > 0 ? formatDelta(rChange) : "--";
-    deltaEl.className = "delta-pill" + (rating > 0 ? (rChange > 0 ? " is-pos" : rChange < 0 ? " is-neg" : "") : "");
+    deltaEl.className = "delta-tag mono" + (rating > 0 ? (rChange > 0 ? " is-pos" : rChange < 0 ? " is-neg" : "") : "");
 
     const activeAcc = p.active_account || "No account";
-    const activeTc = String(p.active_tc || "").toUpperCase() || "SESSION";
+    const activeTc = titleCase(p.active_tc || "session");
     const monMode = p.tracking_mode || "combined";
     const recordLbl = $("mon-record-label");
     if (monMode === "auto" || monMode === "single") {
-      recordLbl.textContent = "Session Record (" + activeTc + " only)";
+      recordLbl.textContent = "Session record (" + activeTc + ")";
     } else if (monMode === "separate") {
-      recordLbl.textContent = "All Selected Modes Total";
+      recordLbl.textContent = "All selected modes";
     } else {
-      recordLbl.textContent = "Combined Session Record";
+      recordLbl.textContent = "Session record";
     }
     $("mon-active-context").textContent = activeAcc + " · " + activeTc;
 
     $("mon-peak").textContent = p.session_peak > 0 ? String(p.session_peak) : "----";
     $("mon-perf").textContent =
-      "Low: " + (p.session_low > 0 ? p.session_low : "----") +
-      " · TPR: " + (p.performance_rating > 0 ? p.performance_rating : "----");
+      "Low " + (p.session_low > 0 ? p.session_low : "----") +
+      " · TPR " + (p.performance_rating > 0 ? p.performance_rating : "----");
 
     $("mon-accuracy").textContent =
       p.avg_accuracy !== null && p.avg_accuracy !== undefined
@@ -695,36 +971,45 @@
         : "--";
 
     const st = p.current_streak || {};
-    let streakTxt = "No Streak";
+    let streakTxt = "No streak";
     if (st.count && st.type !== "none") {
-      streakTxt = st.count + (st.type === "win" ? "W" : st.type === "loss" ? "L" : "D") + " Streak";
+      streakTxt = st.count + (st.type === "win" ? "W" : st.type === "loss" ? "L" : "D") + " streak";
     }
     $("mon-streak").textContent = streakTxt + " · Best " + (p.best_win_streak || 0) + "W";
     $("mon-session-mode").textContent = MODE_NAMES[p.tracking_mode] || titleCase(p.tracking_mode || "combined");
 
-    // Form strip
+    // Rating progression chart & recent form strip
+    const formList = Array.isArray(p.recent_form) ? p.recent_form : [];
+    state.lastChartData = { formList, activeTc: p.active_tc };
+    renderMonitorRatingChart(formList, p.active_tc);
+
     const formEl = $("monitor-form-strip");
     clearNode(formEl);
-    const formList = Array.isArray(p.recent_form) ? p.recent_form : [];
     if (!formList.length) {
       const empty = document.createElement("span");
       empty.className = "card-sub";
-      empty.textContent = "No finished games recorded in the current session window yet.";
+      empty.textContent = "Recent game results will appear here after the next sync";
       formEl.appendChild(empty);
     } else {
       formList.forEach((item) => {
-        const pill = document.createElement("span");
+        const chip = document.createElement("span");
         const out = item && item.outcome ? item.outcome : "draw";
-        pill.className = "form-pill " + (out === "win" ? "is-win" : out === "loss" ? "is-loss" : "is-draw");
+        chip.className = "form-chip mono " + (out === "win" ? "is-win" : out === "loss" ? "is-loss" : "is-draw");
+        const dot = document.createElement("span");
+        dot.className = "form-chip-dot";
+        dot.setAttribute("aria-hidden", "true");
+        const txt = document.createElement("span");
         const letter = out === "win" ? "W" : out === "loss" ? "L" : "D";
-        const tcLabel = item.tc ? String(item.tc).toUpperCase() + " " : "";
-        const rtgLabel = item.rating ? " · " + item.rating : "";
-        pill.textContent = letter + " " + tcLabel + rtgLabel;
-        formEl.appendChild(pill);
+        const tcLabel = item.tc ? " " + titleCase(item.tc) : "";
+        const rtgLabel = item.rating ? " " + item.rating : "";
+        txt.textContent = letter + tcLabel + rtgLabel;
+        chip.appendChild(dot);
+        chip.appendChild(txt);
+        formEl.appendChild(chip);
       });
     }
 
-    // Per-TC breakdown
+    // By time control breakdown list
     const tcGrid = $("monitor-tc-grid");
     clearNode(tcGrid);
     const tcs = Object.entries((snap && snap.time_controls) || {});
@@ -732,7 +1017,7 @@
     if (!tcs.length) {
       const empty = document.createElement("span");
       empty.className = "card-sub";
-      empty.textContent = "No time controls selected.";
+      empty.textContent = "No time controls selected";
       tcGrid.appendChild(empty);
     } else {
       tcs.forEach(([tc, info]) => {
@@ -740,128 +1025,172 @@
         const tcD = Number(info.draws || 0);
         const tcL = Number(info.losses || 0);
         const tcTot = tcW + tcD + tcL;
-        const tcWr = tcTot > 0 ? Number(info.win_rate !== undefined ? info.win_rate : (tcW / tcTot) * 100).toFixed(0) + "%" : "0%";
+        const tcWr = tcTot > 0 ? formatPct(info.win_rate !== undefined ? info.win_rate : (tcW / tcTot) * 100) : "--";
+        const isActiveTc = tc === p.active_tc;
 
-        const tile = document.createElement("div");
-        tile.className = "breakdown-tile" + (tc === p.active_tc ? " is-active" : "");
+        const row = document.createElement("div");
+        row.className = "breakdown-row" + (isActiveTc ? " is-active" : "");
 
-        const top = document.createElement("div");
-        top.className = "breakdown-top";
+        const head = document.createElement("div");
+        head.className = "breakdown-head";
+
+        const nameWrap = document.createElement("span");
+        nameWrap.className = "breakdown-name-wrap";
+        if (isActiveTc) {
+          const dot = document.createElement("span");
+          dot.className = "breakdown-active-dot";
+          dot.setAttribute("aria-hidden", "true");
+          nameWrap.appendChild(dot);
+        }
         const name = document.createElement("span");
-        name.textContent = tc.toUpperCase();
-        const chg = document.createElement("span");
-        chg.textContent = info.rating > 0 ? formatDelta(info.rating_change) : "--";
-        if (info.rating_change > 0) chg.className = "accent-green";
-        else if (info.rating_change < 0) chg.style.color = "var(--danger)";
-        top.appendChild(name);
-        top.appendChild(chg);
+        name.textContent = titleCase(tc);
+        nameWrap.appendChild(name);
 
-        const rtg = document.createElement("div");
+        const rtgGroup = document.createElement("span");
+        rtgGroup.className = "breakdown-rating-group";
+        const rtg = document.createElement("span");
         rtg.className = "breakdown-rating mono";
         rtg.textContent = info.rating > 0 ? String(info.rating) : "----";
+        const chg = document.createElement("span");
+        chg.className = "breakdown-delta mono" + (
+          info.rating > 0 ? (info.rating_change > 0 ? " is-pos" : info.rating_change < 0 ? " is-neg" : "") : ""
+        );
+        chg.textContent = info.rating > 0 ? formatDelta(info.rating_change) : "--";
+        rtgGroup.appendChild(rtg);
+        rtgGroup.appendChild(chg);
+
+        head.appendChild(nameWrap);
+        head.appendChild(rtgGroup);
 
         const metaRow = document.createElement("div");
-        metaRow.className = "breakdown-meta-row";
-        const rec = document.createElement("div");
-        rec.className = "breakdown-record mono";
-        rec.textContent = tcW + "W - " + tcD + "D - " + tcL + "L";
+        metaRow.className = "breakdown-meta-row mono";
+        const rec = document.createElement("span");
+        rec.textContent = tcW + "W – " + tcD + "D – " + tcL + "L";
         const wrBadge = document.createElement("span");
-        wrBadge.className = "breakdown-wr mono";
         wrBadge.textContent = tcTot > 0 ? tcWr + " WR" : "--";
         metaRow.appendChild(rec);
         metaRow.appendChild(wrBadge);
 
         const ratio = document.createElement("div");
         ratio.className = "tc-tile-ratio";
-        const tcDenom = tcTot > 0 ? tcTot : 1;
-        const bw = document.createElement("span");
-        bw.className = "tc-tile-bar-w";
-        bw.style.width = (tcTot > 0 ? (tcW / tcDenom) * 100 : 0) + "%";
-        const bd = document.createElement("span");
-        bd.className = "tc-tile-bar-d";
-        bd.style.width = (tcTot > 0 ? (tcD / tcDenom) * 100 : 0) + "%";
-        const bl = document.createElement("span");
-        bl.className = "tc-tile-bar-l";
-        bl.style.width = (tcTot > 0 ? (tcL / tcDenom) * 100 : 0) + "%";
-        ratio.appendChild(bw);
-        ratio.appendChild(bd);
-        ratio.appendChild(bl);
+        if (tcW > 0) {
+          const bw = document.createElement("span");
+          bw.className = "tc-tile-bar-w";
+          bw.style.flex = String(tcW);
+          ratio.appendChild(bw);
+        }
+        if (tcD > 0) {
+          const bd = document.createElement("span");
+          bd.className = "tc-tile-bar-d";
+          bd.style.flex = String(tcD);
+          ratio.appendChild(bd);
+        }
+        if (tcL > 0) {
+          const bl = document.createElement("span");
+          bl.className = "tc-tile-bar-l";
+          bl.style.flex = String(tcL);
+          ratio.appendChild(bl);
+        }
 
-        tile.appendChild(top);
-        tile.appendChild(rtg);
-        tile.appendChild(metaRow);
-        tile.appendChild(ratio);
-        tcGrid.appendChild(tile);
+        row.appendChild(head);
+        row.appendChild(metaRow);
+        row.appendChild(ratio);
+        tcGrid.appendChild(row);
       });
     }
 
-    // Per-Account breakdown
+    // By account breakdown list
     const accGrid = $("monitor-accounts-grid");
     clearNode(accGrid);
     const accList = Array.isArray(snap && snap.accounts) ? snap.accounts : [];
     if (!accList.length) {
       const empty = document.createElement("span");
       empty.className = "card-sub";
-      empty.textContent = "No enabled accounts yet.";
+      empty.textContent = "No enabled accounts yet";
       accGrid.appendChild(empty);
     } else {
       accList.forEach((acc) => {
-        const tile = document.createElement("div");
-        tile.className = "breakdown-tile" + (
+        const isActiveAcc = Boolean(
           acc.username && p.active_account && acc.username.toLowerCase() === p.active_account.toLowerCase()
-            ? " is-active"
-            : ""
         );
-        const top = document.createElement("div");
-        top.className = "breakdown-top";
+        const row = document.createElement("div");
+        row.className = "breakdown-row" + (isActiveAcc ? " is-active" : "");
+
+        const head = document.createElement("div");
+        head.className = "breakdown-head";
+
+        const nameWrap = document.createElement("span");
+        nameWrap.className = "breakdown-name-wrap";
+        if (isActiveAcc) {
+          const dot = document.createElement("span");
+          dot.className = "breakdown-active-dot";
+          dot.setAttribute("aria-hidden", "true");
+          nameWrap.appendChild(dot);
+        }
         const name = document.createElement("span");
         name.textContent = acc.display_name || acc.username;
-        const tcTag = document.createElement("span");
-        tcTag.textContent = String(acc.active_tc || "").toUpperCase();
-        top.appendChild(name);
-        top.appendChild(tcTag);
+        nameWrap.appendChild(name);
 
-        const rtg = document.createElement("div");
+        const rtgGroup = document.createElement("span");
+        rtgGroup.className = "breakdown-rating-group";
+        const rtg = document.createElement("span");
         rtg.className = "breakdown-rating mono";
-        rtg.textContent = acc.error ? "Error" : (acc.rating > 0 ? String(acc.rating) + " (" + formatDelta(acc.rating_change) + ")" : "----");
+        rtg.textContent = acc.error ? "Error" : (acc.rating > 0 ? String(acc.rating) : "----");
+        const chg = document.createElement("span");
+        chg.className = "breakdown-delta mono" + (
+          !acc.error && acc.rating > 0
+            ? (acc.rating_change > 0 ? " is-pos" : acc.rating_change < 0 ? " is-neg" : "")
+            : ""
+        );
+        chg.textContent = acc.error ? "" : (acc.rating > 0 ? formatDelta(acc.rating_change) : "--");
+        rtgGroup.appendChild(rtg);
+        if (chg.textContent) rtgGroup.appendChild(chg);
 
-        const rec = document.createElement("div");
-        rec.className = "breakdown-record mono";
+        head.appendChild(nameWrap);
+        head.appendChild(rtgGroup);
+
+        const metaRow = document.createElement("div");
+        metaRow.className = "breakdown-meta-row mono";
         const stObj = acc.stats || {};
+        const rec = document.createElement("span");
         rec.textContent = acc.error
           ? String(acc.error)
-          : (stObj.wins || 0) + "W - " + (stObj.draws || 0) + "D - " + (stObj.losses || 0) + "L";
+          : (stObj.wins || 0) + "W – " + (stObj.draws || 0) + "D – " + (stObj.losses || 0) + "L";
+        const tcTag = document.createElement("span");
+        tcTag.textContent = titleCase(acc.active_tc || "");
+        metaRow.appendChild(rec);
+        metaRow.appendChild(tcTag);
 
-        tile.appendChild(top);
-        tile.appendChild(rtg);
-        tile.appendChild(rec);
-        accGrid.appendChild(tile);
+        row.appendChild(head);
+        row.appendChild(metaRow);
+        accGrid.appendChild(row);
       });
     }
 
-    // Goal cards (Studio mini preview + Monitor full card)
+    // Goal progress (Studio mini preview + Monitor card)
     const goal = (snap && snap.goal) || {};
     const goalEnabled = Boolean(goal.enabled);
     const pct = Math.max(0, Math.min(100, Number(goal.progress_pct) || 0));
     const goalText = (goal.current_rating > 0 ? goal.current_rating : "----") + " / " + (goal.target_rating || "");
+    const scaleX = "scaleX(" + (pct / 100).toFixed(4) + ")";
 
     $("studio-goal-preview").classList.toggle("hidden", !goalEnabled);
     $("studio-goal-preview-text").textContent = goalText;
     $("studio-goal-preview-pct").textContent = Math.round(pct) + "%";
-    $("studio-goal-preview-fill").style.width = pct.toFixed(1) + "%";
+    $("studio-goal-preview-fill").style.transform = scaleX;
 
     $("monitor-goal-card").classList.toggle("hidden", !goalEnabled);
     $("mon-goal-title").textContent = goal.title || "Road to Elo";
     $("mon-goal-sub").textContent =
-      goalText + " · " + (goal.reached ? "Goal Reached!" : (goal.remaining || 0) + " Elo to go");
+      goalText + " · " + (goal.reached ? "Goal reached" : (goal.remaining || 0) + " Elo remaining");
     $("mon-goal-pct").textContent = Math.round(pct) + "%";
-    $("mon-goal-fill").style.width = pct.toFixed(1) + "%";
+    $("mon-goal-fill").style.transform = scaleX;
 
     // Error banner
     const lastErr = health && health.last_error;
     const errBanner = $("monitor-error-banner");
     if (lastErr) {
-      errBanner.textContent = "API Notice: " + lastErr;
+      errBanner.textContent = "API notice: " + lastErr;
       errBanner.classList.remove("hidden");
     } else {
       errBanner.classList.add("hidden");
@@ -881,8 +1210,8 @@
     $("mon-m-local").textContent = localHits + " calls skipped";
 
     const m429 = $("mon-m-429");
-    m429.textContent = rlHits + " (" + (rlActive ? "THROTTLED" : "Clear") + ")";
-    m429.style.color = rlActive ? "var(--gold)" : (rlHits > 0 ? "var(--danger)" : "var(--accent)");
+    m429.textContent = rlHits + " (" + (rlActive ? "Throttled" : "Clear") + ")";
+    m429.style.color = rlActive ? "var(--accent)" : (rlHits > 0 ? "var(--negative)" : "var(--positive)");
 
     $("mon-m-sync").textContent = formatLocalSyncTime(health && health.last_sync_iso);
 
@@ -893,7 +1222,7 @@
     if (rlActive && backoffUntil) {
       nextTxt = "Backoff " + Math.max(0, Math.round(Number(backoffUntil) - nowEpoch)) + "s";
     } else if (nextPollAt === null || nextPollAt === undefined) {
-      nextTxt = "Checking now...";
+      nextTxt = "Syncing";
     } else {
       nextTxt = "in " + Math.max(0, Math.round(Number(nextPollAt) - nowEpoch)) + "s";
     }
@@ -901,19 +1230,27 @@
     $("sidebar-next-check").textContent = nextTxt;
 
     const contactPill = $("monitor-contact-pill");
+    const contactText = $("monitor-contact-text");
     const hasContact = Boolean(health && health.has_contact);
-    contactPill.textContent = hasContact ? "✓ Contact Set" : "⚠ Contact Recommended";
+    contactText.textContent = hasContact ? "Contact set" : "Contact recommended";
     contactPill.className = "tos-pill " + (hasContact ? "is-ok" : "is-warn");
 
     renderTosCompliance(health, state.server);
 
-    // Sidebar status pill
-    const status = String((health && health.status) || "idle").toUpperCase();
+    // Sidebar status indicator
+    const rawStatus = String((health && health.status) || "idle").toLowerCase();
+    const statusLabel = STATUS_LABELS[rawStatus] || titleCase(rawStatus);
     const portStr = state.server && state.server.port ? ":" + state.server.port : "";
-    $("status-pill-text").textContent = status + (portStr ? " · " + portStr : "");
+    $("status-pill-text").textContent = statusLabel + (portStr ? " · " + portStr : "");
     const statusPill = $("status-pill");
     statusPill.className = "status-pill " + (
-      status === "OK" ? "is-ok" : status === "RATE_LIMITED" ? "is-warn" : status === "ERROR" ? "is-error" : "is-idle"
+      rawStatus === "ok"
+        ? "is-ok"
+        : rawStatus === "rate_limited"
+          ? "is-warn"
+          : rawStatus === "error"
+            ? "is-error"
+            : "is-idle"
     );
   }
 
@@ -930,67 +1267,67 @@
 
     const ua = (server && server.user_agent) || ("ChessStatsOBS/" + (state.appVersion || "4.0.0"));
     $("tos-live-ua").textContent = ua;
-    $("tos-live-gap").textContent = "≥ " + gap.toFixed(2) + "s (strictly serial)";
+    $("tos-live-gap").textContent = "≥ " + gap.toFixed(2) + "s (serial)";
     $("tos-live-poll").textContent = pollInt + "s (min 10s)";
     $("btn-tos-goto-settings").classList.toggle("hidden", hasContact);
 
     const scorePill = $("tos-compliance-score");
     if (hasContact) {
-      scorePill.textContent = "7 / 7 Fulfilled";
-      scorePill.className = "tos-score-pill is-ok";
+      scorePill.textContent = "7 / 7 · Fulfilled";
+      scorePill.className = "tos-score-pill mono is-ok";
     } else {
-      scorePill.textContent = "6 / 7 · Contact Recommended";
-      scorePill.className = "tos-score-pill is-warn";
+      scorePill.textContent = "6 / 7 · Contact recommended";
+      scorePill.className = "tos-score-pill mono is-warn";
     }
 
     const rules = [
       {
-        title: "1. Identifiable User-Agent Header",
+        title: "1. Identifiable User-Agent header",
         ok: hasContact,
-        statusText: hasContact ? "✓ Fulfilled" : "⚠ Recommended",
-        desc: "Every outbound request sends ChessStatsOBS/<version> with your configured email or Chess.com username so Chess.com can identify or contact the operator.",
-        meta: hasContact ? "Contact header included on every request" : "Set a contact email or Chess.com username in Settings",
+        statusText: hasContact ? "Fulfilled" : "Recommended",
+        desc: "Every outbound request sends ChessStatsOBS/<version> with your configured email or Chess.com username so Chess.com can contact the operator.",
+        meta: hasContact ? "Contact header included on requests" : "Set a contact email or username in Settings",
       },
       {
-        title: "2. Strict Serial Requests (No Parallel Scraping)",
+        title: "2. Serial requests (no parallel scraping)",
         ok: true,
-        statusText: "✓ Fulfilled",
-        desc: "A single request lock ensures only one HTTP call runs at a time, spaced at least " + gap.toFixed(2) + "s apart with a ≥10s minimum poll interval.",
-        meta: "Current rate: " + rpm + " req / min (serial lock active)",
+        statusText: "Fulfilled",
+        desc: "A single request lock ensures one HTTP call runs at a time, spaced at least " + gap.toFixed(2) + "s apart with a ≥10s minimum poll interval.",
+        meta: "Current rate: " + rpm + " req/min",
       },
       {
-        title: "3. Conditional HTTP Caching (ETag / Last-Modified)",
+        title: "3. Conditional HTTP caching (ETag / Last-Modified)",
         ok: true,
-        statusText: "✓ Fulfilled",
-        desc: "Stores ETag and Last-Modified headers per endpoint and sends If-None-Match / If-Modified-Since so unchanged resources return lightweight HTTP 304 responses.",
-        meta: hits304 + " conditional 304 cache hit" + (hits304 === 1 ? "" : "s") + " recorded",
+        statusText: "Fulfilled",
+        desc: "Stores ETag and Last-Modified headers per endpoint and sends If-None-Match / If-Modified-Since so unchanged resources return HTTP 304.",
+        meta: hits304 + " conditional 304 hit" + (hits304 === 1 ? "" : "s"),
       },
       {
-        title: "4. Immutable Archive & Local TTL Caching",
+        title: "4. Immutable archive & local TTL caching",
         ok: true,
-        statusText: "✓ Fulfilled",
-        desc: "Historical archive months (>24h past UTC month end) are cached permanently on disk; player profiles use a 6h TTL and archive indexes use a 5m TTL.",
-        meta: localHits + " redundant network call" + (localHits === 1 ? "" : "s") + " skipped locally",
+        statusText: "Fulfilled",
+        desc: "Past archive months (>24h past UTC month end) stay cached on disk; player profiles use a 6h TTL and archive indexes use a 5m TTL.",
+        meta: localHits + " redundant call" + (localHits === 1 ? "" : "s") + " skipped",
       },
       {
-        title: "5. Archive Discovery, Lowercase Slugs & 404 Cooldown",
+        title: "5. Archive discovery & 404 cooldown",
         ok: true,
-        statusText: "✓ Fulfilled",
-        desc: "Discovers monthly archives via /pub/player/{username}/games/archives with lowercase URL-encoded usernames and applies a 5-minute cooldown after 404/410.",
-        meta: "Never guesses or brute-forces monthly archive URLs",
+        statusText: "Fulfilled",
+        desc: "Discovers monthly archives via /pub/player/{username}/games/archives with lowercase URL-encoded usernames and a 5m cooldown after 404/410.",
+        meta: "No brute-forced archive URLs",
       },
       {
-        title: "6. Automatic HTTP 429 / 5xx Backoff & Retry-After",
+        title: "6. Automatic HTTP 429 / 5xx backoff",
         ok: !rlActive,
-        statusText: rlActive ? "⏳ Backoff Active" : "✓ Fulfilled",
+        statusText: rlActive ? "Backoff active" : "Fulfilled",
         desc: "Honors Retry-After headers and applies exponential backoff (15s × 2^n up to 300s with jitter) on HTTP 429 or 502/503/504 responses.",
-        meta: rlActive ? "Rate-limit backoff currently pausing polls" : (rlHits + " rate-limit event" + (rlHits === 1 ? "" : "s") + " this session"),
+        meta: rlActive ? "Rate-limit backoff pausing polls" : (rlHits + " rate-limit event" + (rlHits === 1 ? "" : "s") + " this session"),
       },
       {
-        title: "7. Gzip Compression, Keep-Alive & Public Scope",
+        title: "7. Gzip compression & public read-only scope",
         ok: true,
-        statusText: "✓ Fulfilled",
-        desc: "Requests Accept-Encoding: gzip over a single persistent session, reads only public /pub/player endpoints, and remains strictly read-only and unaffiliated.",
+        statusText: "Fulfilled",
+        desc: "Requests Accept-Encoding: gzip over a persistent session, reads only public /pub/player endpoints, and remains strictly read-only.",
         meta: "Public Published-Data API endpoints only",
       },
     ];
@@ -1008,7 +1345,10 @@
       title.textContent = rule.title;
       const status = document.createElement("span");
       status.className = "tos-rule-status " + (rule.ok ? "is-ok" : "is-warn");
-      status.textContent = rule.statusText;
+      status.appendChild(makeStatusDot());
+      const stTxt = document.createElement("span");
+      stTxt.textContent = rule.statusText;
+      status.appendChild(stTxt);
       head.appendChild(title);
       head.appendChild(status);
 
@@ -1036,7 +1376,7 @@
     $("btn-stop-server").classList.toggle("hidden", !server.can_shutdown);
   }
 
-  async function saveConfigPatch(patch, toastMsg = "✓ Updated OBS") {
+  async function saveConfigPatch(patch, toastMsg = "Updated OBS") {
     try {
       const res = await apiPost("/api/config", patch);
       if (res.config) {
@@ -1051,7 +1391,7 @@
         renderAccountsList(state.config, state.snapshot);
       }
       if (res.port_restart_required) {
-        showToast("Settings saved. Restart terminal launcher to apply new port.", "warn");
+        showToast("Settings saved. Restart terminal launcher to apply new port", "warn");
       } else if (toastMsg) {
         showToast(toastMsg);
       }
@@ -1102,7 +1442,7 @@
       refreshStudioPreview(true);
       refreshGalleryActiveHighlights();
       const info = findPresetInfo(state.activePreset);
-      showToast("Activated '" + (info ? info.name : state.activePreset) + "' — OBS refreshes automatically!");
+      showToast("Activated '" + (info ? info.name : state.activePreset) + "'");
     } catch (err) {
       showToast(err.message || "Failed to activate preset", "error");
     }
@@ -1150,7 +1490,7 @@
       const btn = card.querySelector(".js-activate-btn");
       if (btn) {
         btn.className = "btn btn-primary js-activate-btn" + (isCurrent ? " is-active-btn" : "");
-        btn.textContent = isCurrent ? "Active in OBS" : "Activate in OBS";
+        btn.textContent = isCurrent ? "Active" : "Use theme";
       }
     });
   }
@@ -1171,7 +1511,7 @@
       return catOk && textOk;
     });
 
-    $("gallery-count").textContent = filtered.length + " / " + state.presets.length + " Styles";
+    $("gallery-count").textContent = filtered.length + " / " + state.presets.length;
 
     filtered.forEach((preset) => {
       const isCurrent = preset.slug === state.activePreset;
@@ -1197,7 +1537,7 @@
       title.className = "gallery-card-title";
       title.textContent = preset.name;
       const cat = document.createElement("span");
-      cat.className = "cat-pill";
+      cat.className = "cat-tag";
       cat.textContent = preset.category;
       head.appendChild(title);
       head.appendChild(cat);
@@ -1214,13 +1554,13 @@
       const activateBtn = document.createElement("button");
       activateBtn.type = "button";
       activateBtn.className = "btn btn-primary js-activate-btn" + (isCurrent ? " is-active-btn" : "");
-      activateBtn.textContent = isCurrent ? "Active in OBS" : "Activate in OBS";
+      activateBtn.textContent = isCurrent ? "Active" : "Use theme";
       activateBtn.addEventListener("click", () => applyPresetSelection(preset.slug));
 
       const copyBtn = document.createElement("button");
       copyBtn.type = "button";
       copyBtn.className = "btn btn-secondary";
-      copyBtn.textContent = "Copy OBS URL";
+      copyBtn.textContent = "Copy URL";
       copyBtn.addEventListener("click", () => {
         const origin = (state.server && state.server.base_url) || window.location.origin;
         copyText(origin + buildGalleryOverlayUrl(preset.slug, false));
@@ -1270,7 +1610,6 @@
 
       if (data.app_version) {
         state.appVersion = data.app_version;
-        $("brand-version").textContent = "v" + data.app_version;
       }
       state.server = data.server || null;
       state.snapshot = data.snapshot || null;
@@ -1299,10 +1638,10 @@
         const text = $("disconnect-text");
         banner.classList.remove("hidden");
         text.textContent = state.shutdownRequested
-          ? "Server has stopped. You may close this browser tab."
-          : "Connection to local server lost. Attempting to reconnect...";
+          ? "Server stopped. You may close this browser tab"
+          : "Connection to local server lost. Attempting to reconnect";
         $("status-pill").className = "status-pill is-error";
-        $("status-pill-text").textContent = state.shutdownRequested ? "STOPPED" : "OFFLINE";
+        $("status-pill-text").textContent = state.shutdownRequested ? "Stopped" : "Offline";
       }
     }
   }
@@ -1324,7 +1663,7 @@
         start_rating: Number.isFinite(startRating) && startRating > 0 ? startRating : null,
         target_rating: targetRating,
       },
-    }, "✓ Saved Elo goal");
+    }, "Saved rating goal");
   }
 
   function applyTcSelection(nextTcs, explicitMode = null) {
@@ -1362,7 +1701,7 @@
   async function triggerSyncNow() {
     try {
       await apiPost("/api/refresh");
-      showToast("Checking Chess.com...");
+      showToast("Checking Chess.com");
       setTimeout(pollState, 400);
     } catch (err) {
       showToast(err.message || "Refresh failed", "error");
@@ -1373,7 +1712,7 @@
     try {
       const res = await apiPost("/api/open-folder", { target });
       if (res.opened) {
-        showToast("Opened folder: " + res.path);
+        showToast("Opened " + res.path);
       } else {
         showToast("Folder path: " + res.path, "warn");
       }
@@ -1403,12 +1742,12 @@
       const username = $("input-acc-user").value.trim();
       const label = $("input-acc-label").value.trim();
       if (!username) {
-        showToast("Please enter a Chess.com username.", "error");
+        showToast("Enter a Chess.com username", "error");
         return;
       }
       const existing = (state.config && state.config.accounts) || [];
       if (existing.some((a) => a.username.toLowerCase() === username.toLowerCase())) {
-        showToast("'" + username + "' is already in the account list.", "warn");
+        showToast("'" + username + "' is already tracked", "warn");
         return;
       }
       const next = [...existing, { username, label, enabled: true }];
@@ -1423,16 +1762,16 @@
     $("btn-apply-start").addEventListener("click", () => {
       const formatted = fromDatetimeLocalValue($("input-start-dt").value);
       if (!formatted) {
-        showToast("Please choose a valid start date and time.", "error");
+        showToast("Choose a valid start date and time", "error");
         return;
       }
-      saveConfigPatch({ start_datetime: formatted, trigger_sync: true }, "✓ Updated session start");
+      saveConfigPatch({ start_datetime: formatted, trigger_sync: true }, "Updated session start");
     });
 
     $("input-start-dt").addEventListener("change", () => {
       const formatted = fromDatetimeLocalValue($("input-start-dt").value);
       if (formatted) {
-        saveConfigPatch({ start_datetime: formatted, trigger_sync: true }, "✓ Updated session start");
+        saveConfigPatch({ start_datetime: formatted, trigger_sync: true }, "Updated session start");
       }
     });
 
@@ -1452,7 +1791,7 @@
         }
         const formatted = formatLocalDateTime(target);
         $("input-start-dt").value = toDatetimeLocalValue(formatted);
-        saveConfigPatch({ start_datetime: formatted, trigger_sync: true }, "✓ Updated session start");
+        saveConfigPatch({ start_datetime: formatted, trigger_sync: true }, "Updated session start");
       });
     });
 
@@ -1463,7 +1802,7 @@
         const current = getSelectedTcsFromConfig(state.config);
         if (current.includes(tc)) {
           if (current.length <= 1) {
-            showToast("Keep at least 1 time control active", "warn");
+            showToast("Keep at least one time control active", "warn");
             return;
           }
           applyTcSelection(current.filter((item) => item !== tc));
@@ -1596,7 +1935,7 @@
     $("btn-gallery-reload").addEventListener("click", async () => {
       await fetchPresets();
       renderGalleryGrid();
-      showToast("Reloaded style catalog (" + state.presets.length + " styles)");
+      showToast("Reloaded " + state.presets.length + " styles");
     });
     $("btn-gallery-custom-folder").addEventListener("click", () => openFolder("custom_presets"));
 
@@ -1625,13 +1964,13 @@
         },
         port: Number.isFinite(portVal) ? portVal : 8001,
         auto_open_browser: $("chk-auto-open").checked,
-      }, "✓ Settings saved");
+      }, "Settings saved");
     });
 
     document.querySelectorAll("[data-copy-target]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const el = $(btn.getAttribute("data-copy-target"));
-        if (el) copyText(el.textContent);
+        if (el) copyText(el.textContent, "Copied");
       });
     });
 
@@ -1644,7 +1983,7 @@
     $("btn-clear-cache").addEventListener("click", async () => {
       try {
         const res = await apiPost("/api/cache/clear");
-        showToast("Cleared " + res.removed + " cached API file(s) and triggered sync.");
+        showToast("Cleared " + res.removed + " cached API file" + (res.removed === 1 ? "" : "s"));
         setTimeout(pollState, 350);
       } catch (err) {
         showToast(err.message || "Failed to clear cache", "error");
@@ -1653,9 +1992,9 @@
 
     $("btn-reset-settings").addEventListener("click", async () => {
       const ok = await showConfirmModal({
-        title: "Reset Settings to Defaults?",
+        title: "Reset settings to defaults",
         message: "This clears user_prefs.json, removes configured accounts, and restores all default overlay settings.",
-        confirmLabel: "Reset Settings",
+        confirmLabel: "Reset defaults",
         danger: true,
       });
       if (!ok) return;
@@ -1668,7 +2007,7 @@
         if (res.version !== undefined) state.version = res.version;
         syncControlsFromConfig(state.config);
         if (state.snapshot) renderAccountsList(state.config, state.snapshot);
-        showToast("Settings reset to defaults.");
+        showToast("Settings reset to defaults");
       } catch (err) {
         showToast(err.message || "Failed to reset settings", "error");
       }
@@ -1676,18 +2015,18 @@
 
     $("btn-stop-server").addEventListener("click", async () => {
       const ok = await showConfirmModal({
-        title: "Stop ChessStatsOBS Server?",
-        message: "OBS browser sources and this Web Studio will stop receiving updates until you launch the terminal script again.",
-        confirmLabel: "Stop Server",
+        title: "Stop local server",
+        message: "OBS browser sources and Web Studio will stop receiving updates until you launch the terminal script again.",
+        confirmLabel: "Stop server",
         danger: true,
       });
       if (!ok) return;
       state.shutdownRequested = true;
       try {
         await apiPost("/api/shutdown");
-        showToast("Stopping server...", "warn");
+        showToast("Stopping server", "warn");
         $("disconnect-banner").classList.remove("hidden");
-        $("disconnect-text").textContent = "Server is shutting down. You may close this browser tab.";
+        $("disconnect-text").textContent = "Server is shutting down. You may close this browser tab";
       } catch (err) {
         state.shutdownRequested = false;
         showToast(err.message || "Shutdown failed", "error");
@@ -1709,6 +2048,27 @@
 
     switchView(getInitialView(), false);
     bindEvents();
+
+    const chartEl = $("monitor-rating-chart");
+    let chartResizeTimer = null;
+    const redrawChartOnResize = () => {
+      if (state.view !== "monitor" || !state.lastChartData || !chartEl) return;
+      const nextW = Math.round(chartEl.clientWidth || 0);
+      if (nextW <= 0 || Math.abs(nextW - state.lastChartWidth) < 4) return;
+      clearTimeout(chartResizeTimer);
+      chartResizeTimer = setTimeout(() => {
+        if (state.view === "monitor" && state.lastChartData) {
+          renderMonitorRatingChart(state.lastChartData.formList, state.lastChartData.activeTc);
+        }
+      }, 60);
+    };
+    if (chartEl && typeof ResizeObserver !== "undefined") {
+      const chartRo = new ResizeObserver(redrawChartOnResize);
+      chartRo.observe(chartEl);
+    } else {
+      window.addEventListener("resize", redrawChartOnResize);
+    }
+
     await fetchPresets();
     await pollState();
     setInterval(pollState, 1000);
